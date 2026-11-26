@@ -1,0 +1,502 @@
+/**
+ * Kisaan Fencing Solutions (KFS) - Main Static JavaScript
+ * Pure Vanilla JavaScript (No frameworks, No backend dependencies)
+ * Handles:
+ * 1. Mobile navigation menu drawer
+ * 2. Search box overlay & dynamic product query execution
+ * 3. Page active link highlighting
+ * 4. Hero YouTube Continuous Advertising Switcher (30s rotation)
+ * 5. Interactive Product Filter Tabs & Category matching
+ * 6. Team Member Profile Share with Web Share API & Clipboard fallback
+ * 7. URL Parameter Pre-selection on Quote Calculator
+ * 8. Client-side Quote & Contact Forms with localStorage persistence & loading states
+ * 9. Toast Notification System
+ * 10. Tactile Button Click Feedback
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Mobile Menu Toggle
+  const menuToggle = document.querySelector('.kfs-menu-toggle');
+  const navMenu = document.querySelector('.kfs-nav-menu-wrapper');
+  const searchBtn = document.querySelector('.kfs-search-btn');
+  const searchOverlay = document.querySelector('.kfs-search-overlay');
+  const searchClose = document.querySelector('.kfs-search-close');
+  const searchInput = document.querySelector('.kfs-search-input');
+  const navLinks = document.querySelectorAll('.kfs-nav-link');
+
+  if (menuToggle && navMenu) {
+    menuToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = menuToggle.classList.toggle('open');
+      navMenu.classList.toggle('active', isOpen);
+      menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+      if (searchOverlay) {
+        searchOverlay.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!navMenu.contains(e.target) && !menuToggle.contains(e.target) && navMenu.classList.contains('active')) {
+        menuToggle.classList.remove('open');
+        navMenu.classList.remove('active');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // 2. Search Bar Dropdown Overlay & Execution
+  function executeSearch(query) {
+    if (!query || !query.trim()) return;
+    const cleanQuery = query.trim();
+    if (window.location.pathname.endsWith('products.html')) {
+      // In-page live search filtering
+      const filterBtns = document.querySelectorAll('.kfs-filter-btn');
+      filterBtns.forEach(b => b.classList.remove('active'));
+      const allBtn = document.querySelector('.kfs-filter-btn[data-filter="all"]');
+      if (allBtn) allBtn.classList.add('active');
+
+      const cards = document.querySelectorAll('.kfs-showcase-card');
+      const q = cleanQuery.toLowerCase();
+      let matchCount = 0;
+
+      cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        if (text.includes(q)) {
+          card.classList.remove('hidden');
+          matchCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      if (searchOverlay) searchOverlay.classList.remove('active');
+      showToast(`Showing ${matchCount} products matching "${cleanQuery}"`);
+      const grid = document.getElementById('kfsProductsGrid');
+      if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.location.href = `products.html?search=${encodeURIComponent(cleanQuery)}`;
+    }
+  }
+
+  if (searchBtn && searchOverlay) {
+    searchBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isVisible = searchOverlay.classList.toggle('active');
+      if (isVisible && searchInput) {
+        setTimeout(() => searchInput.focus(), 150);
+      }
+    });
+
+    if (searchClose) {
+      searchClose.addEventListener('click', () => {
+        searchOverlay.classList.remove('active');
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeSearch(searchInput.value);
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
+        searchOverlay.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchOverlay.contains(e.target) && !searchBtn.contains(e.target)) {
+        searchOverlay.classList.remove('active');
+      }
+    });
+  }
+
+  // 3. Dynamic Active Navigation Link Detection
+  const hasActive = Array.from(navLinks).some(link => link.classList.contains('active'));
+  if (!hasActive) {
+    const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href');
+      if (href === currentPath || (currentPath === '' && href === 'index.html')) {
+        link.classList.add('active');
+      }
+    });
+  }
+
+  // 4. Continuous YouTube Video Advertising Hero (Rotates Every 30s)
+  const heroSection = document.getElementById('kfsHeroSection');
+  if (heroSection) {
+    const kfsVideos = [
+      {
+        id: "hJAe_7YMeRg",
+        badge: "Closed Frame 9ft",
+        title: "Closed Frame 9 Feet High Boundary Fence",
+        desc: "Engineered for maximum boundary strength and aesthetic appeal with galvanized chainlink protection."
+      },
+      {
+        id: "gIL5VHYfMAQ",
+        badge: "10-Foot L-Shape",
+        title: "10-Foot L-Shape Boundary Fence Installation",
+        desc: "High-security anti-climb chain link and barbed wire fence guarding farmland and commercial borders."
+      },
+      {
+        id: "rLYg2Zh5vYA",
+        badge: "7ft Hybrid Fence",
+        title: "7 Feet Hybrid Boundary & Cost Breakdown",
+        desc: "Cost-effective, durable fencing method combining reinforced concrete poles with heavy mesh."
+      },
+      {
+        id: "AmBJi4CBSKg",
+        badge: "3D Weld Mesh",
+        title: "3D Weld Mesh Panel Boundary Revolution",
+        desc: "Modern agricultural boundary panels providing half the cost of brick walls with decade-long durability."
+      }
+    ];
+
+    let currentIndex = 0;
+    const ROTATION_SECONDS = 30;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+
+    let activeLayer = 'A';
+    const iframeA = document.getElementById('kfsHeroIframeA');
+    const iframeB = document.getElementById('kfsHeroIframeB');
+    const curtain = document.getElementById('kfsHeroCurtain');
+
+    const badgeText = document.getElementById('kfsBadgeText');
+    const title = document.getElementById('kfsHeroTitle');
+    const desc = document.getElementById('kfsHeroDesc');
+    const progressFill = document.getElementById('kfsTimerProgress');
+    const tabsContainer = document.getElementById('kfsSwitcherTabs');
+
+    setTimeout(() => {
+      if (curtain) curtain.classList.add('hidden');
+    }, 3800);
+
+    function renderTabs() {
+      if (!tabsContainer) return;
+      tabsContainer.innerHTML = '';
+      kfsVideos.forEach((video, idx) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'kfs-switcher-tab' + (idx === currentIndex ? ' active' : '');
+        tab.innerHTML = `
+          <span class="kfs-switcher-tab-idx">0${idx + 1} • ${video.badge}</span>
+          <span class="kfs-switcher-tab-title">${video.title}</span>
+        `;
+        tab.addEventListener('click', () => {
+          setVideo(idx);
+        });
+        tabsContainer.appendChild(tab);
+      });
+    }
+
+    function setVideo(index) {
+      currentIndex = index;
+      elapsedSeconds = 0;
+      if (progressFill) progressFill.style.width = '0%';
+
+      const video = kfsVideos[currentIndex];
+      const nextIframe = (activeLayer === 'A') ? iframeB : iframeA;
+      const currentIframe = (activeLayer === 'A') ? iframeA : iframeB;
+
+      if (nextIframe) {
+        nextIframe.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&modestbranding=1&playsinline=1&autohide=1`;
+
+        setTimeout(() => {
+          nextIframe.classList.add('active');
+          if (currentIframe) {
+            currentIframe.classList.remove('active');
+          }
+          activeLayer = (activeLayer === 'A') ? 'B' : 'A';
+        }, 3400);
+      }
+
+      if (title && desc) {
+        title.style.opacity = '0';
+        desc.style.opacity = '0';
+        setTimeout(() => {
+          if (badgeText) badgeText.textContent = video.badge;
+          title.textContent = video.title;
+          desc.textContent = video.desc;
+          title.style.opacity = '1';
+          desc.style.opacity = '1';
+        }, 200);
+      }
+
+      if (tabsContainer) {
+        const tabs = tabsContainer.querySelectorAll('.kfs-switcher-tab');
+        tabs.forEach((tab, i) => {
+          tab.classList.toggle('active', i === currentIndex);
+        });
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        elapsedSeconds += 0.2;
+        const percent = Math.min((elapsedSeconds / ROTATION_SECONDS) * 100, 100);
+        if (progressFill) {
+          progressFill.style.width = percent + '%';
+        }
+
+        if (elapsedSeconds >= ROTATION_SECONDS) {
+          const nextIndex = (currentIndex + 1) % kfsVideos.length;
+          setVideo(nextIndex);
+        }
+      }, 200);
+    }
+
+    renderTabs();
+    startTimer();
+  }
+
+  // 5. Interactive Product Filter Tabs on products.html
+  const filterButtons = document.querySelectorAll('.kfs-filter-btn');
+  const productCards = document.querySelectorAll('.kfs-showcase-card');
+
+  if (filterButtons.length > 0 && productCards.length > 0) {
+    function applyProductFilter(filterValue) {
+      filterButtons.forEach(b => {
+        const bVal = b.getAttribute('data-filter') || '';
+        b.classList.toggle('active', bVal === filterValue);
+      });
+
+      productCards.forEach(card => {
+        if (filterValue === 'all') {
+          card.classList.remove('hidden');
+        } else {
+          const categories = (card.getAttribute('data-category') || '').toLowerCase().split(' ');
+          if (categories.includes(filterValue.toLowerCase())) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filterValue = btn.getAttribute('data-filter') || 'all';
+        applyProductFilter(filterValue);
+      });
+    });
+
+    // Check URL parameters: ?filter=... or ?category=... or ?search=...
+    const urlParams = new URLSearchParams(window.location.search);
+    const filterParam = urlParams.get('filter') || urlParams.get('category');
+    const searchParam = urlParams.get('search') || urlParams.get('q');
+
+    if (filterParam) {
+      applyProductFilter(filterParam);
+    } else if (searchParam) {
+      executeSearch(searchParam);
+    }
+  }
+
+  // 6. Pre-select Product in quote.html from URL Parameter
+  const quoteFenceType = document.getElementById('quoteFenceType');
+  if (quoteFenceType) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const prodParam = (urlParams.get('product') || '').toLowerCase();
+    if (prodParam) {
+      const mapping = {
+        'estateshield': 'EstateShield',
+        'closed-frame-9ft': 'Closed Frame',
+        'solar-hybrid': 'Hybrid Fence for Solar',
+        'l-shape-10ft': '10-Foot L-Shape',
+        'pvc-chainlink': 'PVC Coated',
+        'barbed-wire': 'Barbed Wire',
+        'swing-gates': 'Industrial Heavy Swing Gates',
+        'cantilever-gates': 'Automated Heavy Cantilever',
+        'electric-fence': 'Solar Zatka'
+      };
+      const matchKeyword = mapping[prodParam] || prodParam;
+      for (let i = 0; i < quoteFenceType.options.length; i++) {
+        if (quoteFenceType.options[i].text.toLowerCase().includes(matchKeyword.toLowerCase())) {
+          quoteFenceType.selectedIndex = i;
+          break;
+        }
+      }
+    }
+  }
+
+  // 7. Team Member Share Button Handlers
+  const teamShareBtns = document.querySelectorAll('.kfs-team-share-btn');
+  teamShareBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const card = btn.closest('.kfs-team-card');
+      const name = card ? (card.querySelector('.kfs-team-name')?.textContent || '').trim() : 'KFS Team Specialist';
+      const role = card ? (card.querySelector('.kfs-team-role')?.textContent || '').trim() : 'Kisaan Fencing Solutions';
+      const shareUrl = window.location.href;
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ title: name, url: shareUrl })) {
+        navigator.share({
+          title: `${name} | ${role} - Kisaan Fencing Solutions`,
+          text: `Contact ${name} (${role}) at Kisaan Fencing Solutions for perimeter security projects.`,
+          url: shareUrl
+        }).catch(() => { });
+      } else {
+        const textToCopy = `${name} - ${role} | Kisaan Fencing Solutions\nHelpline: +91 99968 25393\nWebsite: ${shareUrl}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(textToCopy).then(() => {
+            showToast(`Profile details of ${name} copied to clipboard!`);
+          }).catch(() => {
+            showToast(`Selected: ${name} (${role})`);
+          });
+        } else {
+          showToast(`Selected: ${name} (${role})`);
+        }
+      }
+    });
+  });
+
+  // 8. Client-Side Static Form Handlers (Quote & Contact) with Button Feedback
+  const quoteForm = document.getElementById('kfsQuoteForm');
+  if (quoteForm) {
+    quoteForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('kfsQuoteAlert');
+      const submitBtn = quoteForm.querySelector('button[type="submit"]');
+      const name = (document.getElementById('quoteName')?.value || '').trim();
+      const phone = (document.getElementById('quotePhone')?.value || '').trim();
+      const fenceType = document.getElementById('quoteFenceType')?.value || '';
+      const perimeter = (document.getElementById('quotePerimeter')?.value || '').trim();
+
+      if (!name || name.length < 2) {
+        showAlert(alertBox, 'error', 'Please provide a valid full name.');
+        return;
+      }
+      if (!phone || phone.length < 7) {
+        showAlert(alertBox, 'error', 'Please provide a valid contact number.');
+        return;
+      }
+
+      // Visual button loading state
+      const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span>Submitting Request...</span>`;
+      }
+
+      // Store in browser localStorage
+      const newQuote = {
+        id: 'QUOTE-' + Date.now(),
+        name,
+        phone,
+        fenceType,
+        perimeter,
+        date: new Date().toLocaleString()
+      };
+
+      try {
+        const savedQuotes = JSON.parse(localStorage.getItem('kfs_quotes') || '[]');
+        savedQuotes.push(newQuote);
+        localStorage.setItem('kfs_quotes', JSON.stringify(savedQuotes));
+      } catch (err) {
+        console.warn('localStorage unavailable', err);
+      }
+
+      setTimeout(() => {
+        if (submitBtn) {
+          submitBtn.innerHTML = `<span>✓ Quote Submitted Successfully!</span>`;
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+          }, 3500);
+        }
+        showAlert(alertBox, 'success', `Thank you, ${name}! Your quote request for ${fenceType} has been received. Our engineering specialist will contact you shortly at ${phone}.`);
+        quoteForm.reset();
+      }, 500);
+    });
+  }
+
+  const contactForm = document.getElementById('kfsContactForm');
+  if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('kfsContactAlert');
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      const name = (document.getElementById('contactName')?.value || '').trim();
+      const phone = (document.getElementById('contactPhone')?.value || '').trim();
+      const message = (document.getElementById('contactMessage')?.value || '').trim();
+
+      if (!name || name.length < 2) {
+        showAlert(alertBox, 'error', 'Please enter your full name.');
+        return;
+      }
+      if (!phone || phone.length < 7) {
+        showAlert(alertBox, 'error', 'Please enter a valid 10-digit phone number.');
+        return;
+      }
+
+      // Button feedback
+      const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span>Submitting Requirement...</span>`;
+      }
+
+      const newMessage = {
+        id: 'MSG-' + Date.now(),
+        name,
+        phone,
+        message,
+        date: new Date().toLocaleString()
+      };
+
+      try {
+        const savedMessages = JSON.parse(localStorage.getItem('kfs_messages') || '[]');
+        savedMessages.push(newMessage);
+        localStorage.setItem('kfs_messages', JSON.stringify(savedMessages));
+      } catch (err) {
+        console.warn('localStorage unavailable', err);
+      }
+
+      setTimeout(() => {
+        if (submitBtn) {
+          submitBtn.innerHTML = `<span>✓ Requirement Sent!</span>`;
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+          }, 3500);
+        }
+        showAlert(alertBox, 'success', `Thank you, ${name}! Your requirement has been registered. Our factory support team will reach out at ${phone}.`);
+        contactForm.reset();
+      }, 500);
+    });
+  }
+
+  function showAlert(alertElement, type, message) {
+    if (!alertElement) return;
+    alertElement.className = 'kfs-form-alert ' + type;
+    alertElement.textContent = message;
+    alertElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // 9. Floating Toast Notification Helper
+  function showToast(message) {
+    let toast = document.getElementById('kfsToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'kfsToast';
+      toast.className = 'kfs-toast';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toast.hideTimeout);
+    toast.hideTimeout = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3200);
+  }
+});
