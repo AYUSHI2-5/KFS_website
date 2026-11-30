@@ -550,7 +550,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data.hero) {
         const h = data.hero;
         const heroBadge = document.getElementById('kfsHeroBadge');
-        if (heroBadge && h.badge) heroBadge.textContent = h.badge;
+        if (heroBadge && h.badge) {
+          const textSpan = heroBadge.querySelector('#kfsBadgeText') || heroBadge;
+          textSpan.textContent = h.badge;
+        }
 
         const heroTitle = document.getElementById('kfsHeroTitle');
         if (heroTitle && h.title) heroTitle.textContent = h.title;
@@ -574,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data.stats) {
         const s = data.stats;
         const statCards = document.querySelectorAll('.kfs-stat-card');
-        if (statCards.length >= 4) {
+        if (statCards.length >= 3) {
           const setStat = (card, num, lbl) => {
             if (!card) return;
             const numEl = card.querySelector('.kfs-stat-number');
@@ -585,7 +588,6 @@ document.addEventListener('DOMContentLoaded', () => {
           setStat(statCards[0], s.val1, s.lbl1);
           setStat(statCards[1], s.val2, s.lbl2);
           setStat(statCards[2], s.val3, s.lbl3);
-          setStat(statCards[3], s.val4, s.lbl4);
         }
       }
 
@@ -593,32 +595,58 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data.about) {
         const a = data.about;
         const badge = document.querySelector('.kfs-about-badge');
-        if (badge && a.tag) badge.textContent = a.tag;
+        if (badge && a.tag) {
+          const span = badge.querySelector('span:not(.kfs-badge-dot)') || badge;
+          span.textContent = a.tag;
+        }
 
         const heading = document.querySelector('.kfs-about-heading');
-        if (heading && a.title) heading.textContent = a.title;
+        if (heading && a.title) heading.innerHTML = a.title;
 
         const lead = document.querySelector('.kfs-about-lead');
-        if (lead && a.p1) lead.textContent = a.p1;
+        if (lead && a.lead) lead.textContent = a.lead;
+
+        const taglineLabel = document.querySelector('.kfs-tagline-label');
+        if (taglineLabel && a.taglineLabel) taglineLabel.textContent = a.taglineLabel;
+
+        const taglineText = document.querySelector('.kfs-tagline-text');
+        if (taglineText && a.taglineText) taglineText.textContent = a.taglineText;
+
+        const missionDesc = document.querySelector('.kfs-mv-tile.mission .kfs-mv-tile-desc');
+        if (missionDesc && a.mission) missionDesc.textContent = a.mission;
+
+        const visionDesc = document.querySelector('.kfs-mv-tile.vision .kfs-mv-tile-desc');
+        if (visionDesc && a.vision) visionDesc.textContent = a.vision;
       }
 
-      // Process 4 steps
-      if (data.process) {
-        const pr = data.process;
-        const stepCards = document.querySelectorAll('.kfs-pathway-card, .kfs-process-card');
-        if (stepCards.length >= 4) {
-          const updateStep = (card, title, desc) => {
-            if (!card) return;
-            const tEl = card.querySelector('h3, h4');
-            const dEl = card.querySelector('p');
-            if (tEl && title) tEl.textContent = title;
-            if (dEl && desc) dEl.textContent = desc;
-          };
-          updateStep(stepCards[0], pr.s1Title, pr.s1Desc);
-          updateStep(stepCards[1], pr.s2Title, pr.s2Desc);
-          updateStep(stepCards[2], pr.s3Title, pr.s3Desc);
-          updateStep(stepCards[3], pr.s4Title, pr.s4Desc);
-        }
+      // Process 8 steps
+      if (data.process && Array.isArray(data.process)) {
+        const stepCards = document.querySelectorAll('.kfs-step-card');
+        data.process.forEach((st, idx) => {
+          if (stepCards[idx]) {
+            const titleEl = stepCards[idx].querySelector('.kfs-step-title');
+            const textEl = stepCards[idx].querySelector('.kfs-step-text');
+            if (titleEl && st.title) titleEl.textContent = st.title;
+            if (textEl && st.desc) textEl.textContent = st.desc;
+          }
+        });
+      }
+
+      // Home Products (9 products)
+      if (data.homeProducts && Array.isArray(data.homeProducts)) {
+        const prodCards = document.querySelectorAll('.kfs-prod-card');
+        data.homeProducts.forEach((p, idx) => {
+          if (prodCards[idx]) {
+            const titleEl = prodCards[idx].querySelector('.kfs-prod-title');
+            const descEl = prodCards[idx].querySelector('.kfs-prod-desc');
+            const tagEl = prodCards[idx].querySelector('.kfs-prod-tag');
+            const specEl = prodCards[idx].querySelector('.kfs-prod-spec');
+            if (titleEl && p.name) titleEl.textContent = p.name;
+            if (descEl && p.desc) descEl.textContent = p.desc;
+            if (tagEl && p.tag) tagEl.textContent = p.tag;
+            if (specEl && p.spec) specEl.textContent = p.spec;
+          }
+        });
       }
 
       // CTA Banner
@@ -626,24 +654,66 @@ document.addEventListener('DOMContentLoaded', () => {
         const ct = data.cta;
         const ctaSec = document.querySelector('.kfs-cta-banner-section');
         if (ctaSec) {
-          const titleEl = ctaSec.querySelector('h2');
-          if (titleEl && ct.title) titleEl.textContent = ct.title;
-          const subEl = ctaSec.querySelector('p');
+          const tagEl = ctaSec.querySelector('.kfs-cta-subtitle-tag span:not(.kfs-cta-star-dot)');
+          if (tagEl && ct.tag) tagEl.textContent = ct.tag;
+
+          const titleEl = ctaSec.querySelector('.kfs-cta-heading');
+          if (titleEl && ct.title) titleEl.innerHTML = ct.title;
+
+          const subEl = ctaSec.querySelector('.kfs-cta-desc');
           if (subEl && ct.subtitle) subEl.textContent = ct.subtitle;
-          const btn1 = ctaSec.querySelector('.kfs-cta-phone-btn');
-          if (btn1 && ct.btn1Text) {
-            const svg = btn1.querySelector('svg');
-            btn1.innerHTML = (svg ? svg.outerHTML : '') + ` ${ct.btn1Text}`;
-            if (ct.btn1Link) btn1.href = ct.btn1Link;
-          }
+
+          const btn1 = ctaSec.querySelector('.kfs-cta-primary-btn span');
+          if (btn1 && ct.btn1Text) btn1.textContent = ct.btn1Text;
+
+          const btn2 = ctaSec.querySelector('.kfs-cta-phone-btn span');
+          if (btn2 && ct.btn2Text) btn2.textContent = ct.btn2Text;
         }
+      }
+
+      // Team Members
+      if (data.team && Array.isArray(data.team)) {
+        const teamCards = document.querySelectorAll('.kfs-team-card');
+        data.team.forEach((m, idx) => {
+          if (teamCards[idx]) {
+            const nameEl = teamCards[idx].querySelector('.kfs-team-name');
+            const roleEl = teamCards[idx].querySelector('.kfs-team-role');
+            if (nameEl && m.name) nameEl.textContent = m.name;
+            if (roleEl && m.role) roleEl.textContent = m.role;
+          }
+        });
+      }
+
+      // Testimonials
+      if (data.testimonials && Array.isArray(data.testimonials)) {
+        const testCards = document.querySelectorAll('.kfs-testimonial-card');
+        data.testimonials.forEach((t, idx) => {
+          if (testCards[idx]) {
+            const nameEl = testCards[idx].querySelector('.kfs-author-name');
+            const locEl = testCards[idx].querySelector('.kfs-author-location');
+            const quoteEl = testCards[idx].querySelector('.kfs-testimonial-quote');
+            if (nameEl && t.name) nameEl.textContent = t.name;
+            if (locEl && t.role) locEl.textContent = t.role;
+            if (quoteEl && t.quote) quoteEl.textContent = `"${t.quote.replace(/^"|"$/g, '')}"`;
+          }
+        });
+      }
+
+      // Articles
+      if (data.articles) {
+        const ar = data.articles;
+        const headingEl = document.querySelector('.kfs-article-heading');
+        if (headingEl && ar.title) headingEl.textContent = ar.title;
+
+        const excerptEl = document.querySelector('.kfs-article-excerpt');
+        if (excerptEl && ar.excerpt) excerptEl.textContent = ar.excerpt;
       }
 
       // Footer
       if (data.footer) {
         const f = data.footer;
-        const aboutEl = document.querySelector('.kfs-footer-about-text, .kfs-footer-col p');
-        if (aboutEl && f.about) aboutEl.textContent = f.about;
+        const missionEl = document.querySelector('.kfs-footer-mission');
+        if (missionEl && f.mission) missionEl.textContent = f.mission;
 
         const copyEl = document.querySelector('.kfs-copyright');
         if (copyEl && f.copyright) {
