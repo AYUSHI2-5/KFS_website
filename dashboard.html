@@ -146,12 +146,22 @@
             <span class="active-dot"></span>
           </button>
 
-          <!-- Section 8: Client Testimonials (Active) -->
-          <button type="button" class="nav-section-item active" data-target="section-testimonials-showcase">
+          <!-- Section 8: Client Testimonials -->
+          <button type="button" class="nav-section-item" data-target="section-testimonials-showcase">
             <span class="section-num">8</span>
             <div class="section-info">
               <span class="section-name">Client Testimonials</span>
               <span class="section-tag">Eighth Section &bull; Farmer Reviews</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
+
+          <!-- Section 9: News & Articles (Active) -->
+          <button type="button" class="nav-section-item active" data-target="section-articles-showcase">
+            <span class="section-num">9</span>
+            <div class="section-info">
+              <span class="section-name">News &amp; Articles</span>
+              <span class="section-tag">Ninth Section &bull; Research &amp; Insights</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -160,7 +170,7 @@
         <!-- Add Next Section Placeholder -->
         <div class="nav-add-placeholder">
           <span class="add-icon">+</span>
-          <span>Ready to add Section 9</span>
+          <span>Ready to add Section 10</span>
         </div>
       </nav>
 
@@ -1868,6 +1878,127 @@
                     <polyline points="7 3 7 8 15 8"></polyline>
                   </svg>
                   <span>Save Testimonials</span>
+                </button>
+              </div>
+            </div>
+
+          </form>
+
+        </section>
+
+        <!-- SECTION 9: NEWS & ARTICLES EDITOR -->
+        <section class="editor-section" id="section-articles-showcase">
+          
+          <!-- Section Header -->
+          <div class="section-header">
+            <div>
+              <div class="header-badges-row">
+                <h1 class="section-main-title">📰 News &amp; Articles — Ninth Section of Home Page</h1>
+                <span class="location-badge">📍 Matches Website: Homepage → "News &amp; Articles" Research Showcase</span>
+              </div>
+              <p class="section-main-desc">
+                Manually edit the section badge, title, subtitle, and manage research case studies and articles. You can edit existing articles, add new articles dynamically, or remove entries. Changes update the live website immediately.
+              </p>
+            </div>
+            <div class="header-action-btns">
+              <a href="index.html#news" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>View on Live Site</span>
+              </a>
+              <button type="button" id="btnAddArticleTop" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>+ Add Article</span>
+              </button>
+              <button type="button" id="btnSaveArticlesTop" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save Articles</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editor Form (NO PREVIEW BOX - DIRECT EDITING) -->
+          <form id="articlesEditorForm" class="editor-form">
+
+            <!-- Card 1: Section Headings -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">1. Section Banner &amp; Headings</h2>
+                  <p class="form-card-subtitle">Edit the badge tag, main heading, and narrative subtitle displayed above the articles</p>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="articles_badge" class="form-label">Section Badge / Tag</label>
+                  <input type="text" id="articles_badge" class="form-input" value="What's Happening" required>
+                  <span class="form-hint">Appears in the rounded pill above the title</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="articles_title" class="form-label">Section Heading (HTML Allowed)</label>
+                  <input type="text" id="articles_title" class="form-input" value="News &amp; &lt;span class=&quot;kfs-text-forest&quot;&gt;Articles&lt;/span&gt;" required>
+                  <span class="form-hint">Wrap words in &lt;span class="kfs-text-forest"&gt; for green highlight</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 14px;">
+                <label for="articles_subtitle" class="form-label">Section Subtitle / Description</label>
+                <textarea id="articles_subtitle" class="form-textarea" rows="2" required>Research case studies, agricultural insights, and perimeter protection guidelines.</textarea>
+              </div>
+            </div>
+
+            <!-- Card 2: Articles List & Add Button -->
+            <div class="form-card">
+              <div class="form-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <h2 class="form-card-title">2. Research Case Studies &amp; Articles</h2>
+                  <p class="form-card-subtitle">Edit article title, summary, statistics, and image. Click the green button to add new articles dynamically.</p>
+                </div>
+                <button type="button" id="btnAddArticle" class="dash-btn btn-primary btn-sm">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add New Article</span>
+                </button>
+              </div>
+
+              <!-- Dynamic Cards Container -->
+              <div id="articlesList" class="articles-cards-container" style="display:flex; flex-direction:column; gap:20px;">
+                <!-- Dynamically populated by dashboard.js -->
+              </div>
+            </div>
+
+            <!-- Bottom Save Action Bar -->
+            <div class="form-bottom-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <button type="button" id="btnAddArticleBottom" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>+ Add Another Article</span>
+              </button>
+
+              <div style="display:flex; gap:12px;">
+                <button type="button" id="btnResetArticles" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Articles</span>
                 </button>
               </div>
             </div>

@@ -1445,6 +1445,308 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAddTestimonialBottom = document.getElementById('btnAddTestimonialBottom');
   if (btnAddTestimonialBottom) btnAddTestimonialBottom.addEventListener('click', addTestimonial);
 
+  // ==========================================================================
+  // SECTION 9: NEWS & ARTICLES (DYNAMIC CASE STUDIES)
+  // ==========================================================================
+  const defaultArticlesHeader = {
+    badge: 'What\'s Happening',
+    title: 'News & <span class="kfs-text-forest">Articles</span>',
+    subtitle: 'Research case studies, agricultural insights, and perimeter protection guidelines.'
+  };
+
+  const defaultArticles = [
+    {
+      cat: 'Agriculture',
+      author: 'By Admin_KP',
+      comments: '0 Comments',
+      readTime: '5 Min Read',
+      title: 'Extent of Animal Menace and its impact on the Economic losses of Crops:',
+      excerpt: 'A study was done to assess the extent of animal menace, the species responsible, and resulting economic losses on crop production. The net and total cropped area in affected regions suffered sharp declines of 12.66% and 17.35% due to wildlife and stray animal incursions, highlighting the critical necessity of permanent boundary fencing.',
+      stat1_num: '12.66%',
+      stat1_lbl: 'Net Area Reduced',
+      stat2_num: '17.35%',
+      stat2_lbl: 'Cropped Land Lost',
+      stat3_num: '54.69%',
+      stat3_lbl: 'Wild Animal Threat',
+      img: 'assets/images/news/animal-menace.jpg?v=5',
+      btnText: 'Read Full Case Study',
+      btnLink: 'https://kisaansolutions.in/fresh-poultary-farm/',
+      source: 'Source: kisaansolutions.in'
+    }
+  ];
+
+  let currentArticles = [];
+
+  const inputArticlesBadge = document.getElementById('articles_badge');
+  const inputArticlesTitle = document.getElementById('articles_title');
+  const inputArticlesSubtitle = document.getElementById('articles_subtitle');
+  const articlesContainer = document.getElementById('articlesList');
+
+  function renderArticleCards() {
+    if (!articlesContainer) return;
+    articlesContainer.innerHTML = '';
+
+    currentArticles.forEach((art, index) => {
+      const card = document.createElement('div');
+      card.className = 'form-sub-card step-card-item article-card-item';
+      card.dataset.index = index;
+
+      card.innerHTML = `
+        <div class="step-card-header">
+          <span class="step-badge-pill">Article #${String(index + 1).padStart(2, '0')}</span>
+          <button type="button" class="btn-remove-member btn-remove-article" data-index="${index}" title="Remove this article">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Remove</span>
+          </button>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Article Heading / Title</label>
+            <input type="text" class="form-input art-title" value="${escapeHtml(art.title || '')}" placeholder="Article title..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category Pill Tag</label>
+            <input type="text" class="form-input art-cat" value="${escapeHtml(art.cat || '')}" placeholder="e.g. Agriculture" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Author Tag</label>
+            <input type="text" class="form-input art-author" value="${escapeHtml(art.author || '')}" placeholder="e.g. By Admin_KP" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Read Time</label>
+            <input type="text" class="form-input art-read" value="${escapeHtml(art.readTime || '')}" placeholder="e.g. 5 Min Read" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Article Narrative Summary / Excerpt</label>
+          <textarea class="form-textarea art-excerpt" rows="4" placeholder="Enter article summary text..." required>${escapeHtml(art.excerpt || '')}</textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Photo Image URL or Local Path</label>
+            <input type="text" class="form-input art-img" value="${escapeHtml(art.img || '')}" placeholder="assets/images/news/photo.jpg or https://..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Source Credit</label>
+            <input type="text" class="form-input art-source" value="${escapeHtml(art.source || '')}" placeholder="e.g. Source: kisaansolutions.in" required>
+          </div>
+        </div>
+
+        <!-- 3 Research Metrics Strip -->
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:4px;">
+          <span style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:8px;">📊 3 Research Highlight Metrics:</span>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+            <div class="form-group">
+              <label class="form-label" style="font-size:11px;">Stat 1 Num</label>
+              <input type="text" class="form-input art-s1-num" value="${escapeHtml(art.stat1_num || '')}" placeholder="12.66%">
+              <label class="form-label" style="font-size:11px; margin-top:4px;">Stat 1 Label</label>
+              <input type="text" class="form-input art-s1-lbl" value="${escapeHtml(art.stat1_lbl || '')}" placeholder="Net Area Reduced">
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-size:11px;">Stat 2 Num</label>
+              <input type="text" class="form-input art-s2-num" value="${escapeHtml(art.stat2_num || '')}" placeholder="17.35%">
+              <label class="form-label" style="font-size:11px; margin-top:4px;">Stat 2 Label</label>
+              <input type="text" class="form-input art-s2-lbl" value="${escapeHtml(art.stat2_lbl || '')}" placeholder="Cropped Land Lost">
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-size:11px;">Stat 3 Num</label>
+              <input type="text" class="form-input art-s3-num" value="${escapeHtml(art.stat3_num || '')}" placeholder="54.69%">
+              <label class="form-label" style="font-size:11px; margin-top:4px;">Stat 3 Label</label>
+              <input type="text" class="form-input art-s3-lbl" value="${escapeHtml(art.stat3_lbl || '')}" placeholder="Wild Animal Threat">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-top:10px;">
+          <div class="form-group">
+            <label class="form-label">Button Label</label>
+            <input type="text" class="form-input art-btn-text" value="${escapeHtml(art.btnText || '')}" placeholder="Read Full Case Study" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Button Target Link</label>
+            <input type="text" class="form-input art-btn-link" value="${escapeHtml(art.btnLink || '')}" placeholder="https://..." required>
+          </div>
+        </div>
+      `;
+
+      articlesContainer.appendChild(card);
+    });
+
+    // Wire remove buttons
+    const removeBtns = articlesContainer.querySelectorAll('.btn-remove-article');
+    removeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        removeArticle(idx);
+      });
+    });
+  }
+
+  function collectCurrentArticleInputs() {
+    if (!articlesContainer) return;
+    const cards = articlesContainer.querySelectorAll('.article-card-item');
+    const updated = [];
+    cards.forEach(card => {
+      updated.push({
+        title: card.querySelector('.art-title')?.value.trim() || '',
+        cat: card.querySelector('.art-cat')?.value.trim() || '',
+        author: card.querySelector('.art-author')?.value.trim() || '',
+        readTime: card.querySelector('.art-read')?.value.trim() || '',
+        excerpt: card.querySelector('.art-excerpt')?.value.trim() || '',
+        img: card.querySelector('.art-img')?.value.trim() || '',
+        source: card.querySelector('.art-source')?.value.trim() || '',
+        stat1_num: card.querySelector('.art-s1-num')?.value.trim() || '',
+        stat1_lbl: card.querySelector('.art-s1-lbl')?.value.trim() || '',
+        stat2_num: card.querySelector('.art-s2-num')?.value.trim() || '',
+        stat2_lbl: card.querySelector('.art-s2-lbl')?.value.trim() || '',
+        stat3_num: card.querySelector('.art-s3-num')?.value.trim() || '',
+        stat3_lbl: card.querySelector('.art-s3-lbl')?.value.trim() || '',
+        btnText: card.querySelector('.art-btn-text')?.value.trim() || '',
+        btnLink: card.querySelector('.art-btn-link')?.value.trim() || ''
+      });
+    });
+    if (updated.length > 0) currentArticles = updated;
+  }
+
+  function addArticle() {
+    collectCurrentArticleInputs();
+    currentArticles.push({
+      cat: 'Perimeter Security',
+      author: 'By Admin_KP',
+      comments: '0 Comments',
+      readTime: '4 Min Read',
+      title: 'Solar Fencing Innovations for Large Agricultural Estates',
+      excerpt: 'Comprehensive field analysis demonstrating 98% reduction in unauthorized animal crossings following active solar perimeter installation.',
+      stat1_num: '98.4%',
+      stat1_lbl: 'Incursion Deterred',
+      stat2_num: '35%',
+      stat2_lbl: 'Higher Yield',
+      stat3_num: 'Zero',
+      stat3_lbl: 'Lethal Hazard',
+      img: 'assets/images/news/animal-menace.jpg?v=5',
+      btnText: 'Read Full Case Study',
+      btnLink: 'quote.html',
+      source: 'Source: kisaansolutions.in'
+    });
+    renderArticleCards();
+    showToast('+ New Article added! Fill in their details and click Save.');
+
+    const lastCard = articlesContainer.lastElementChild;
+    if (lastCard) {
+      lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const titleInput = lastCard.querySelector('.art-title');
+      if (titleInput) { titleInput.focus(); titleInput.select(); }
+    }
+  }
+
+  function removeArticle(index) {
+    collectCurrentArticleInputs();
+    const title = currentArticles[index]?.title || 'this article';
+    if (confirm(`Remove article: "${title}"?`)) {
+      currentArticles.splice(index, 1);
+      renderArticleCards();
+      showToast('✓ Article removed. Remember to click "Save Articles".');
+    }
+  }
+
+  function loadArticlesData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let header = { ...defaultArticlesHeader };
+      let list = defaultArticles.map(a => ({ ...a }));
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.articlesHeader) header = { ...header, ...parsed.articlesHeader };
+          if (Array.isArray(parsed.articlesList) && parsed.articlesList.length > 0) {
+            list = parsed.articlesList.map(a => ({ ...a }));
+          } else if (parsed.articles && !Array.isArray(parsed.articles)) {
+            list = [{ ...defaultArticles[0], ...parsed.articles }];
+          }
+        }
+      }
+
+      if (inputArticlesBadge) inputArticlesBadge.value = header.badge || '';
+      if (inputArticlesTitle) inputArticlesTitle.value = header.title || '';
+      if (inputArticlesSubtitle) inputArticlesSubtitle.value = header.subtitle || '';
+
+      currentArticles = list;
+      renderArticleCards();
+    } catch (e) {
+      console.error('Error loading articles data:', e);
+    }
+  }
+
+  function saveArticlesData() {
+    try {
+      collectCurrentArticleInputs();
+      const raw = localStorage.getItem('kfs_site_data');
+      let siteData = {};
+      if (raw) {
+        try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
+      }
+
+      siteData.articlesHeader = {
+        badge: inputArticlesBadge ? inputArticlesBadge.value.trim() : defaultArticlesHeader.badge,
+        title: inputArticlesTitle ? inputArticlesTitle.value.trim() : defaultArticlesHeader.title,
+        subtitle: inputArticlesSubtitle ? inputArticlesSubtitle.value.trim() : defaultArticlesHeader.subtitle
+      };
+
+      siteData.articlesList = currentArticles;
+      if (currentArticles.length > 0) {
+        siteData.articles = {
+          title: currentArticles[0].title,
+          excerpt: currentArticles[0].excerpt
+        };
+      }
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast(`✓ ${currentArticles.length} Article(s) saved! Changes are immediately live on the Homepage.`);
+    } catch (e) {
+      console.error('Error saving articles data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetArticlesDefaults() {
+    if (confirm('Reset Section 9 (Articles) back to original website defaults?')) {
+      if (inputArticlesBadge) inputArticlesBadge.value = defaultArticlesHeader.badge;
+      if (inputArticlesTitle) inputArticlesTitle.value = defaultArticlesHeader.title;
+      if (inputArticlesSubtitle) inputArticlesSubtitle.value = defaultArticlesHeader.subtitle;
+
+      currentArticles = defaultArticles.map(a => ({ ...a }));
+      renderArticleCards();
+      saveArticlesData();
+      showToast('↺ Section 9 reset to original website defaults.');
+    }
+  }
+
+  const artForm = document.getElementById('articlesEditorForm');
+  if (artForm) artForm.addEventListener('submit', (e) => { e.preventDefault(); saveArticlesData(); });
+  const btnSaveArticles = document.getElementById('btnSaveArticles');
+  if (btnSaveArticles) btnSaveArticles.addEventListener('click', saveArticlesData);
+  const btnSaveArticlesTop = document.getElementById('btnSaveArticlesTop');
+  if (btnSaveArticlesTop) btnSaveArticlesTop.addEventListener('click', saveArticlesData);
+  const btnResetArticles = document.getElementById('btnResetArticles');
+  if (btnResetArticles) btnResetArticles.addEventListener('click', resetArticlesDefaults);
+
+  const btnAddArticle = document.getElementById('btnAddArticle');
+  if (btnAddArticle) btnAddArticle.addEventListener('click', addArticle);
+  const btnAddArticleTop = document.getElementById('btnAddArticleTop');
+  if (btnAddArticleTop) btnAddArticleTop.addEventListener('click', addArticle);
+  const btnAddArticleBottom = document.getElementById('btnAddArticleBottom');
+  if (btnAddArticleBottom) btnAddArticleBottom.addEventListener('click', addArticle);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
@@ -1454,4 +1756,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadCtaData();
   loadTeamData();
   loadTestimonialsData();
+  loadArticlesData();
 });

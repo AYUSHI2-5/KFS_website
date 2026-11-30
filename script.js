@@ -980,8 +980,94 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Articles
-      if (data.articles) {
+      // News & Articles Header & Dynamic Articles
+      if (data.articlesHeader) {
+        const ah = data.articlesHeader;
+        const b = document.querySelector('.kfs-articles-badge span:not(.kfs-articles-badge-dot)');
+        if (b && ah.badge) b.textContent = ah.badge;
+        const t = document.querySelector('.kfs-articles-title');
+        if (t && ah.title) t.innerHTML = ah.title;
+        const s = document.querySelector('.kfs-articles-subtitle');
+        if (s && ah.subtitle) s.textContent = ah.subtitle;
+      }
+
+      if (data.articlesList && Array.isArray(data.articlesList) && data.articlesList.length > 0) {
+        const container = document.querySelector('.kfs-articles-container');
+        if (container) {
+          container.querySelectorAll('.kfs-article-featured-card').forEach(el => el.remove());
+          
+          data.articlesList.forEach(art => {
+            const cardEl = document.createElement('div');
+            cardEl.className = 'kfs-article-featured-card';
+            cardEl.style.marginBottom = '28px';
+
+            cardEl.innerHTML = `
+              <div class="kfs-article-img-col">
+                <img src="${art.img || 'assets/images/news/animal-menace.jpg?v=5'}" alt="${art.title || 'Research Case Study'}" class="kfs-article-img" loading="lazy">
+                <span class="kfs-article-category-pill">${art.cat || 'Agriculture'}</span>
+              </div>
+              <div class="kfs-article-content-col">
+                <div>
+                  <div class="kfs-article-meta-row">
+                    <span class="kfs-article-meta-item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      ${art.author || 'By Admin_KP'}
+                    </span>
+                    <span class="kfs-article-meta-item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                      ${art.comments || '0 Comments'}
+                    </span>
+                    <span class="kfs-article-meta-item">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      ${art.readTime || '5 Min Read'}
+                    </span>
+                  </div>
+
+                  <h3 class="kfs-article-heading">${art.title || ''}</h3>
+                  <p class="kfs-article-excerpt">${art.excerpt || ''}</p>
+
+                  <div class="kfs-article-stats-strip">
+                    <div class="kfs-article-stat-mini">
+                      <span class="kfs-article-stat-num">${art.stat1_num || '12.66%'}</span>
+                      <span class="kfs-article-stat-lbl">${art.stat1_lbl || 'Net Area Reduced'}</span>
+                    </div>
+                    <div class="kfs-article-stat-divider"></div>
+                    <div class="kfs-article-stat-mini">
+                      <span class="kfs-article-stat-num">${art.stat2_num || '17.35%'}</span>
+                      <span class="kfs-article-stat-lbl">${art.stat2_lbl || 'Cropped Land Lost'}</span>
+                    </div>
+                    <div class="kfs-article-stat-divider"></div>
+                    <div class="kfs-article-stat-mini">
+                      <span class="kfs-article-stat-num">${art.stat3_num || '54.69%'}</span>
+                      <span class="kfs-article-stat-lbl">${art.stat3_lbl || 'Wild Animal Threat'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="kfs-article-footer-row">
+                  <a href="${art.btnLink || 'quote.html'}" target="_blank" rel="noopener noreferrer" class="kfs-article-btn">
+                    <span>${art.btnText || 'Read Full Case Study'}</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </a>
+                  <span class="kfs-article-source-tag">${art.source || 'Source: kisaansolutions.in'}</span>
+                </div>
+              </div>
+            `;
+            container.appendChild(cardEl);
+          });
+        }
+      } else if (data.articles) {
         const ar = data.articles;
         const headingEl = document.querySelector('.kfs-article-heading');
         if (headingEl && ar.title) headingEl.textContent = ar.title;
