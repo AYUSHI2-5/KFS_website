@@ -312,7 +312,150 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetAbout = document.getElementById('btnResetAbout');
   if (btnResetAbout) btnResetAbout.addEventListener('click', resetAboutDefaults);
 
-  // Initial Load of both sections
+  // ==========================================================================
+  // SECTION 3: STEP-BY-STEP PROJECT PATHWAY (8 STEPS)
+  // ==========================================================================
+  const defaultProcess = {
+    badge: 'Turnkey Project Roadmap',
+    title: 'Step-by-Step Guide for Your Boundary Project',
+    desc: 'From initial site consultation and precision factory fabrication to complete on-site installation and certified boundary handover.',
+    steps: [
+      {
+        title: 'Submit Requirement',
+        desc: 'Submit your requirement with details like perimeter length, location, and type of property (industry, farmhouse, or agricultural land).'
+      },
+      {
+        title: 'Expert Consultation',
+        desc: 'Our experts analyze your site needs and suggest the best suitable structures at affordable prices (boundary height, pole-to-pole gap, fence model).'
+      },
+      {
+        title: 'Detailed Price Quotes',
+        desc: 'Transparent itemized quotation detailing technical specifications for all materials, structural components, and clear terms & conditions.'
+      },
+      {
+        title: 'Advance Token Deposit',
+        desc: '20% to 30% advance token deposited with the company to initiate fabrication work, as all fencing components are uniquely customized.'
+      },
+      {
+        title: 'Factory Fabrication',
+        desc: 'High-precision manufacturing of posts, custom frames, wire mesh, and boundary components commences at our dedicated factory.'
+      },
+      {
+        title: 'Site Installation',
+        desc: 'Material dispatched to customer site. Turnkey installation commences upon staged delivery payment (60% on material arrival).'
+      },
+      {
+        title: 'Joint Inspection & Handover',
+        desc: 'Joint on-site perimeter inspection carried out. Remaining 20% final payment cleared upon customer verification and review.'
+      },
+      {
+        title: 'Project Complete!',
+        desc: 'Your boundary is fully protected! Dedicated pan-India helpline number provided for ongoing support, warranty, and assistance.'
+      }
+    ]
+  };
+
+  const inputProcessBadge = document.getElementById('process_badge');
+  const inputProcessTitle = document.getElementById('process_title');
+  const inputProcessDesc = document.getElementById('process_desc');
+
+  function loadProcessData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let procHeader = { badge: defaultProcess.badge, title: defaultProcess.title, desc: defaultProcess.desc };
+      let steps = defaultProcess.steps;
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.processHeader) {
+            procHeader = { ...procHeader, ...parsed.processHeader };
+          }
+          if (Array.isArray(parsed.process) && parsed.process.length > 0) {
+            steps = parsed.process;
+          }
+        }
+      }
+
+      if (inputProcessBadge) inputProcessBadge.value = procHeader.badge || '';
+      if (inputProcessTitle) inputProcessTitle.value = procHeader.title || '';
+      if (inputProcessDesc) inputProcessDesc.value = procHeader.desc || '';
+
+      for (let i = 1; i <= 8; i++) {
+        const titleInp = document.getElementById(`step${i}_title`);
+        const descInp = document.getElementById(`step${i}_desc`);
+        const stepData = steps[i - 1] || defaultProcess.steps[i - 1];
+
+        if (titleInp && stepData) titleInp.value = stepData.title || '';
+        if (descInp && stepData) descInp.value = stepData.desc || '';
+      }
+    } catch (e) {
+      console.error('Error loading process data:', e);
+    }
+  }
+
+  function saveProcessData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let siteData = {};
+      if (raw) {
+        try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
+      }
+
+      siteData.processHeader = {
+        badge: inputProcessBadge ? inputProcessBadge.value.trim() : defaultProcess.badge,
+        title: inputProcessTitle ? inputProcessTitle.value.trim() : defaultProcess.title,
+        desc: inputProcessDesc ? inputProcessDesc.value.trim() : defaultProcess.desc
+      };
+
+      const steps = [];
+      for (let i = 1; i <= 8; i++) {
+        const titleInp = document.getElementById(`step${i}_title`);
+        const descInp = document.getElementById(`step${i}_desc`);
+        const def = defaultProcess.steps[i - 1];
+        steps.push({
+          title: titleInp ? titleInp.value.trim() : def.title,
+          desc: descInp ? descInp.value.trim() : def.desc
+        });
+      }
+      siteData.process = steps;
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ 8-Step Project Pathway saved! Changes are immediately live on the Homepage.');
+    } catch (e) {
+      console.error('Error saving process data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetProcessDefaults() {
+    if (confirm('Reset the 8-Step Project Pathway back to original website defaults?')) {
+      if (inputProcessBadge) inputProcessBadge.value = defaultProcess.badge;
+      if (inputProcessTitle) inputProcessTitle.value = defaultProcess.title;
+      if (inputProcessDesc) inputProcessDesc.value = defaultProcess.desc;
+
+      for (let i = 1; i <= 8; i++) {
+        const titleInp = document.getElementById(`step${i}_title`);
+        const descInp = document.getElementById(`step${i}_desc`);
+        const def = defaultProcess.steps[i - 1];
+        if (titleInp) titleInp.value = def.title;
+        if (descInp) descInp.value = def.desc;
+      }
+
+      saveProcessData();
+      showToast('↺ 8-Step Project Pathway reset to original website defaults.');
+    }
+  }
+
+  const processForm = document.getElementById('processEditorForm');
+  if (processForm) processForm.addEventListener('submit', (e) => { e.preventDefault(); saveProcessData(); });
+  const btnSaveProcess = document.getElementById('btnSaveProcess');
+  if (btnSaveProcess) btnSaveProcess.addEventListener('click', saveProcessData);
+  const btnResetProcess = document.getElementById('btnResetProcess');
+  if (btnResetProcess) btnResetProcess.addEventListener('click', resetProcessDefaults);
+
+  // Initial Load of all sections
   loadHeroData();
   loadAboutData();
+  loadProcessData();
 });

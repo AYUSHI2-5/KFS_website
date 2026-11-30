@@ -86,12 +86,22 @@
             <span class="active-dot"></span>
           </button>
 
-          <!-- Section 2: Who We Are (About Us) (Active) -->
-          <button type="button" class="nav-section-item active" data-target="section-about">
+          <!-- Section 2: Who We Are (About Us) -->
+          <button type="button" class="nav-section-item" data-target="section-about">
             <span class="section-num">2</span>
             <div class="section-info">
               <span class="section-name">Who We Are (About Us)</span>
               <span class="section-tag">Second Section</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
+
+          <!-- Section 3: 8-Step Project Pathway (Active) -->
+          <button type="button" class="nav-section-item active" data-target="section-process">
+            <span class="section-num">3</span>
+            <div class="section-info">
+              <span class="section-name">8-Step Project Pathway</span>
+              <span class="section-tag">Third Section</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -100,7 +110,7 @@
         <!-- Add Next Section Placeholder -->
         <div class="nav-add-placeholder">
           <span class="add-icon">+</span>
-          <span>Ready to add Section 3</span>
+          <span>Ready to add Section 4</span>
         </div>
       </nav>
 
@@ -483,6 +493,221 @@
                   <polyline points="7 3 7 8 15 8"></polyline>
                 </svg>
                 <span>Save About Section</span>
+              </button>
+            </div>
+
+          </form>
+
+        </section>
+
+        <!-- SECTION 3: STEP-BY-STEP PROJECT PATHWAY (8 STEPS) EDITOR -->
+        <section class="editor-section" id="section-process">
+          
+          <!-- Section Header -->
+          <div class="section-header">
+            <div>
+              <div class="header-badges-row">
+                <h1 class="section-main-title">⚙️ Step-by-Step Guide — Third Section of Home Page</h1>
+                <span class="location-badge">📍 Matches Website: Homepage → Turnkey Project Roadmap</span>
+              </div>
+              <p class="section-main-desc">
+                Manually edit the section title, subtitle, and each of the 8 turnkey boundary project execution steps. Changes update the live website immediately.
+              </p>
+            </div>
+            <div class="header-action-btns">
+              <a href="index.html#process" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>View on Live Site</span>
+              </a>
+              <button type="button" id="btnSaveProcess" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save 8 Steps</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Edit Form -->
+          <form id="processEditorForm" class="editor-form">
+            
+            <!-- Card 1: Section Headings -->
+            <div class="edit-card">
+              <div class="card-header">
+                <h2 class="card-title">1. Section Main Headings</h2>
+                <span class="card-subtitle">Badge tag, main title, and introductory roadmap description</span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="process_badge" class="form-label">Roadmap Badge Tag</label>
+                  <input type="text" id="process_badge" class="form-input" value="Turnkey Project Roadmap" required>
+                </div>
+                <div class="form-group">
+                  <label for="process_title" class="form-label">Main Heading (H2)</label>
+                  <input type="text" id="process_title" class="form-input" value="Step-by-Step Guide for Your Boundary Project" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="process_desc" class="form-label">Supporting Description</label>
+                <textarea id="process_desc" class="form-textarea" rows="2" required>From initial site consultation and precision factory fabrication to complete on-site installation and certified boundary handover.</textarea>
+              </div>
+            </div>
+
+            <!-- Card 2: 8 Sequential Steps -->
+            <div class="edit-card">
+              <div class="card-header">
+                <h2 class="card-title">2. All 8 Execution Steps</h2>
+                <span class="card-subtitle">Edit the title and explanation for each milestone from consultation to handover</span>
+              </div>
+
+              <div class="steps-grid-container" id="stepsEditorList">
+                <!-- Step 1 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Step 01</span>
+                    <span class="step-icon-tag">📋 Requirement</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step1_title" class="form-label">Title</label>
+                    <input type="text" id="step1_title" class="form-input" value="Submit Requirement" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step1_desc" class="form-label">Description</label>
+                    <textarea id="step1_desc" class="form-textarea" rows="3" required>Submit your requirement with details like perimeter length, location, and type of property (industry, farmhouse, or agricultural land).</textarea>
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Step 02</span>
+                    <span class="step-icon-tag">💬 Consultation</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step2_title" class="form-label">Title</label>
+                    <input type="text" id="step2_title" class="form-input" value="Expert Consultation" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step2_desc" class="form-label">Description</label>
+                    <textarea id="step2_desc" class="form-textarea" rows="3" required>Our experts analyze your site needs and suggest the best suitable structures at affordable prices (boundary height, pole-to-pole gap, fence model).</textarea>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Step 03</span>
+                    <span class="step-icon-tag">📄 Quotation</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step3_title" class="form-label">Title</label>
+                    <input type="text" id="step3_title" class="form-input" value="Detailed Price Quotes" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step3_desc" class="form-label">Description</label>
+                    <textarea id="step3_desc" class="form-textarea" rows="3" required>Transparent itemized quotation detailing technical specifications for all materials, structural components, and clear terms & conditions.</textarea>
+                  </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Step 04</span>
+                    <span class="step-icon-tag">💳 Token Deposit</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step4_title" class="form-label">Title</label>
+                    <input type="text" id="step4_title" class="form-input" value="Advance Token Deposit" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step4_desc" class="form-label">Description</label>
+                    <textarea id="step4_desc" class="form-textarea" rows="3" required>20% to 30% advance token deposited with the company to initiate fabrication work, as all fencing components are uniquely customized.</textarea>
+                  </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Step 05</span>
+                    <span class="step-icon-tag">⚙️ Factory Fabrication</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step5_title" class="form-label">Title</label>
+                    <input type="text" id="step5_title" class="form-input" value="Factory Fabrication" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step5_desc" class="form-label">Description</label>
+                    <textarea id="step5_desc" class="form-textarea" rows="3" required>High-precision manufacturing of posts, custom frames, wire mesh, and boundary components commences at our dedicated factory.</textarea>
+                  </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Step 06</span>
+                    <span class="step-icon-tag">🚚 Installation</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step6_title" class="form-label">Title</label>
+                    <input type="text" id="step6_title" class="form-input" value="Site Installation" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step6_desc" class="form-label">Description</label>
+                    <textarea id="step6_desc" class="form-textarea" rows="3" required>Material dispatched to customer site. Turnkey installation commences upon staged delivery payment (60% on material arrival).</textarea>
+                  </div>
+                </div>
+
+                <!-- Step 7 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Step 07</span>
+                    <span class="step-icon-tag">🛡️ Handover</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step7_title" class="form-label">Title</label>
+                    <input type="text" id="step7_title" class="form-input" value="Joint Inspection & Handover" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step7_desc" class="form-label">Description</label>
+                    <textarea id="step7_desc" class="form-textarea" rows="3" required>Joint on-site perimeter inspection carried out. Remaining 20% final payment cleared upon customer verification and review.</textarea>
+                  </div>
+                </div>
+
+                <!-- Step 8 -->
+                <div class="form-sub-card step-card-item complete-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill green">Complete</span>
+                    <span class="step-icon-tag">✅ Support</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="step8_title" class="form-label">Title</label>
+                    <input type="text" id="step8_title" class="form-input" value="Project Complete!" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="step8_desc" class="form-label">Description</label>
+                    <textarea id="step8_desc" class="form-textarea" rows="3" required>Your boundary is fully protected! Dedicated pan-India helpline number provided for ongoing support, warranty, and assistance.</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Save Action Bar -->
+            <div class="form-bottom-bar">
+              <button type="button" id="btnResetProcess" class="dash-btn btn-ghost">Reset to Defaults</button>
+              <button type="submit" class="dash-btn btn-primary btn-lg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save 8 Steps</span>
               </button>
             </div>
 

@@ -742,7 +742,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Process 8 steps
+      // Process section header & 8 steps
+      if (data.processHeader) {
+        const ph = data.processHeader;
+        const pBadge = document.querySelector('.kfs-pathway-badge span:not(.kfs-badge-dot)');
+        if (pBadge && ph.badge) pBadge.textContent = ph.badge;
+        const pTitle = document.querySelector('.kfs-pathway-title');
+        if (pTitle && ph.title) pTitle.innerHTML = ph.title;
+        const pDesc = document.querySelector('.kfs-pathway-desc');
+        if (pDesc && ph.desc) pDesc.textContent = ph.desc;
+      }
+
       if (data.process && Array.isArray(data.process)) {
         const stepCards = document.querySelectorAll('.kfs-step-card');
         data.process.forEach((st, idx) => {
