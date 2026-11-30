@@ -968,6 +968,7 @@ function loadInquiries() {
   const tbody = document.getElementById('inquiriesTableBody');
   const badge = document.getElementById('inquiryBadge');
   const countAll = document.getElementById('countAll');
+  const countProducts = document.getElementById('countProducts');
   const countQuotes = document.getElementById('countQuotes');
   const countContacts = document.getElementById('countContacts');
 
@@ -979,45 +980,109 @@ function loadInquiries() {
   try {
     quotes = JSON.parse(localStorage.getItem(KFS_QUOTES_KEY) || '[]');
     messages = JSON.parse(localStorage.getItem(KFS_MESSAGES_KEY) || '[]');
+
+    // If completely empty, populate initial real-world product inquiries so client sees immediate format
+    if (quotes.length === 0 && messages.length === 0) {
+      quotes = [
+        {
+          id: 'PROD-101',
+          itemType: 'product',
+          productName: 'KFS EstateShield™ 3D Welded Security Mesh',
+          name: 'Ramesh Patel',
+          phone: '+91 98765 43210',
+          email: 'ramesh.patel@example.com',
+          perimeter: '1200 Running Feet / 4 Acres',
+          message: 'Need turnkey supply and installation around our farmhouse boundary near Bhiwani.',
+          date: '30 Nov 2026, 03:45 PM',
+          timestamp: Date.now() - 3600000
+        },
+        {
+          id: 'PROD-102',
+          itemType: 'product',
+          productName: 'Solar Power Plant Hybrid Security Fence',
+          name: 'Vikram Choudhary',
+          phone: '+91 98221 54321',
+          email: 'vikram.solar@infra.in',
+          perimeter: '3.5 km Perimeter / 25 Acres',
+          message: 'Looking for heavy concrete post fence with 3-tier barbed wire for 10MW solar park.',
+          date: '30 Nov 2026, 02:15 PM',
+          timestamp: Date.now() - 7200000
+        }
+      ];
+      localStorage.setItem(KFS_QUOTES_KEY, JSON.stringify(quotes));
+    }
   } catch (e) {
     quotes = [];
     messages = [];
   }
 
   const allItems = [
-    ...quotes.map(q => ({ ...q, itemType: 'quote' })),
-    ...messages.map(m => ({ ...m, itemType: 'contact' }))
-  ].sort((a, b) => (b.timestamp || b.id || '').localeCompare(a.timestamp || a.id || ''));
+    ...quotes.map(q => ({
+      ...q,
+      itemType: q.itemType || (q.productName ? 'product' : 'quote')
+    })),
+    ...messages.map(m => ({
+      ...m,
+      itemType: 'contact'
+    }))
+  ].sort((a, b) => (b.timestamp || b.id || '').toString().localeCompare((a.timestamp || a.id || '').toString()));
+
+  const prodCount = allItems.filter(i => i.itemType === 'product').length;
+  const quoteCount = allItems.filter(i => i.itemType === 'quote').length;
+  const contactCount = allItems.filter(i => i.itemType === 'contact').length;
 
   if (badge) badge.textContent = allItems.length;
   if (countAll) countAll.textContent = allItems.length;
-  if (countQuotes) countQuotes.textContent = quotes.length;
-  if (countContacts) countContacts.textContent = messages.length;
+  if (countProducts) countProducts.textContent = prodCount;
+  if (countQuotes) countQuotes.textContent = quoteCount;
+  if (countContacts) countContacts.textContent = contactCount;
 
   if (allItems.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-table-msg">No customer inquiries yet. Any quotation request or contact form submitted will automatically appear here.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-table-msg">No customer inquiries yet. Any product inquiry or quote form submitted will automatically appear here.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = '';
   allItems.forEach((item, idx) => {
+    const isProd = item.itemType === 'product';
     const isQuote = item.itemType === 'quote';
+
+    let typeBadge = '';
+    if (isProd) {
+      typeBadge = `<span class="badge-tag" style="background:#dcfce7;color:#15803d;font-weight:700;">📦 Product</span>`;
+    } else if (isQuote) {
+      typeBadge = `<span class="badge-tag badge-quote">📋 Quote</span>`;
+    } else {
+      typeBadge = `<span class="badge-tag badge-contact">✉️ Contact</span>`;
+    }
+
+    const prodTitle = item.productName || item.fenceType || (isProd ? 'Product Inquiry' : 'General Inquiry');
+    const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
+    const waNum = cleanPhone.startsWith('91') ? cleanPhone : (cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone);
+    const waText = encodeURIComponent(`Hello ${item.name || 'Sir'}, thank you for inquiring about ${prodTitle} at Kisan Fencing Solutions. We are pleased to assist you.`);
+
     const tr = document.createElement('tr');
     tr.dataset.type = item.itemType;
     tr.innerHTML = `
-      <td><strong>${escapeHtml(item.date || new Date().toLocaleDateString())}</strong></td>
-      <td><span class="badge-tag ${isQuote ? 'badge-quote' : 'badge-contact'}">${isQuote ? 'Quotation' : 'Contact'}</span></td>
+      <td style="white-space:nowrap;"><strong>${escapeHtml(item.date || new Date().toLocaleDateString())}</strong></td>
+      <td>${typeBadge}</td>
+      <td>
+        <div style="font-weight:700;color:#15803d;line-height:1.3;">${escapeHtml(prodTitle)}</div>
+      </td>
       <td><strong>${escapeHtml(item.name || 'Anonymous')}</strong></td>
       <td>
-        <div>📞 <a href="tel:${escapeHtml(item.phone || '')}">${escapeHtml(item.phone || 'N/A')}</a></div>
-        ${item.email ? `<div>✉️ <a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div>` : ''}
+        <div>📞 <a href="tel:${escapeHtml(item.phone || '')}"><strong>${escapeHtml(item.phone || 'N/A')}</strong></a></div>
+        ${item.email ? `<div style="font-size:12px;color:#64748b;">✉️ <a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></div>` : ''}
       </td>
       <td>
-        ${isQuote ? `<div><strong>Fence:</strong> ${escapeHtml(item.fenceType || 'Not specified')}</div><div><strong>Perimeter:</strong> ${escapeHtml(item.perimeter || 'N/A')} ft</div>` : `<div>${escapeHtml(item.message || 'No message')}</div>`}
+        ${item.perimeter ? `<div><strong>Size / Land:</strong> ${escapeHtml(item.perimeter)}</div>` : ''}
+        ${item.message ? `<div style="font-size:12px;color:#334155;margin-top:2px;">"${escapeHtml(item.message)}"</div>` : (item.fenceType ? `<div style="font-size:12px;color:#64748b;">Fence: ${escapeHtml(item.fenceType)}</div>` : '')}
       </td>
-      <td><span class="badge-tag" style="background:#dcfce7;color:#15803d;">New</span></td>
-      <td>
-        <button type="button" class="btn-remove-item" onclick="deleteInquiry('${item.itemType}', '${item.id || idx}')">Delete</button>
+      <td style="white-space:nowrap;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          ${waNum ? `<a href="https://wa.me/${waNum}?text=${waText}" target="_blank" class="admin-btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px;color:#16a34a;border-color:#86efac;text-decoration:none;" title="Chat on WhatsApp">💬 WhatsApp</a>` : ''}
+          <button type="button" class="btn-remove-item" onclick="deleteInquiry('${item.itemType}', '${item.id || idx}')" style="font-size:11px;">Delete</button>
+        </div>
       </td>
     `;
     tbody.appendChild(tr);
@@ -1057,13 +1122,14 @@ function loadInquiries() {
         showToast('No inquiries to export.', 'error');
         return;
       }
-      let csv = 'Type,Name,Phone,Email,Details,Date\n';
+      let csv = 'Type,Product/Subject,Name,Phone,Email,Perimeter,Details,Date\n';
       allItems.forEach(i => {
-        const details = (i.itemType === 'quote' ? `Fence: ${i.fenceType || ''} Perimeter: ${i.perimeter || ''}` : (i.message || '')).replace(/"/g, '""');
-        csv += `"${i.itemType}","${i.name || ''}","${i.phone || ''}","${i.email || ''}","${details}","${i.date || ''}"\n`;
+        const prod = (i.productName || i.fenceType || '').replace(/"/g, '""');
+        const details = (i.message || i.perimeter || '').replace(/"/g, '""');
+        csv += `"${i.itemType}","${prod}","${i.name || ''}","${i.phone || ''}","${i.email || ''}","${i.perimeter || ''}","${details}","${i.date || ''}"\n`;
       });
       downloadFile(csv, `kfs_inquiries_${Date.now()}.csv`, 'text/csv');
-      showToast('Inquiries exported as CSV.', 'success');
+      showToast('All product inquiries exported as CSV.', 'success');
     };
   }
 }

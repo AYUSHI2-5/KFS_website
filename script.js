@@ -288,6 +288,161 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // 7b. Interactive Product Quick Inquiry Modal System (on products.html and index.html)
+  function initProductInquiryModal() {
+    let modalBackdrop = document.getElementById('kfsProductInquiryModal');
+    if (!modalBackdrop) {
+      modalBackdrop = document.createElement('div');
+      modalBackdrop.id = 'kfsProductInquiryModal';
+      modalBackdrop.className = 'kfs-modal-backdrop';
+      modalBackdrop.innerHTML = `
+        <div class="kfs-modal-box">
+          <div class="kfs-modal-header">
+            <h3 class="kfs-modal-title" id="kfsModalProdTitle">Product Inquiry</h3>
+            <p class="kfs-modal-subtitle">Submit your requirement for factory-direct quote & expert engineering advice</p>
+            <button type="button" class="kfs-modal-close" id="kfsModalClose" aria-label="Close modal">&times;</button>
+          </div>
+          <form id="kfsModalInquiryForm" class="kfs-modal-body" novalidate>
+            <input type="hidden" id="kfsModalProdName" value="">
+            
+            <div class="kfs-modal-form-group">
+              <label for="modalCustName" class="kfs-modal-label">Your Full Name *</label>
+              <input type="text" id="modalCustName" class="kfs-modal-input" placeholder="e.g. Ramesh Patel" required>
+            </div>
+
+            <div class="kfs-modal-form-group">
+              <label for="modalCustPhone" class="kfs-modal-label">Mobile Number (WhatsApp Preferred) *</label>
+              <input type="tel" id="modalCustPhone" class="kfs-modal-input" placeholder="+91 98765 43210" required>
+            </div>
+
+            <div class="kfs-modal-form-group">
+              <label for="modalCustEmail" class="kfs-modal-label">Email Address (Optional)</label>
+              <input type="email" id="modalCustEmail" class="kfs-modal-input" placeholder="name@example.com">
+            </div>
+
+            <div class="kfs-modal-form-group">
+              <label for="modalCustPerimeter" class="kfs-modal-label">Approx Perimeter / Land Size</label>
+              <input type="text" id="modalCustPerimeter" class="kfs-modal-input" placeholder="e.g. 1000 Running Feet / 5 Acres">
+            </div>
+
+            <div class="kfs-modal-form-group">
+              <label for="modalCustMessage" class="kfs-modal-label">Project Details / Location</label>
+              <textarea id="modalCustMessage" class="kfs-modal-textarea" rows="2" placeholder="e.g. Boundary location, animal threat, preferred height..."></textarea>
+            </div>
+
+            <button type="submit" class="kfs-modal-submit-btn" id="kfsModalSubmitBtn">
+              <span>Submit Product Inquiry &rarr;</span>
+            </button>
+
+            <div class="kfs-modal-calc-link">
+              Need detailed itemized calculation? <a href="quote.html">Use Full Price Calculator &rarr;</a>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modalBackdrop);
+
+      // Close events
+      const closeBtn = document.getElementById('kfsModalClose');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          modalBackdrop.classList.remove('active');
+        });
+      }
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          modalBackdrop.classList.remove('active');
+        }
+      });
+
+      // Submit event
+      const modalForm = document.getElementById('kfsModalInquiryForm');
+      if (modalForm) {
+        modalForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const prodName = document.getElementById('kfsModalProdName')?.value || 'Product Inquiry';
+          const name = (document.getElementById('modalCustName')?.value || '').trim();
+          const phone = (document.getElementById('modalCustPhone')?.value || '').trim();
+          const email = (document.getElementById('modalCustEmail')?.value || '').trim();
+          const perimeter = (document.getElementById('modalCustPerimeter')?.value || '').trim();
+          const message = (document.getElementById('modalCustMessage')?.value || '').trim();
+          const submitBtn = document.getElementById('kfsModalSubmitBtn');
+
+          if (!name || name.length < 2) {
+            alert('Please enter your full name.');
+            return;
+          }
+          if (!phone || phone.length < 7) {
+            alert('Please enter a valid phone number.');
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span>Submitting Inquiry...</span>`;
+          }
+
+          const productInquiry = {
+            id: 'PROD-' + Date.now(),
+            itemType: 'product',
+            productName: prodName,
+            name: name,
+            phone: phone,
+            email: email,
+            perimeter: perimeter,
+            message: message,
+            date: new Date().toLocaleString(),
+            timestamp: Date.now()
+          };
+
+          try {
+            const savedQuotes = JSON.parse(localStorage.getItem('kfs_quotes') || '[]');
+            savedQuotes.unshift(productInquiry);
+            localStorage.setItem('kfs_quotes', JSON.stringify(savedQuotes));
+          } catch (err) {
+            console.warn(err);
+          }
+
+          setTimeout(() => {
+            if (submitBtn) {
+              submitBtn.innerHTML = `<span>✓ Inquiry Submitted Successfully!</span>`;
+            }
+            showToast(`✓ Inquiry for ${prodName} submitted! Stored in Admin Panel.`);
+            setTimeout(() => {
+              modalForm.reset();
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>Submit Product Inquiry &rarr;</span>`;
+              }
+              modalBackdrop.classList.remove('active');
+            }, 1400);
+          }, 350);
+        });
+      }
+    }
+
+    // Attach to product quote buttons across products.html and index.html
+    const prodButtons = document.querySelectorAll('.kfs-action-quote-btn, .kfs-prod-cta');
+    prodButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const card = btn.closest('.kfs-showcase-card, .kfs-prod-card');
+        const prodTitle = card ? (card.querySelector('.kfs-showcase-title, .kfs-prod-title')?.textContent || 'Fencing Solution').trim() : 'Fencing Solution';
+
+        const modalTitle = document.getElementById('kfsModalProdTitle');
+        const hiddenProd = document.getElementById('kfsModalProdName');
+        if (modalTitle) modalTitle.textContent = `Inquire: ${prodTitle}`;
+        if (hiddenProd) hiddenProd.value = prodTitle;
+
+        if (modalBackdrop) {
+          modalBackdrop.classList.add('active');
+        }
+      });
+    });
+  }
+
+  initProductInquiryModal();
+
   // 8. Client-Side Static Form Handlers (Quote & Contact) with Button Feedback
   const quoteForm = document.getElementById('kfsQuoteForm');
   if (quoteForm) {
@@ -316,19 +471,22 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.innerHTML = `<span>Submitting Request...</span>`;
       }
 
-      // Store in browser localStorage
+      // Store in browser localStorage with clear product tagging
       const newQuote = {
         id: 'QUOTE-' + Date.now(),
+        itemType: 'quote',
+        productName: fenceType,
         name,
         phone,
         fenceType,
         perimeter,
-        date: new Date().toLocaleString()
+        date: new Date().toLocaleString(),
+        timestamp: Date.now()
       };
 
       try {
         const savedQuotes = JSON.parse(localStorage.getItem('kfs_quotes') || '[]');
-        savedQuotes.push(newQuote);
+        savedQuotes.unshift(newQuote);
         localStorage.setItem('kfs_quotes', JSON.stringify(savedQuotes));
       } catch (err) {
         console.warn('localStorage unavailable', err);
