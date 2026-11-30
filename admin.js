@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (passwordInput) passwordInput.focus();
   } else if (emailInput && !emailInput.value) {
     // Helpful prefill for instant convenience
-    emailInput.value = 'admin@kfsagro.com';
+    emailInput.value = 'kfs01@gmail.com';
     if (passwordInput) passwordInput.focus();
   }
 
@@ -92,13 +92,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnText) btnText.textContent = 'Verifying...';
       }
 
-      // Check credentials (Email: admin@kfsagro.com | Password: admin123)
+      // Check credentials (Email: kfs01@gmail.com | Password: admin123)
       setTimeout(() => {
         const normalizedEmail = email.toLowerCase();
-        const isValidEmail = normalizedEmail === 'admin@kfsagro.com' || 
-                             normalizedEmail === 'admin@kfs.com' || 
-                             normalizedEmail === 'admin' ||
-                             normalizedEmail === 'info@kfsagro.com';
+        const isValidEmail = normalizedEmail === 'kfs01@gmail.com' ||
+                             normalizedEmail === 'admin@kfsagro.com' || 
+                             normalizedEmail === 'admin';
         const isValidPassword = password === 'admin123';
 
         if (isValidEmail && isValidPassword) {
@@ -129,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
 
           if (!isValidEmail) {
-            showAlert('Invalid email address. Please use admin@kfsagro.com.');
+            showAlert('Invalid email address. Please use kfs01@gmail.com.');
             if (emailInput) emailInput.focus();
           } else {
             showAlert('Incorrect password. Please enter admin123.');
