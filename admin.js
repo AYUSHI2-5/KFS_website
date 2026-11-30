@@ -108,16 +108,21 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('kfs_admin_remembered_email');
           }
 
-          showAlert('Login successful! Welcome, Administrator.', 'success');
+          showAlert('Login successful! Redirecting to Dashboard...', 'success');
           
           if (submitBtn) {
             const btnText = submitBtn.querySelector('.btn-text');
-            if (btnText) btnText.textContent = 'Authenticated ✓';
+            if (btnText) btnText.textContent = 'Redirecting...';
           }
 
           // Store temporary admin session flag
           sessionStorage.setItem('kfs_admin_authenticated', 'true');
           sessionStorage.setItem('kfs_admin_email', email);
+
+          // Redirect to the blank dashboard
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 500);
 
         } else {
           // Reset button
