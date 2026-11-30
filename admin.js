@@ -5,7 +5,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('adminLoginForm');
-  const usernameInput = document.getElementById('adminUsername');
+  const emailInput = document.getElementById('adminEmail') || document.getElementById('adminUsername');
   const passwordInput = document.getElementById('adminPassword');
   const togglePasswordBtn = document.getElementById('togglePasswordBtn');
   const eyeIcon = document.getElementById('eyeIcon');
@@ -15,11 +15,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitBtn = document.getElementById('loginSubmitBtn');
   const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
 
-  // Load remembered username if available
-  const savedUser = localStorage.getItem('kfs_admin_remembered_user');
-  if (savedUser && usernameInput) {
-    usernameInput.value = savedUser;
+  // Load remembered email if available, otherwise set default demo email
+  const savedEmail = localStorage.getItem('kfs_admin_remembered_email');
+  if (savedEmail && emailInput) {
+    emailInput.value = savedEmail;
     if (rememberMe) rememberMe.checked = true;
+    if (passwordInput) passwordInput.focus();
+  } else if (emailInput && !emailInput.value) {
+    // Helpful prefill for instant convenience
+    emailInput.value = 'admin@kfsagro.com';
     if (passwordInput) passwordInput.focus();
   }
 
@@ -55,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (forgotPasswordBtn) {
     forgotPasswordBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      showAlert('To reset your administrator credentials, please contact KFS Support at +91 99968 25393 or support@kfsagro.com.', 'success');
+      showAlert('To reset your credentials, please contact KFS Support at +91 99968 25393 or support@kfsagro.com.', 'success');
     });
   }
 
@@ -65,13 +69,13 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       clearAlert();
 
-      const username = usernameInput ? usernameInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim() : '';
       const password = passwordInput ? passwordInput.value.trim() : '';
 
       // Validation
-      if (!username) {
-        showAlert('Please enter your username or email address.');
-        if (usernameInput) usernameInput.focus();
+      if (!email) {
+        showAlert('Please enter your admin email address.');
+        if (emailInput) emailInput.focus();
         return;
       }
 
@@ -88,21 +92,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnText) btnText.textContent = 'Verifying...';
       }
 
-      // Check credentials (demo: admin / admin123 or kfs / kfs2026)
+      // Check credentials (Email: admin@kfsagro.com | Password: admin123)
       setTimeout(() => {
-        const isValid = (username.toLowerCase() === 'admin' && password === 'admin123') ||
-                        (username.toLowerCase() === 'kfs' && password === 'kfs2026') ||
-                        (username.toLowerCase() === 'admin@kfs.com' && password === 'admin123');
+        const normalizedEmail = email.toLowerCase();
+        const isValidEmail = normalizedEmail === 'admin@kfsagro.com' || 
+                             normalizedEmail === 'admin@kfs.com' || 
+                             normalizedEmail === 'admin' ||
+                             normalizedEmail === 'info@kfsagro.com';
+        const isValidPassword = password === 'admin123';
 
-        if (isValid) {
-          // Remember username if checked
+        if (isValidEmail && isValidPassword) {
+          // Remember email if checked
           if (rememberMe && rememberMe.checked) {
-            localStorage.setItem('kfs_admin_remembered_user', username);
+            localStorage.setItem('kfs_admin_remembered_email', email);
           } else {
-            localStorage.removeItem('kfs_admin_remembered_user');
+            localStorage.removeItem('kfs_admin_remembered_email');
           }
 
-          showAlert('Login successful! Redirecting...', 'success');
+          showAlert('Login successful! Welcome, Administrator.', 'success');
           
           if (submitBtn) {
             const btnText = submitBtn.querySelector('.btn-text');
@@ -111,12 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           // Store temporary admin session flag
           sessionStorage.setItem('kfs_admin_authenticated', 'true');
-          sessionStorage.setItem('kfs_admin_user', username);
-
-          // Simulated redirect or reload
-          setTimeout(() => {
-            showAlert('Welcome, Administrator. You are now signed in.', 'success');
-          }, 1000);
+          sessionStorage.setItem('kfs_admin_email', email);
 
         } else {
           // Reset button
@@ -125,13 +127,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const btnText = submitBtn.querySelector('.btn-text');
             if (btnText) btnText.textContent = 'Sign In';
           }
-          showAlert('Invalid username or password. Please try again.');
-          if (passwordInput) {
-            passwordInput.value = '';
-            passwordInput.focus();
+
+          if (!isValidEmail) {
+            showAlert('Invalid email address. Please use admin@kfsagro.com.');
+            if (emailInput) emailInput.focus();
+          } else {
+            showAlert('Incorrect password. Please enter admin123.');
+            if (passwordInput) {
+              passwordInput.value = '';
+              passwordInput.focus();
+            }
           }
         }
-      }, 600);
+      }, 500);
     });
   }
 });

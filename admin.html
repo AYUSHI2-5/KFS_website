@@ -38,20 +38,20 @@
       <div id="loginAlert" class="login-alert" style="display: none;"></div>
 
       <form id="adminLoginForm" class="login-form" novalidate autocomplete="on">
-        <!-- Username or Email -->
+        <!-- Email Address -->
         <div class="form-group">
-          <label for="adminUsername" class="form-label">Username or Email</label>
+          <label for="adminEmail" class="form-label">Admin Email Address</label>
           <div class="input-wrapper">
             <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
             <input 
-              type="text" 
-              id="adminUsername" 
-              name="username" 
+              type="email" 
+              id="adminEmail" 
+              name="email" 
               class="form-input" 
-              placeholder="Enter your username or email" 
+              placeholder="admin@kfsagro.com" 
               required 
               autofocus
             >
@@ -110,14 +110,14 @@
         </button>
       </form>
 
-      <!-- Demo Credentials Pill -->
+      <!-- Credentials Hint -->
       <div class="credentials-hint">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="16" x2="12" y2="12"></line>
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
-        <span>Demo: <strong>admin</strong> / <strong>admin123</strong></span>
+        <span>Email: <strong>admin@kfsagro.com</strong> &nbsp;|&nbsp; Password: <strong>admin123</strong></span>
       </div>
 
       <!-- Security Notice Footer -->
