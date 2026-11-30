@@ -430,6 +430,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const phone = (document.getElementById('contactPhone')?.value || '').trim();
       const message = (document.getElementById('contactMessage')?.value || '').trim();
 
+      const email = (document.getElementById('contactEmail')?.value || '').trim();
+
       if (!name || name.length < 2) {
         showAlert(alertBox, 'error', 'Please enter your full name.');
         return;
@@ -450,6 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
         id: 'MSG-' + Date.now(),
         name,
         phone,
+        email,
         message,
         date: new Date().toLocaleString()
       };
@@ -499,4 +502,159 @@ document.addEventListener('DOMContentLoaded', () => {
       toast.classList.remove('show');
     }, 3200);
   }
+
+  // 10. Dynamic Section Content Synchronization from Admin Panel (localStorage)
+  function applyKfsDynamicContent() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data) return;
+
+      // Contact info updates across all pages
+      if (data.contact) {
+        const c = data.contact;
+        if (c.phone1) {
+          const rawPhone = c.phone1.replace(/\s+/g, '');
+          document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+            if (!a.closest('#team') && !a.closest('.kfs-team-section')) {
+              a.href = 'tel:' + rawPhone;
+            }
+          });
+        }
+        if (c.whatsapp) {
+          document.querySelectorAll('a[href*="wa.me"]').forEach(a => {
+            a.href = `https://wa.me/${c.whatsapp}?text=Hello%20Kisaan%20Fencing%20Solutions,%20I%20would%20like%20to%20inquire%20about%20fencing%20products`;
+          });
+        }
+        if (c.email) {
+          document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+            a.href = 'mailto:' + c.email;
+            if (a.textContent.includes('@')) {
+              a.textContent = c.email;
+            }
+          });
+        }
+        if (c.facebook) {
+          document.querySelectorAll('a.kfs-social-btn.facebook, a[aria-label="Facebook"]').forEach(a => a.href = c.facebook);
+        }
+        if (c.instagram) {
+          document.querySelectorAll('a.kfs-social-btn.instagram, a[aria-label="Instagram"]').forEach(a => a.href = c.instagram);
+        }
+        if (c.youtube) {
+          document.querySelectorAll('a.kfs-social-btn.youtube, a[aria-label="YouTube"]').forEach(a => a.href = c.youtube);
+        }
+      }
+
+      // Hero section on homepage
+      if (data.hero) {
+        const h = data.hero;
+        const heroBadge = document.getElementById('kfsHeroBadge');
+        if (heroBadge && h.badge) heroBadge.textContent = h.badge;
+
+        const heroTitle = document.getElementById('kfsHeroTitle');
+        if (heroTitle && h.title) heroTitle.textContent = h.title;
+
+        const heroDesc = document.getElementById('kfsHeroDesc');
+        if (heroDesc && h.subtitle) heroDesc.textContent = h.subtitle;
+
+        const heroBtn1 = document.querySelector('.kfs-hero-btn.primary');
+        if (heroBtn1 && h.primaryText) {
+          heroBtn1.textContent = h.primaryText;
+          if (h.primaryLink) heroBtn1.href = h.primaryLink;
+        }
+        const heroBtn2 = document.querySelector('.kfs-hero-btn.secondary');
+        if (heroBtn2 && h.secondaryText) {
+          heroBtn2.textContent = h.secondaryText;
+          if (h.secondaryLink) heroBtn2.href = h.secondaryLink;
+        }
+      }
+
+      // Stats
+      if (data.stats) {
+        const s = data.stats;
+        const statCards = document.querySelectorAll('.kfs-stat-card');
+        if (statCards.length >= 4) {
+          const setStat = (card, num, lbl) => {
+            if (!card) return;
+            const numEl = card.querySelector('.kfs-stat-number');
+            const lblEl = card.querySelector('.kfs-stat-label');
+            if (numEl && num) numEl.innerHTML = `${num}<span class="kfs-stat-unit">+</span>`;
+            if (lblEl && lbl) lblEl.textContent = lbl;
+          };
+          setStat(statCards[0], s.val1, s.lbl1);
+          setStat(statCards[1], s.val2, s.lbl2);
+          setStat(statCards[2], s.val3, s.lbl3);
+          setStat(statCards[3], s.val4, s.lbl4);
+        }
+      }
+
+      // About section
+      if (data.about) {
+        const a = data.about;
+        const badge = document.querySelector('.kfs-about-badge');
+        if (badge && a.tag) badge.textContent = a.tag;
+
+        const heading = document.querySelector('.kfs-about-heading');
+        if (heading && a.title) heading.textContent = a.title;
+
+        const lead = document.querySelector('.kfs-about-lead');
+        if (lead && a.p1) lead.textContent = a.p1;
+      }
+
+      // Process 4 steps
+      if (data.process) {
+        const pr = data.process;
+        const stepCards = document.querySelectorAll('.kfs-pathway-card, .kfs-process-card');
+        if (stepCards.length >= 4) {
+          const updateStep = (card, title, desc) => {
+            if (!card) return;
+            const tEl = card.querySelector('h3, h4');
+            const dEl = card.querySelector('p');
+            if (tEl && title) tEl.textContent = title;
+            if (dEl && desc) dEl.textContent = desc;
+          };
+          updateStep(stepCards[0], pr.s1Title, pr.s1Desc);
+          updateStep(stepCards[1], pr.s2Title, pr.s2Desc);
+          updateStep(stepCards[2], pr.s3Title, pr.s3Desc);
+          updateStep(stepCards[3], pr.s4Title, pr.s4Desc);
+        }
+      }
+
+      // CTA Banner
+      if (data.cta) {
+        const ct = data.cta;
+        const ctaSec = document.querySelector('.kfs-cta-banner-section');
+        if (ctaSec) {
+          const titleEl = ctaSec.querySelector('h2');
+          if (titleEl && ct.title) titleEl.textContent = ct.title;
+          const subEl = ctaSec.querySelector('p');
+          if (subEl && ct.subtitle) subEl.textContent = ct.subtitle;
+          const btn1 = ctaSec.querySelector('.kfs-cta-phone-btn');
+          if (btn1 && ct.btn1Text) {
+            const svg = btn1.querySelector('svg');
+            btn1.innerHTML = (svg ? svg.outerHTML : '') + ` ${ct.btn1Text}`;
+            if (ct.btn1Link) btn1.href = ct.btn1Link;
+          }
+        }
+      }
+
+      // Footer
+      if (data.footer) {
+        const f = data.footer;
+        const aboutEl = document.querySelector('.kfs-footer-about-text, .kfs-footer-col p');
+        if (aboutEl && f.about) aboutEl.textContent = f.about;
+
+        const copyEl = document.querySelector('.kfs-copyright');
+        if (copyEl && f.copyright) {
+          copyEl.innerHTML = `${f.copyright} | <a href="admin.html" style="color:#facc15;font-weight:600;margin-left:8px;" title="Website Section Editor">Admin Panel ⚙️</a>`;
+        }
+      }
+    } catch (err) {
+      console.warn('Dynamic content sync notice:', err);
+    }
+  }
+
+  // Execute sync on page load
+  applyKfsDynamicContent();
 });

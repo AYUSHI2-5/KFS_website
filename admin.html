@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KFS Website Admin Panel - Kisan Fencing Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1.0">
+</head>
+<body class="kfs-admin-body">
+
+  <!-- TOP ADMIN BAR -->
+  <header class="admin-topbar">
+    <div class="topbar-left">
+      <div class="admin-brand">
+        <span class="brand-badge">KFS</span>
+        <div>
+          <h1 class="brand-title">Kisan Fencing Solutions</h1>
+          <p class="brand-subtitle">Content Management & Section Editor</p>
+        </div>
+      </div>
+      <span class="sync-status" id="syncStatus">
+        <span class="status-dot"></span> Live Sync Ready
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <a href="index.html" target="_blank" class="admin-btn btn-outline" title="Open website in new tab">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        <span>View Live Site</span>
+      </a>
+      <button type="button" class="admin-btn btn-primary" id="btnSaveAllTop">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <span>Save All Changes</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    
+    <!-- LEFT SIDEBAR SECTION NAVIGATION -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">WEBSITE SECTIONS</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- General -->
+        <button class="nav-item active" data-tab="tab-contact">
+          <span class="nav-icon">🏢</span>
+          <span class="nav-text">Company & Contact</span>
+        </button>
+
+        <div class="nav-group-label">HOME PAGE SECTIONS</div>
+        <button class="nav-item" data-tab="tab-hero">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-text">Hero Banner</span>
+        </button>
+        <button class="nav-item" data-tab="tab-stats">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">Stats & Numbers</span>
+        </button>
+        <button class="nav-item" data-tab="tab-about">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-text">Who We Are (About)</span>
+        </button>
+        <button class="nav-item" data-tab="tab-process">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-text">4-Step Process</span>
+        </button>
+        <button class="nav-item" data-tab="tab-products-showcase">
+          <span class="nav-icon">📦</span>
+          <span class="nav-text">Home Products</span>
+        </button>
+        <button class="nav-item" data-tab="tab-cta">
+          <span class="nav-icon">💰</span>
+          <span class="nav-text">Call To Action Banner</span>
+        </button>
+        <button class="nav-item" data-tab="tab-team">
+          <span class="nav-icon">👥</span>
+          <span class="nav-text">Leadership & Team</span>
+        </button>
+        <button class="nav-item" data-tab="tab-testimonials">
+          <span class="nav-icon">💬</span>
+          <span class="nav-text">Client Testimonials</span>
+        </button>
+        <button class="nav-item" data-tab="tab-articles">
+          <span class="nav-icon">📰</span>
+          <span class="nav-text">Articles & Security</span>
+        </button>
+
+        <div class="nav-group-label">INNER PAGES & FOOTER</div>
+        <button class="nav-item" data-tab="tab-about-page">
+          <span class="nav-icon">📖</span>
+          <span class="nav-text">About Us Page</span>
+        </button>
+        <button class="nav-item" data-tab="tab-catalog">
+          <span class="nav-icon">🛒</span>
+          <span class="nav-text">Products Catalog</span>
+        </button>
+        <button class="nav-item" data-tab="tab-footer">
+          <span class="nav-icon">📄</span>
+          <span class="nav-text">Footer & Copyright</span>
+        </button>
+
+        <div class="nav-group-label">MANAGEMENT & INBOX</div>
+        <button class="nav-item" data-tab="tab-inquiries">
+          <span class="nav-icon">📩</span>
+          <span class="nav-text">Customer Inquiries</span>
+          <span class="badge-count" id="inquiryBadge">0</span>
+        </button>
+        <button class="nav-item" data-tab="tab-backup">
+          <span class="nav-icon">💾</span>
+          <span class="nav-text">Backup & Export</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="back-link">← Return to Website</a>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT PANEL -->
+    <main class="admin-main">
+
+      <!-- ALERT MESSAGE CONTAINER -->
+      <div id="adminNotice" class="admin-notice hidden"></div>
+
+      <!-- SECTION 1: COMPANY & CONTACT -->
+      <section class="tab-panel active" id="tab-contact">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🏢 Company & Contact Details</h2>
+            <p class="panel-desc">These phone numbers, addresses, emails, and social links appear across headers, footers, and contact sections on every page.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="contact">Save Contact Info</button>
+        </div>
+
+        <div class="card-grid">
+          <div class="form-card">
+            <h3 class="card-title">Phone & WhatsApp</h3>
+            <div class="form-group">
+              <label for="contact_phone1">Primary Phone Number</label>
+              <input type="text" id="contact_phone1" class="form-control" placeholder="+91 9996825393">
+              <small class="form-help">Shown in top bar, header, and instant call buttons.</small>
+            </div>
+            <div class="form-group">
+              <label for="contact_phone2">Secondary Support Phone</label>
+              <input type="text" id="contact_phone2" class="form-control" placeholder="+91 9991312539">
+            </div>
+            <div class="form-group">
+              <label for="contact_whatsapp">WhatsApp Number (with country code, no +)</label>
+              <input type="text" id="contact_whatsapp" class="form-control" placeholder="919996825393">
+              <small class="form-help">Used for one-click WhatsApp chat links.</small>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Email & Operating Hours</h3>
+            <div class="form-group">
+              <label for="contact_email">Official Support Email</label>
+              <input type="email" id="contact_email" class="form-control" placeholder="kisansolutions1@gmail.com">
+            </div>
+            <div class="form-group">
+              <label for="contact_hours">Business Hours</label>
+              <input type="text" id="contact_hours" class="form-control" placeholder="Mon - Sun 7:00 AM - 9:00 PM">
+            </div>
+            <div class="form-group">
+              <label for="contact_address">Factory & Office Address</label>
+              <textarea id="contact_address" class="form-control" rows="2" placeholder="Paposa - Bawanikhera Road, Paposa, District - Bhiwani, Haryana - 127035"></textarea>
+            </div>
+          </div>
+
+          <div class="form-card full-width">
+            <h3 class="card-title">Social Media Links</h3>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="contact_facebook">Facebook URL</label>
+                <input type="url" id="contact_facebook" class="form-control" placeholder="https://facebook.com">
+              </div>
+              <div class="form-group flex-1">
+                <label for="contact_instagram">Instagram URL</label>
+                <input type="url" id="contact_instagram" class="form-control" placeholder="https://instagram.com">
+              </div>
+              <div class="form-group flex-1">
+                <label for="contact_youtube">YouTube Channel URL</label>
+                <input type="url" id="contact_youtube" class="form-control" placeholder="https://youtube.com">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: HERO BANNER -->
+      <section class="tab-panel" id="tab-hero">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🎯 Home Page - Hero Banner</h2>
+            <p class="panel-desc">Edit the main headline, description, badge, and call-to-action buttons on the homepage banner.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="hero">Save Hero Banner</button>
+        </div>
+
+        <div class="form-card">
+          <div class="form-group">
+            <label for="hero_badge">Top Green Tag / Badge</label>
+            <input type="text" id="hero_badge" class="form-control" placeholder="India's Leading Agro & Solar Fencing Solutions">
+          </div>
+
+          <div class="form-group">
+            <label for="hero_title">Main Headline (H1)</label>
+            <input type="text" id="hero_title" class="form-control" placeholder="Engineered Boundary & Agricultural Fencing That Endures">
+          </div>
+
+          <div class="form-group">
+            <label for="hero_subtitle">Subtitle / Supporting Description</label>
+            <textarea id="hero_subtitle" class="form-control" rows="3" placeholder="Heavy-duty anti-rust zinc-aluminium GI chain link, weld mesh, barbed wire, and turnkey security fencing installed across India with a 15-year service life guarantee."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="hero_primary_text">Primary Button Text</label>
+              <input type="text" id="hero_primary_text" class="form-control" placeholder="Get Fencing Quote">
+            </div>
+            <div class="form-group flex-1">
+              <label for="hero_primary_link">Primary Button Link</label>
+              <input type="text" id="hero_primary_link" class="form-control" placeholder="quote.html">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="hero_secondary_text">Secondary Button Text</label>
+              <input type="text" id="hero_secondary_text" class="form-control" placeholder="Explore Products">
+            </div>
+            <div class="form-group flex-1">
+              <label for="hero_secondary_link">Secondary Button Link</label>
+              <input type="text" id="hero_secondary_link" class="form-control" placeholder="products.html">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: STATS & COUNTERS -->
+      <section class="tab-panel" id="tab-stats">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📊 Key Stats & Achievements</h2>
+            <p class="panel-desc">Update the 4 prominent milestone counters displayed on the homepage.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="stats">Save Stats</button>
+        </div>
+
+        <div class="card-grid">
+          <div class="form-card">
+            <h3 class="card-title">Stat 1</h3>
+            <div class="form-group">
+              <label for="stats_val1">Number / Metric</label>
+              <input type="text" id="stats_val1" class="form-control" placeholder="14+">
+            </div>
+            <div class="form-group">
+              <label for="stats_lbl1">Label</label>
+              <input type="text" id="stats_lbl1" class="form-control" placeholder="States Across India">
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Stat 2</h3>
+            <div class="form-group">
+              <label for="stats_val2">Number / Metric</label>
+              <input type="text" id="stats_val2" class="form-control" placeholder="2500+">
+            </div>
+            <div class="form-group">
+              <label for="stats_lbl2">Label</label>
+              <input type="text" id="stats_lbl2" class="form-control" placeholder="Turnkey Installations">
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Stat 3</h3>
+            <div class="form-group">
+              <label for="stats_val3">Number / Metric</label>
+              <input type="text" id="stats_val3" class="form-control" placeholder="18,000+">
+            </div>
+            <div class="form-group">
+              <label for="stats_lbl3">Label</label>
+              <input type="text" id="stats_lbl3" class="form-control" placeholder="Acres Protected">
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Stat 4</h3>
+            <div class="form-group">
+              <label for="stats_val4">Number / Metric</label>
+              <input type="text" id="stats_val4" class="form-control" placeholder="99.4%">
+            </div>
+            <div class="form-group">
+              <label for="stats_lbl4">Label</label>
+              <input type="text" id="stats_lbl4" class="form-control" placeholder="Client Satisfaction">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: ABOUT SECTION -->
+      <section class="tab-panel" id="tab-about">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🛡️ Who We Are (Home About Section)</h2>
+            <p class="panel-desc">Manage the company overview, value proposition, and bullet highlights on the homepage.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="about">Save About Section</button>
+        </div>
+
+        <div class="form-card">
+          <div class="form-group">
+            <label for="about_tag">Category Tag</label>
+            <input type="text" id="about_tag" class="form-control" placeholder="WHO WE ARE">
+          </div>
+
+          <div class="form-group">
+            <label for="about_title">Section Main Heading</label>
+            <input type="text" id="about_title" class="form-control" placeholder="Protecting India's Farmlands, Solar Parks & Industrial Hubs">
+          </div>
+
+          <div class="form-group">
+            <label for="about_p1">Overview Paragraph 1</label>
+            <textarea id="about_p1" class="form-control" rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="about_p2">Overview Paragraph 2</label>
+            <textarea id="about_p2" class="form-control" rows="3"></textarea>
+          </div>
+
+          <h3 class="card-title" style="margin-top: 20px;">Key Value Highlights</h3>
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="about_feat1_title">Highlight 1 Title</label>
+              <input type="text" id="about_feat1_title" class="form-control" placeholder="Anti-Rust Triple Zinc Coating">
+              <label for="about_feat1_desc" style="margin-top: 8px;">Highlight 1 Description</label>
+              <textarea id="about_feat1_desc" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group flex-1">
+              <label for="about_feat2_title">Highlight 2 Title</label>
+              <input type="text" id="about_feat2_title" class="form-control" placeholder="Wildlife & Intrusion Proof">
+              <label for="about_feat2_desc" style="margin-top: 8px;">Highlight 2 Description</label>
+              <textarea id="about_feat2_desc" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group flex-1">
+              <label for="about_feat3_title">Highlight 3 Title</label>
+              <input type="text" id="about_feat3_title" class="form-control" placeholder="Rapid Turnkey Execution">
+              <label for="about_feat3_desc" style="margin-top: 8px;">Highlight 3 Description</label>
+              <textarea id="about_feat3_desc" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: 4-STEP PROCESS -->
+      <section class="tab-panel" id="tab-process">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">⚙️ 4-Step Pathway Process</h2>
+            <p class="panel-desc">Customize the 4-step workflow explaining how KFS executes client fencing projects from consultation to installation.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="process">Save Process</button>
+        </div>
+
+        <div class="card-grid">
+          <div class="form-card">
+            <h3 class="card-title">Step 01</h3>
+            <div class="form-group">
+              <label for="process_s1_title">Title</label>
+              <input type="text" id="process_s1_title" class="form-control" placeholder="On-Site Consultation">
+            </div>
+            <div class="form-group">
+              <label for="process_s1_desc">Description</label>
+              <textarea id="process_s1_desc" class="form-control" rows="3" placeholder="Perimeter evaluation, terrain inspection, and threat analysis for custom boundary planning."></textarea>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Step 02</h3>
+            <div class="form-group">
+              <label for="process_s2_title">Title</label>
+              <input type="text" id="process_s2_title" class="form-control" placeholder="Engineering & Material Selection">
+            </div>
+            <div class="form-group">
+              <label for="process_s2_desc">Description</label>
+              <textarea id="process_s2_desc" class="form-control" rows="3" placeholder="Calibrating wire gauge, zinc coating grade, and post spacing tailored to project longevity."></textarea>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Step 03</h3>
+            <div class="form-group">
+              <label for="process_s3_title">Title</label>
+              <input type="text" id="process_s3_title" class="form-control" placeholder="Precision Factory Fabrication">
+            </div>
+            <div class="form-group">
+              <label for="process_s3_desc">Description</label>
+              <textarea id="process_s3_desc" class="form-control" rows="3" placeholder="Heavy-duty weaving, automated spot welding, and rigorous laboratory quality checks."></textarea>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Step 04</h3>
+            <div class="form-group">
+              <label for="process_s4_title">Title</label>
+              <input type="text" id="process_s4_title" class="form-control" placeholder="Turnkey Site Installation">
+            </div>
+            <div class="form-group">
+              <label for="process_s4_desc">Description</label>
+              <textarea id="process_s4_desc" class="form-control" rows="3" placeholder="Civil excavation, concrete pole anchoring, high-tension stretching, and final handover."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: HOME PRODUCTS SHOWCASE -->
+      <section class="tab-panel" id="tab-products-showcase">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📦 Home Page Products Showcase</h2>
+            <p class="panel-desc">Manage the primary fencing solutions highlighted on the homepage grid.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="productsShowcase">Save Home Products</button>
+        </div>
+
+        <div id="homeProductsList" class="dynamic-list">
+          <!-- Dynamically populated via admin.js -->
+        </div>
+
+        <div class="list-actions">
+          <button type="button" class="admin-btn btn-outline" id="btnAddHomeProduct">+ Add New Featured Product</button>
+        </div>
+      </section>
+
+      <!-- SECTION 7: CTA BANNER -->
+      <section class="tab-panel" id="tab-cta">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">💰 Call To Action Banner</h2>
+            <p class="panel-desc">Edit the high-conversion pricing and instant survey banner located above the footer.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="cta">Save CTA Banner</button>
+        </div>
+
+        <div class="form-card">
+          <div class="form-group">
+            <label for="cta_title">Banner Headline</label>
+            <input type="text" id="cta_title" class="form-control" placeholder="Need Custom Perimeter Security or Bulk Farm Fencing?">
+          </div>
+
+          <div class="form-group">
+            <label for="cta_subtitle">Supporting Text</label>
+            <textarea id="cta_subtitle" class="form-control" rows="3" placeholder="Get factory-direct pricing, on-site survey guidance, and a comprehensive itemized estimate tailored to your project boundary."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="cta_btn1_text">Phone Call Button Text</label>
+              <input type="text" id="cta_btn1_text" class="form-control" placeholder="Call +91 9996825393">
+            </div>
+            <div class="form-group flex-1">
+              <label for="cta_btn2_text">Instant Quote Button Text</label>
+              <input type="text" id="cta_btn2_text" class="form-control" placeholder="Get Instant Quote">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: LEADERSHIP & TEAM -->
+      <section class="tab-panel" id="tab-team">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">👥 Leadership & Engineering Team</h2>
+            <p class="panel-desc">Manage key team members, their designations, photos, and contact badges.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="team">Save Team Members</button>
+        </div>
+
+        <div id="teamMembersList" class="dynamic-list">
+          <!-- Dynamically populated via admin.js -->
+        </div>
+
+        <div class="list-actions">
+          <button type="button" class="admin-btn btn-outline" id="btnAddTeamMember">+ Add Team Member</button>
+        </div>
+      </section>
+
+      <!-- SECTION 9: TESTIMONIALS -->
+      <section class="tab-panel" id="tab-testimonials">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">💬 Client Testimonials & Reviews</h2>
+            <p class="panel-desc">Edit client reviews, ratings, and quotes from agricultural, solar, and industrial customers.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="testimonials">Save Testimonials</button>
+        </div>
+
+        <div id="testimonialsList" class="dynamic-list">
+          <!-- Dynamically populated via admin.js -->
+        </div>
+
+        <div class="list-actions">
+          <button type="button" class="admin-btn btn-outline" id="btnAddTestimonial">+ Add Testimonial</button>
+        </div>
+      </section>
+
+      <!-- SECTION 10: ARTICLES & SECURITY -->
+      <section class="tab-panel" id="tab-articles">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📰 Articles & Security Guidance</h2>
+            <p class="panel-desc">Update the featured agricultural protection article on the homepage.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="articles">Save Article Details</button>
+        </div>
+
+        <div class="form-card">
+          <div class="form-group">
+            <label for="article_title">Article Title</label>
+            <input type="text" id="article_title" class="form-control" placeholder="Nilgai & Wild Boar Crop Protection: The Complete Fencing Guide">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="article_category">Category Tag</label>
+              <input type="text" id="article_category" class="form-control" placeholder="AGRICULTURE">
+            </div>
+            <div class="form-group flex-1">
+              <label for="article_author">Author</label>
+              <input type="text" id="article_author" class="form-control" placeholder="KFS Engineering Desk">
+            </div>
+            <div class="form-group flex-1">
+              <label for="article_date">Publication Date</label>
+              <input type="text" id="article_date" class="form-control" placeholder="November 2026">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="article_excerpt">Article Summary / Excerpt</label>
+            <textarea id="article_excerpt" class="form-control" rows="3" placeholder="Learn how heavy-gauge high-tensile wire and engineered solar zatka boundary systems prevent seasonal crop destruction and save agricultural yields."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 11: ABOUT US PAGE -->
+      <section class="tab-panel" id="tab-about-page">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📖 About Us Dedicated Page</h2>
+            <p class="panel-desc">Edit mission statements, laboratory testing specifications, and Section 5 "What We Offer".</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="aboutPage">Save About Page Details</button>
+        </div>
+
+        <div class="card-grid">
+          <div class="form-card">
+            <h3 class="card-title">Mission & Vision</h3>
+            <div class="form-group">
+              <label for="aboutpage_mission">Our Mission</label>
+              <textarea id="aboutpage_mission" class="form-control" rows="3" placeholder="To provide world-class, anti-corrosive, engineered boundary fencing that protects farmlands and critical infrastructure across India at factory-direct rates."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="aboutpage_vision">Our Vision</label>
+              <textarea id="aboutpage_vision" class="form-control" rows="3" placeholder="To be India's most trusted boundary engineering partner, recognized for zero-compromise metallurgical quality and turnkey installation excellence."></textarea>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Laboratory Quality Testing</h3>
+            <div class="form-group">
+              <label for="lab_tensile">Tensile Strength Standard</label>
+              <input type="text" id="lab_tensile" class="form-control" placeholder="High-tensile wire calibrated to withstand 1200+ MPa without elongation.">
+            </div>
+            <div class="form-group">
+              <label for="lab_salt">Salt Spray Anti-Corrosion</label>
+              <input type="text" id="lab_salt" class="form-control" placeholder="Conforms to 500+ hours continuous ASTM B117 salt fog exposure.">
+            </div>
+            <div class="form-group">
+              <label for="lab_hardness">Hardness & Zinc Uniformity</label>
+              <input type="text" id="lab_hardness" class="form-control" placeholder="Micro-structural testing ensures heavy zinc coating adherence with zero flaking.">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 12: PRODUCTS CATALOG PAGE -->
+      <section class="tab-panel" id="tab-catalog">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🛒 Products Page Catalog (9 Items)</h2>
+            <p class="panel-desc">Edit specifications, titles, tags, and descriptions for all 9 products on products.html.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="catalog">Save Products Catalog</button>
+        </div>
+
+        <div id="catalogList" class="dynamic-list">
+          <!-- Dynamically populated via admin.js -->
+        </div>
+      </section>
+
+      <!-- SECTION 13: FOOTER & COPYRIGHT -->
+      <section class="tab-panel" id="tab-footer">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📄 Footer Content & Copyright</h2>
+            <p class="panel-desc">Update the footer about snippet, working hours, and copyright year across all pages.</p>
+          </div>
+          <button type="button" class="admin-btn btn-sm btn-primary btn-save-section" data-section="footer">Save Footer Details</button>
+        </div>
+
+        <div class="form-card">
+          <div class="form-group">
+            <label for="footer_about">Footer Company Description</label>
+            <textarea id="footer_about" class="form-control" rows="3" placeholder="Kisaan Fencing Solutions (KFS) is India's leading manufacturer of high-tensile agricultural boundary fences, solar power plant security enclosures, and industrial perimeter solutions."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="footer_copyright">Copyright Notice</label>
+            <input type="text" id="footer_copyright" class="form-control" placeholder="© 2026 Kisaan Fencing Solutions (KFS). All Rights Reserved.">
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 14: CUSTOMER INQUIRIES INBOX -->
+      <section class="tab-panel" id="tab-inquiries">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📩 Customer Inquiries & Quotes Inbox</h2>
+            <p class="panel-desc">Live quotation requests and contact messages submitted by visitors on your website.</p>
+          </div>
+          <div class="header-btns">
+            <button type="button" class="admin-btn btn-sm btn-outline" id="btnExportInquiries">Download CSV</button>
+            <button type="button" class="admin-btn btn-sm btn-danger" id="btnClearInquiries">Clear All Inquiries</button>
+          </div>
+        </div>
+
+        <div class="inquiry-filters">
+          <button class="filter-chip active" data-filter="all">All Inquiries (<span id="countAll">0</span>)</button>
+          <button class="filter-chip" data-filter="quote">Quotation Requests (<span id="countQuotes">0</span>)</button>
+          <button class="filter-chip" data-filter="contact">Contact Messages (<span id="countContacts">0</span>)</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date / Time</th>
+                <th>Type</th>
+                <th>Name</th>
+                <th>Phone / Email</th>
+                <th>Requirement Details</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inquiriesTableBody">
+              <!-- Dynamically populated via admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 15: BACKUP & DATA MANAGEMENT -->
+      <section class="tab-panel" id="tab-backup">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">💾 Backup, Export & Factory Reset</h2>
+            <p class="panel-desc">Download a backup JSON file of all website edits, restore from a previous backup, or reset back to default values.</p>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <div class="form-card">
+            <h3 class="card-title">Export Settings</h3>
+            <p class="card-desc">Download a complete snapshot of all edited sections as a single `.json` file for safe keeping.</p>
+            <button type="button" class="admin-btn btn-primary" id="btnExportJSON">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Download Backup (JSON)</span>
+            </button>
+          </div>
+
+          <div class="form-card">
+            <h3 class="card-title">Import Settings</h3>
+            <p class="card-desc">Upload a previously saved backup file to restore website content immediately.</p>
+            <input type="file" id="importFileInput" accept=".json" style="display: none;">
+            <button type="button" class="admin-btn btn-outline" id="btnTriggerImport">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Choose Backup File (.json)</span>
+            </button>
+          </div>
+
+          <div class="form-card full-width danger-card">
+            <h3 class="card-title text-danger">Reset to Factory Defaults</h3>
+            <p class="card-desc">This will erase all custom edits in your browser and restore the original website content and branding.</p>
+            <button type="button" class="admin-btn btn-danger" id="btnResetDefaults">Reset All to Original Defaults</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FLOATING QUICK SAVE BAR -->
+  <div class="admin-floating-bar" id="floatingBar">
+    <div class="floating-info">
+      <span>You have unsaved changes in this session</span>
+    </div>
+    <div class="floating-actions">
+      <button type="button" class="admin-btn btn-primary" id="btnQuickSave">Save All Changes</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="adminToastContainer" class="admin-toast-container"></div>
+
+  <script src="admin.js?v=1.0"></script>
+</body>
+</html>
