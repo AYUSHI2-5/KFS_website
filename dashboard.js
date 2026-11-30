@@ -454,8 +454,220 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetProcess = document.getElementById('btnResetProcess');
   if (btnResetProcess) btnResetProcess.addEventListener('click', resetProcessDefaults);
 
+  // ==========================================================================
+  // SECTION 4: PRODUCTS KFS OFFERS (9 PRODUCTS)
+  // ==========================================================================
+  const defaultProductsHeader = {
+    badge: 'Your Property Safety is our Priority',
+    title: 'Products <span class="kfs-text-gradient">KFS Offers</span>',
+    desc: 'Engineered perimeter security solutions for agricultural fields, solar power plants, farmhouses, and industrial boundaries.'
+  };
+
+  const defaultHomeProducts = [
+    {
+      name: 'KFS EstateShield | Premium Farmhouse Fence',
+      cat: 'Premium Security',
+      tag: 'EstateShield',
+      spec: '🛡️ 3D Weld Mesh',
+      desc: 'Architectural anti-climb welded boundary panels engineered with modern aesthetics for farmhouses and private estates.',
+      img: 'https://images.unsplash.com/photo-1555091886-abb1c8c58aaa?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'Hybrid Fence for Solar Power Plant',
+      cat: 'Industrial Grade',
+      tag: 'Solar Utility',
+      spec: '☀️ Solar Plant Spec',
+      desc: 'Heavy reinforced concrete posts paired with high-tensile mesh & top barbed strands for solar farm perimeters.',
+      img: 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'PVC Coated Chainlink Fence',
+      cat: 'Anti-Corrosion',
+      tag: 'Weatherproof',
+      spec: '🌿 Green Polymer',
+      desc: 'Hot-dip galvanized wire core enveloped in durable green PVC polymer for maximum weather, UV, and rust resistance.',
+      img: 'https://images.unsplash.com/photo-1692647674670-8f5403faab6e?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'Swing Gates Manufacturer',
+      cat: 'Fabricated Gates',
+      tag: 'Access Control',
+      spec: '🚪 Heavy Frame',
+      desc: 'Precision-fabricated steel frame swing gates with integrated lock mechanisms for tractors, trucks, and farm entries.',
+      img: 'https://images.unsplash.com/photo-1567278678253-aa086bdd5419?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'Cantilever Sliding Gate',
+      cat: 'Industrial Access',
+      tag: 'Trackless Entry',
+      spec: '⚙️ Cantilever Slide',
+      desc: 'Trackless cantilever security sliding gate engineered for smooth, obstruction-free industrial and farmhouse access.',
+      img: 'https://images.unsplash.com/photo-1674064030307-17089301fa6f?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'Solar Electric Fence System',
+      cat: 'Active Protection',
+      tag: 'Crop Guard',
+      spec: '⚡ Safe Energizer',
+      desc: 'Pulsed high-voltage, non-lethal energizer barrier system deterring wild boars, nilgai, and crop-damaging intruders.',
+      img: 'https://images.unsplash.com/photo-1561114073-e034c2f14db9?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'Hybrid Fencing System',
+      cat: 'Dual Tier',
+      tag: 'Multi-Barrier',
+      spec: '🧱 Reinforced Post',
+      desc: 'Dual-layer configuration combining concrete posts, heavy chainlink fabric, and top Y-arm barbed wire tiers.',
+      img: 'https://images.unsplash.com/photo-1530328881134-8c525cc57036?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'Barbed Wire Fencing',
+      cat: 'Heavy Galvanized',
+      tag: 'Deterrent',
+      spec: '🔗 4-Point Barbed',
+      desc: 'High-tensile 4-point galvanized barbed wire and razor coil reinforcement for long-distance farmland borders.',
+      img: 'https://images.unsplash.com/photo-1543455088-0bb678c9dcd7?auto=format&fit=crop&w=600&q=80'
+    },
+    {
+      name: 'Galvanized Chain Link Fence',
+      cat: 'Time-Tested',
+      tag: 'Agro Classic',
+      spec: '💎 Diamond Mesh',
+      desc: 'Traditional interlocking diamond steel mesh delivering cost-effective, time-tested perimeter containment across India.',
+      img: 'https://images.unsplash.com/photo-1566847936715-5e147ef9caec?auto=format&fit=crop&w=600&q=80'
+    }
+  ];
+
+  const inputProductsBadge = document.getElementById('products_badge');
+  const inputProductsTitle = document.getElementById('products_title');
+  const inputProductsDesc = document.getElementById('products_desc');
+
+  function loadProductsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let prodHeader = { ...defaultProductsHeader };
+      let prods = defaultHomeProducts;
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.productsHeader) {
+            prodHeader = { ...prodHeader, ...parsed.productsHeader };
+          }
+          if (Array.isArray(parsed.homeProducts) && parsed.homeProducts.length > 0) {
+            prods = parsed.homeProducts;
+          }
+        }
+      }
+
+      if (inputProductsBadge) inputProductsBadge.value = prodHeader.badge || '';
+      if (inputProductsTitle) inputProductsTitle.value = prodHeader.title || '';
+      if (inputProductsDesc) inputProductsDesc.value = prodHeader.desc || '';
+
+      for (let i = 1; i <= 9; i++) {
+        const nameInp = document.getElementById(`prod${i}_name`);
+        const catInp = document.getElementById(`prod${i}_cat`);
+        const tagInp = document.getElementById(`prod${i}_tag`);
+        const specInp = document.getElementById(`prod${i}_spec`);
+        const descInp = document.getElementById(`prod${i}_desc`);
+        const imgInp = document.getElementById(`prod${i}_img`);
+        const itemData = prods[i - 1] || defaultHomeProducts[i - 1];
+
+        if (nameInp && itemData) nameInp.value = itemData.name || '';
+        if (catInp && itemData) catInp.value = itemData.cat || '';
+        if (tagInp && itemData) tagInp.value = itemData.tag || '';
+        if (specInp && itemData) specInp.value = itemData.spec || '';
+        if (descInp && itemData) descInp.value = itemData.desc || '';
+        if (imgInp && itemData) imgInp.value = itemData.img || '';
+      }
+    } catch (e) {
+      console.error('Error loading products data:', e);
+    }
+  }
+
+  function saveProductsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let siteData = {};
+      if (raw) {
+        try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
+      }
+
+      siteData.productsHeader = {
+        badge: inputProductsBadge ? inputProductsBadge.value.trim() : defaultProductsHeader.badge,
+        title: inputProductsTitle ? inputProductsTitle.value.trim() : defaultProductsHeader.title,
+        desc: inputProductsDesc ? inputProductsDesc.value.trim() : defaultProductsHeader.desc
+      };
+
+      const prods = [];
+      for (let i = 1; i <= 9; i++) {
+        const nameInp = document.getElementById(`prod${i}_name`);
+        const catInp = document.getElementById(`prod${i}_cat`);
+        const tagInp = document.getElementById(`prod${i}_tag`);
+        const specInp = document.getElementById(`prod${i}_spec`);
+        const descInp = document.getElementById(`prod${i}_desc`);
+        const imgInp = document.getElementById(`prod${i}_img`);
+        const def = defaultHomeProducts[i - 1];
+
+        prods.push({
+          name: nameInp ? nameInp.value.trim() : def.name,
+          cat: catInp ? catInp.value.trim() : def.cat,
+          tag: tagInp ? tagInp.value.trim() : def.tag,
+          spec: specInp ? specInp.value.trim() : def.spec,
+          desc: descInp ? descInp.value.trim() : def.desc,
+          img: imgInp ? imgInp.value.trim() : def.img
+        });
+      }
+      siteData.homeProducts = prods;
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ 9 Products saved! Changes are immediately live on the Homepage.');
+    } catch (e) {
+      console.error('Error saving products data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetProductsDefaults() {
+    if (confirm('Reset Products Section back to original website defaults?')) {
+      if (inputProductsBadge) inputProductsBadge.value = defaultProductsHeader.badge;
+      if (inputProductsTitle) inputProductsTitle.value = defaultProductsHeader.title;
+      if (inputProductsDesc) inputProductsDesc.value = defaultProductsHeader.desc;
+
+      for (let i = 1; i <= 9; i++) {
+        const nameInp = document.getElementById(`prod${i}_name`);
+        const catInp = document.getElementById(`prod${i}_cat`);
+        const tagInp = document.getElementById(`prod${i}_tag`);
+        const specInp = document.getElementById(`prod${i}_spec`);
+        const descInp = document.getElementById(`prod${i}_desc`);
+        const imgInp = document.getElementById(`prod${i}_img`);
+        const def = defaultHomeProducts[i - 1];
+
+        if (nameInp) nameInp.value = def.name;
+        if (catInp) catInp.value = def.cat;
+        if (tagInp) tagInp.value = def.tag;
+        if (specInp) specInp.value = def.spec;
+        if (descInp) descInp.value = def.desc;
+        if (imgInp) imgInp.value = def.img;
+      }
+
+      saveProductsData();
+      showToast('↺ Products Section reset to original website defaults.');
+    }
+  }
+
+  const productsForm = document.getElementById('productsEditorForm');
+  if (productsForm) productsForm.addEventListener('submit', (e) => { e.preventDefault(); saveProductsData(); });
+  const btnSaveProducts = document.getElementById('btnSaveProducts');
+  if (btnSaveProducts) btnSaveProducts.addEventListener('click', saveProductsData);
+  const btnSaveProductsTop = document.getElementById('btnSaveProductsTop');
+  if (btnSaveProductsTop) btnSaveProductsTop.addEventListener('click', saveProductsData);
+  const btnResetProducts = document.getElementById('btnResetProducts');
+  if (btnResetProducts) btnResetProducts.addEventListener('click', resetProductsDefaults);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
   loadProcessData();
+  loadProductsData();
 });

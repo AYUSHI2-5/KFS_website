@@ -626,7 +626,7 @@ body.dashboard-body {
   background: #f0fdf4;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .steps-grid-container {
     grid-template-columns: 1fr;
   }

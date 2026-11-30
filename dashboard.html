@@ -96,12 +96,22 @@
             <span class="active-dot"></span>
           </button>
 
-          <!-- Section 3: 8-Step Project Pathway (Active) -->
-          <button type="button" class="nav-section-item active" data-target="section-process">
+          <!-- Section 3: 8-Step Project Pathway -->
+          <button type="button" class="nav-section-item" data-target="section-process">
             <span class="section-num">3</span>
             <div class="section-info">
               <span class="section-name">8-Step Project Pathway</span>
               <span class="section-tag">Third Section</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
+
+          <!-- Section 4: Products KFS Offers (Active) -->
+          <button type="button" class="nav-section-item active" data-target="section-products-showcase">
+            <span class="section-num">4</span>
+            <div class="section-info">
+              <span class="section-name">Products KFS Offers</span>
+              <span class="section-tag">Fourth Section &bull; 9 Products</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -110,7 +120,7 @@
         <!-- Add Next Section Placeholder -->
         <div class="nav-add-placeholder">
           <span class="add-icon">+</span>
-          <span>Ready to add Section 4</span>
+          <span>Ready to add Section 5</span>
         </div>
       </nav>
 
@@ -708,6 +718,426 @@
                   <polyline points="7 3 7 8 15 8"></polyline>
                 </svg>
                 <span>Save 8 Steps</span>
+              </button>
+            </div>
+
+          </form>
+
+        </section>
+
+        <!-- SECTION 4: PRODUCTS KFS OFFERS (9 PRODUCTS) EDITOR -->
+        <section class="editor-section" id="section-products-showcase">
+          
+          <!-- Section Header -->
+          <div class="section-header">
+            <div>
+              <div class="header-badges-row">
+                <h1 class="section-main-title">📦 Products KFS Offers — Fourth Section of Home Page</h1>
+                <span class="location-badge">📍 Matches Website: Homepage → "Products KFS Offers" 3×3 Grid</span>
+              </div>
+              <p class="section-main-desc">
+                Manually edit the section title, badge, description, and each of the 9 featured boundary products shown on the homepage grid. Changes update the live website immediately.
+              </p>
+            </div>
+            <div class="header-action-btns">
+              <a href="index.html#products" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>View on Live Site</span>
+              </a>
+              <button type="button" id="btnSaveProductsTop" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save 9 Products</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editor Form (NO PREVIEW BOX - DIRECT EDITING) -->
+          <form id="productsEditorForm" class="editor-form">
+
+            <!-- Card 1: Section Headings -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">1. Section Banner &amp; Headings</h2>
+                  <p class="form-card-subtitle">Edit the section badge, main title, and introductory text displayed above the products grid</p>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="products_badge" class="form-label">Section Badge / Tag</label>
+                  <input type="text" id="products_badge" class="form-input" value="Your Property Safety is our Priority" required>
+                  <span class="form-hint">Appears in the rounded pill above the title</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="products_title" class="form-label">Section Heading (HTML Allowed)</label>
+                  <input type="text" id="products_title" class="form-input" value="Products &lt;span class=&quot;kfs-text-gradient&quot;&gt;KFS Offers&lt;/span&gt;" required>
+                  <span class="form-hint">Wrap words in &lt;span class="kfs-text-gradient"&gt; for green highlight</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 14px;">
+                <label for="products_desc" class="form-label">Section Lead Description</label>
+                <textarea id="products_desc" class="form-textarea" rows="2" required>Engineered perimeter security solutions for agricultural fields, solar power plants, farmhouses, and industrial boundaries.</textarea>
+              </div>
+            </div>
+
+            <!-- Card 2: 9 Products Grid -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">2. All 9 Featured Products</h2>
+                  <p class="form-card-subtitle">Edit title, category, corner tag, technical spec, description, and image for each product card</p>
+                </div>
+              </div>
+
+              <div class="steps-grid-container">
+
+                <!-- Product 1 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 01</span>
+                    <span class="step-icon-tag">🛡️ 3D Weld Mesh</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod1_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod1_name" class="form-input" value="KFS EstateShield | Premium Farmhouse Fence" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod1_cat" class="form-label">Category</label>
+                      <input type="text" id="prod1_cat" class="form-input" value="Premium Security" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod1_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod1_tag" class="form-input" value="EstateShield" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod1_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod1_spec" class="form-input" value="🛡️ 3D Weld Mesh" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod1_desc" class="form-label">Description</label>
+                    <textarea id="prod1_desc" class="form-textarea" rows="3" required>Architectural anti-climb welded boundary panels engineered with modern aesthetics for farmhouses and private estates.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod1_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod1_img" class="form-input" value="https://images.unsplash.com/photo-1555091886-abb1c8c58aaa?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 02</span>
+                    <span class="step-icon-tag">☀️ Solar Plant Spec</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod2_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod2_name" class="form-input" value="Hybrid Fence for Solar Power Plant" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod2_cat" class="form-label">Category</label>
+                      <input type="text" id="prod2_cat" class="form-input" value="Industrial Grade" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod2_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod2_tag" class="form-input" value="Solar Utility" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod2_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod2_spec" class="form-input" value="☀️ Solar Plant Spec" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod2_desc" class="form-label">Description</label>
+                    <textarea id="prod2_desc" class="form-textarea" rows="3" required>Heavy reinforced concrete posts paired with high-tensile mesh &amp; top barbed strands for solar farm perimeters.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod2_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod2_img" class="form-input" value="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 03</span>
+                    <span class="step-icon-tag">🌿 Green Polymer</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod3_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod3_name" class="form-input" value="PVC Coated Chainlink Fence" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod3_cat" class="form-label">Category</label>
+                      <input type="text" id="prod3_cat" class="form-input" value="Anti-Corrosion" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod3_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod3_tag" class="form-input" value="Weatherproof" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod3_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod3_spec" class="form-input" value="🌿 Green Polymer" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod3_desc" class="form-label">Description</label>
+                    <textarea id="prod3_desc" class="form-textarea" rows="3" required>Hot-dip galvanized wire core enveloped in durable green PVC polymer for maximum weather, UV, and rust resistance.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod3_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod3_img" class="form-input" value="https://images.unsplash.com/photo-1692647674670-8f5403faab6e?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 04</span>
+                    <span class="step-icon-tag">🚪 Heavy Frame</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod4_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod4_name" class="form-input" value="Swing Gates Manufacturer" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod4_cat" class="form-label">Category</label>
+                      <input type="text" id="prod4_cat" class="form-input" value="Fabricated Gates" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod4_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod4_tag" class="form-input" value="Access Control" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod4_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod4_spec" class="form-input" value="🚪 Heavy Frame" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod4_desc" class="form-label">Description</label>
+                    <textarea id="prod4_desc" class="form-textarea" rows="3" required>Precision-fabricated steel frame swing gates with integrated lock mechanisms for tractors, trucks, and farm entries.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod4_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod4_img" class="form-input" value="https://images.unsplash.com/photo-1567278678253-aa086bdd5419?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 5 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 05</span>
+                    <span class="step-icon-tag">⚙️ Cantilever Slide</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod5_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod5_name" class="form-input" value="Cantilever Sliding Gate" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod5_cat" class="form-label">Category</label>
+                      <input type="text" id="prod5_cat" class="form-input" value="Industrial Access" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod5_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod5_tag" class="form-input" value="Trackless Entry" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod5_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod5_spec" class="form-input" value="⚙️ Cantilever Slide" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod5_desc" class="form-label">Description</label>
+                    <textarea id="prod5_desc" class="form-textarea" rows="3" required>Trackless cantilever security sliding gate engineered for smooth, obstruction-free industrial and farmhouse access.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod5_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod5_img" class="form-input" value="https://images.unsplash.com/photo-1674064030307-17089301fa6f?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 6 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 06</span>
+                    <span class="step-icon-tag">⚡ Safe Energizer</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod6_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod6_name" class="form-input" value="Solar Electric Fence System" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod6_cat" class="form-label">Category</label>
+                      <input type="text" id="prod6_cat" class="form-input" value="Active Protection" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod6_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod6_tag" class="form-input" value="Crop Guard" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod6_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod6_spec" class="form-input" value="⚡ Safe Energizer" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod6_desc" class="form-label">Description</label>
+                    <textarea id="prod6_desc" class="form-textarea" rows="3" required>Pulsed high-voltage, non-lethal energizer barrier system deterring wild boars, nilgai, and crop-damaging intruders.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod6_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod6_img" class="form-input" value="https://images.unsplash.com/photo-1561114073-e034c2f14db9?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 7 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 07</span>
+                    <span class="step-icon-tag">🧱 Reinforced Post</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod7_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod7_name" class="form-input" value="Hybrid Fencing System" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod7_cat" class="form-label">Category</label>
+                      <input type="text" id="prod7_cat" class="form-input" value="Dual Tier" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod7_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod7_tag" class="form-input" value="Multi-Barrier" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod7_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod7_spec" class="form-input" value="🧱 Reinforced Post" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod7_desc" class="form-label">Description</label>
+                    <textarea id="prod7_desc" class="form-textarea" rows="3" required>Dual-layer configuration combining concrete posts, heavy chainlink fabric, and top Y-arm barbed wire tiers.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod7_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod7_img" class="form-input" value="https://images.unsplash.com/photo-1530328881134-8c525cc57036?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 8 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 08</span>
+                    <span class="step-icon-tag">🔗 4-Point Barbed</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod8_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod8_name" class="form-input" value="Barbed Wire Fencing" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod8_cat" class="form-label">Category</label>
+                      <input type="text" id="prod8_cat" class="form-input" value="Heavy Galvanized" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod8_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod8_tag" class="form-input" value="Deterrent" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod8_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod8_spec" class="form-input" value="🔗 4-Point Barbed" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod8_desc" class="form-label">Description</label>
+                    <textarea id="prod8_desc" class="form-textarea" rows="3" required>High-tensile 4-point galvanized barbed wire and razor coil reinforcement for long-distance farmland borders.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod8_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod8_img" class="form-input" value="https://images.unsplash.com/photo-1543455088-0bb678c9dcd7?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+                <!-- Product 9 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Product 09</span>
+                    <span class="step-icon-tag">💎 Diamond Mesh</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod9_name" class="form-label">Product Name</label>
+                      <input type="text" id="prod9_name" class="form-input" value="Galvanized Chain Link Fence" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod9_cat" class="form-label">Category</label>
+                      <input type="text" id="prod9_cat" class="form-input" value="Time-Tested" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="prod9_tag" class="form-label">Corner Tag</label>
+                      <input type="text" id="prod9_tag" class="form-input" value="Agro Classic" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod9_spec" class="form-label">Technical Spec Pill</label>
+                      <input type="text" id="prod9_spec" class="form-input" value="💎 Diamond Mesh" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod9_desc" class="form-label">Description</label>
+                    <textarea id="prod9_desc" class="form-textarea" rows="3" required>Traditional interlocking diamond steel mesh delivering cost-effective, time-tested perimeter containment across India.</textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod9_img" class="form-label">Image URL</label>
+                    <input type="text" id="prod9_img" class="form-input" value="https://images.unsplash.com/photo-1566847936715-5e147ef9caec?auto=format&fit=crop&w=600&q=80">
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Bottom Save Action Bar -->
+            <div class="form-bottom-bar">
+              <button type="button" id="btnResetProducts" class="dash-btn btn-ghost">Reset to Defaults</button>
+              <button type="submit" class="dash-btn btn-primary btn-lg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save 9 Products</span>
               </button>
             </div>
 

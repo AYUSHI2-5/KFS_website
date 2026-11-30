@@ -765,19 +765,36 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      // Home Products (9 products)
+      // Products section header & 9 featured products
+      if (data.productsHeader) {
+        const prh = data.productsHeader;
+        const pBadge = document.querySelector('.kfs-products-badge span');
+        if (pBadge && prh.badge) pBadge.textContent = prh.badge;
+        const pTitle = document.querySelector('.kfs-products-title');
+        if (pTitle && prh.title) pTitle.innerHTML = prh.title;
+        const pDesc = document.querySelector('.kfs-products-desc');
+        if (pDesc && prh.desc) pDesc.textContent = prh.desc;
+      }
+
       if (data.homeProducts && Array.isArray(data.homeProducts)) {
         const prodCards = document.querySelectorAll('.kfs-prod-card');
         data.homeProducts.forEach((p, idx) => {
           if (prodCards[idx]) {
             const titleEl = prodCards[idx].querySelector('.kfs-prod-title');
             const descEl = prodCards[idx].querySelector('.kfs-prod-desc');
+            const catEl = prodCards[idx].querySelector('.kfs-prod-cat');
             const tagEl = prodCards[idx].querySelector('.kfs-prod-tag');
             const specEl = prodCards[idx].querySelector('.kfs-prod-spec');
+            const imgEl = prodCards[idx].querySelector('.kfs-prod-img');
             if (titleEl && p.name) titleEl.textContent = p.name;
             if (descEl && p.desc) descEl.textContent = p.desc;
+            if (catEl && p.cat) catEl.textContent = p.cat;
             if (tagEl && p.tag) tagEl.textContent = p.tag;
             if (specEl && p.spec) specEl.textContent = p.spec;
+            if (imgEl && p.img) {
+              imgEl.src = p.img;
+              if (p.name) imgEl.alt = p.name;
+            }
           }
         });
       }
