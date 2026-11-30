@@ -703,6 +703,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const visionDesc = document.querySelector('.kfs-mv-tile.vision .kfs-mv-tile-desc');
         if (visionDesc && a.vision) visionDesc.textContent = a.vision;
+
+        // 3 Pillars
+        const capItems = document.querySelectorAll('.kfs-cap-item');
+        if (capItems.length >= 3) {
+          if (a.pillar1_title || a.pillar1_desc) {
+            const strong = capItems[0].querySelector('strong');
+            const span = capItems[0].querySelector('span');
+            if (strong && a.pillar1_title) strong.textContent = a.pillar1_title;
+            if (span && a.pillar1_desc) span.textContent = a.pillar1_desc;
+          }
+          if (a.pillar2_title || a.pillar2_desc) {
+            const strong = capItems[1].querySelector('strong');
+            const span = capItems[1].querySelector('span');
+            if (strong && a.pillar2_title) strong.textContent = a.pillar2_title;
+            if (span && a.pillar2_desc) span.textContent = a.pillar2_desc;
+          }
+          if (a.pillar3_title || a.pillar3_desc) {
+            const strong = capItems[2].querySelector('strong');
+            const span = capItems[2].querySelector('span');
+            if (strong && a.pillar3_title) strong.textContent = a.pillar3_title;
+            if (span && a.pillar3_desc) span.textContent = a.pillar3_desc;
+          }
+        }
+
+        // Mission & Vision Bullets
+        const missionBullet = document.querySelector('.kfs-mv-tile.mission .kfs-mv-tile-footer span:last-child');
+        if (missionBullet && a.missionBullet) missionBullet.textContent = a.missionBullet;
+        const visionBullet = document.querySelector('.kfs-mv-tile.vision .kfs-mv-tile-footer span:last-child');
+        if (visionBullet && a.visionBullet) visionBullet.textContent = a.visionBullet;
+
+        // About Button
+        const aboutBtn = document.querySelector('.kfs-about-more-btn');
+        if (aboutBtn && a.btnText) {
+          const btnSpan = aboutBtn.querySelector('span') || aboutBtn;
+          btnSpan.textContent = a.btnText;
+          if (a.btnLink) aboutBtn.href = a.btnLink;
+        }
       }
 
       // Process 8 steps
