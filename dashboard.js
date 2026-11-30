@@ -95,20 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputHeroBtn2Link = document.getElementById('hero_secondary_link');
   const inputHeroVideoIds = document.getElementById('hero_video_ids');
 
-  const prevHeroBadge = document.getElementById('previewBadgeText');
-  const prevHeroTitle = document.getElementById('previewTitle');
-  const prevHeroDesc = document.getElementById('previewDesc');
-  const prevHeroBtn1 = document.getElementById('previewBtn1');
-  const prevHeroBtn2 = document.getElementById('previewBtn2');
-
-  function updateHeroPreview() {
-    if (prevHeroBadge && inputHeroBadge) prevHeroBadge.textContent = inputHeroBadge.value || defaultHero.badge;
-    if (prevHeroTitle && inputHeroTitle) prevHeroTitle.textContent = inputHeroTitle.value || defaultHero.title;
-    if (prevHeroDesc && inputHeroSubtitle) prevHeroDesc.textContent = inputHeroSubtitle.value || defaultHero.subtitle;
-    if (prevHeroBtn1 && inputHeroBtn1Text) prevHeroBtn1.textContent = inputHeroBtn1Text.value || defaultHero.primaryText;
-    if (prevHeroBtn2 && inputHeroBtn2Text) prevHeroBtn2.textContent = inputHeroBtn2Text.value || defaultHero.secondaryText;
-  }
-
   function loadHeroData() {
     try {
       const raw = localStorage.getItem('kfs_site_data');
@@ -128,8 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inputHeroBtn2Text) inputHeroBtn2Text.value = hero.secondaryText || '';
       if (inputHeroBtn2Link) inputHeroBtn2Link.value = hero.secondaryLink || '';
       if (inputHeroVideoIds) inputHeroVideoIds.value = hero.videoIds || '';
-
-      updateHeroPreview();
     } catch (e) {
       console.error('Error loading hero data:', e);
     }
@@ -155,7 +139,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      updateHeroPreview();
       showToast('✓ Hero Section saved! Changes are immediately live on the Homepage.');
     } catch (e) {
       console.error('Error saving hero data:', e);
@@ -178,11 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('↺ Hero Section reset to original website defaults.');
     }
   }
-
-  const heroInputs = [inputHeroBadge, inputHeroTitle, inputHeroSubtitle, inputHeroBtn1Text, inputHeroBtn2Text];
-  heroInputs.forEach(inp => {
-    if (inp) inp.addEventListener('input', updateHeroPreview);
-  });
 
   const heroForm = document.getElementById('heroEditorForm');
   if (heroForm) heroForm.addEventListener('submit', (e) => { e.preventDefault(); saveHeroData(); });
@@ -233,43 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputAboutBtnText = document.getElementById('about_btn_text');
   const inputAboutBtnLink = document.getElementById('about_btn_link');
 
-  // Preview elements
-  const prevAboutBadgeText = document.getElementById('prevAboutBadgeText');
-  const prevAboutHeading = document.getElementById('prevAboutHeading');
-  const prevTaglineLabel = document.getElementById('prevTaglineLabel');
-  const prevTaglineText = document.getElementById('prevTaglineText');
-  const prevAboutLead = document.getElementById('prevAboutLead');
-  const prevPillar1Title = document.getElementById('prevPillar1Title');
-  const prevPillar1Desc = document.getElementById('prevPillar1Desc');
-  const prevPillar2Title = document.getElementById('prevPillar2Title');
-  const prevPillar2Desc = document.getElementById('prevPillar2Desc');
-  const prevPillar3Title = document.getElementById('prevPillar3Title');
-  const prevPillar3Desc = document.getElementById('prevPillar3Desc');
-  const prevMissionDesc = document.getElementById('prevMissionDesc');
-  const prevMissionBullet = document.getElementById('prevMissionBullet');
-  const prevVisionDesc = document.getElementById('prevVisionDesc');
-  const prevVisionBullet = document.getElementById('prevVisionBullet');
-  const prevAboutBtn = document.getElementById('prevAboutBtn');
-
-  function updateAboutPreview() {
-    if (prevAboutBadgeText && inputAboutTag) prevAboutBadgeText.textContent = inputAboutTag.value || defaultAbout.tag;
-    if (prevAboutHeading && inputAboutTitle) prevAboutHeading.textContent = inputAboutTitle.value || defaultAbout.title;
-    if (prevTaglineLabel && inputAboutTaglineLabel) prevTaglineLabel.textContent = inputAboutTaglineLabel.value || defaultAbout.taglineLabel;
-    if (prevTaglineText && inputAboutTaglineText) prevTaglineText.textContent = inputAboutTaglineText.value || defaultAbout.taglineText;
-    if (prevAboutLead && inputAboutLead) prevAboutLead.textContent = inputAboutLead.value || defaultAbout.lead;
-    if (prevPillar1Title && inputAboutPillar1Title) prevPillar1Title.textContent = inputAboutPillar1Title.value || defaultAbout.pillar1_title;
-    if (prevPillar1Desc && inputAboutPillar1Desc) prevPillar1Desc.textContent = inputAboutPillar1Desc.value || defaultAbout.pillar1_desc;
-    if (prevPillar2Title && inputAboutPillar2Title) prevPillar2Title.textContent = inputAboutPillar2Title.value || defaultAbout.pillar2_title;
-    if (prevPillar2Desc && inputAboutPillar2Desc) prevPillar2Desc.textContent = inputAboutPillar2Desc.value || defaultAbout.pillar2_desc;
-    if (prevPillar3Title && inputAboutPillar3Title) prevPillar3Title.textContent = inputAboutPillar3Title.value || defaultAbout.pillar3_title;
-    if (prevPillar3Desc && inputAboutPillar3Desc) prevPillar3Desc.textContent = inputAboutPillar3Desc.value || defaultAbout.pillar3_desc;
-    if (prevMissionDesc && inputAboutMission) prevMissionDesc.textContent = inputAboutMission.value || defaultAbout.mission;
-    if (prevMissionBullet && inputAboutMissionBullet) prevMissionBullet.textContent = '• ' + (inputAboutMissionBullet.value || defaultAbout.missionBullet);
-    if (prevVisionDesc && inputAboutVision) prevVisionDesc.textContent = inputAboutVision.value || defaultAbout.vision;
-    if (prevVisionBullet && inputAboutVisionBullet) prevVisionBullet.textContent = '• ' + (inputAboutVisionBullet.value || defaultAbout.visionBullet);
-    if (prevAboutBtn && inputAboutBtnText) prevAboutBtn.textContent = (inputAboutBtnText.value || defaultAbout.btnText) + ' →';
-  }
-
   function loadAboutData() {
     try {
       const raw = localStorage.getItem('kfs_site_data');
@@ -298,8 +239,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inputAboutVisionBullet) inputAboutVisionBullet.value = about.visionBullet || '';
       if (inputAboutBtnText) inputAboutBtnText.value = about.btnText || '';
       if (inputAboutBtnLink) inputAboutBtnLink.value = about.btnLink || '';
-
-      updateAboutPreview();
     } catch (e) {
       console.error('Error loading about data:', e);
     }
@@ -334,7 +273,6 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      updateAboutPreview();
       showToast('✓ About Section saved! Changes are immediately live on the Homepage.');
     } catch (e) {
       console.error('Error saving about data:', e);
@@ -366,17 +304,6 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('↺ About Section reset to original website defaults.');
     }
   }
-
-  const aboutInputs = [
-    inputAboutTag, inputAboutTitle, inputAboutTaglineLabel, inputAboutTaglineText,
-    inputAboutLead, inputAboutPillar1Title, inputAboutPillar1Desc,
-    inputAboutPillar2Title, inputAboutPillar2Desc, inputAboutPillar3Title,
-    inputAboutPillar3Desc, inputAboutMission, inputAboutMissionBullet,
-    inputAboutVision, inputAboutVisionBullet, inputAboutBtnText
-  ];
-  aboutInputs.forEach(inp => {
-    if (inp) inp.addEventListener('input', updateAboutPreview);
-  });
 
   const aboutForm = document.getElementById('aboutEditorForm');
   if (aboutForm) aboutForm.addEventListener('submit', (e) => { e.preventDefault(); saveAboutData(); });
