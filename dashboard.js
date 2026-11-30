@@ -72,6 +72,46 @@ document.addEventListener('DOMContentLoaded', () => {
     switchTab(navItems[0].getAttribute('data-target'));
   }
 
+  // Quick-Jump Section Pills Smooth Scrolling & Active State
+  const secPills = document.querySelectorAll('.sec-pill');
+  secPills.forEach(pill => {
+    pill.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetHash = pill.getAttribute('href');
+      const targetEl = document.querySelector(targetHash);
+      if (targetEl) {
+        secPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Auto-highlight the active quick-jump pill on scroll
+  if ('IntersectionObserver' in window) {
+    const sectionBlocks = document.querySelectorAll('.home-section-block');
+    const pillObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          secPills.forEach(pill => {
+            if (pill.getAttribute('href') === `#${id}`) {
+              pill.classList.add('active');
+            } else {
+              pill.classList.remove('active');
+            }
+          });
+        }
+      });
+    }, {
+      root: null,
+      rootMargin: '-15% 0px -70% 0px',
+      threshold: 0
+    });
+
+    sectionBlocks.forEach(sec => pillObserver.observe(sec));
+  }
+
   // ==========================================================================
   // SECTION 1: HOMEPAGE HERO BANNER
   // ==========================================================================

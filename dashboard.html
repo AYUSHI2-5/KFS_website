@@ -73,104 +73,24 @@
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
               <polyline points="9 22 9 12 15 12 15 22"></polyline>
             </svg>
-            <span>HOMEPAGE (index.html)</span>
+            <span>PAGES NAVIGATION</span>
           </div>
 
-          <!-- Section 1: Hero Banner -->
-          <button type="button" class="nav-section-item" data-target="section-hero">
-            <span class="section-num">1</span>
+          <!-- Page 1: Home Page (index.html) -->
+          <button type="button" class="nav-section-item active" data-target="page-home">
+            <span class="section-num">🏠</span>
             <div class="section-info">
-              <span class="section-name">Hero Video Banner</span>
-              <span class="section-tag">First Section</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 2: Who We Are (About Us) -->
-          <button type="button" class="nav-section-item" data-target="section-about">
-            <span class="section-num">2</span>
-            <div class="section-info">
-              <span class="section-name">Who We Are (About Us)</span>
-              <span class="section-tag">Second Section</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 3: 8-Step Project Pathway -->
-          <button type="button" class="nav-section-item" data-target="section-process">
-            <span class="section-num">3</span>
-            <div class="section-info">
-              <span class="section-name">8-Step Project Pathway</span>
-              <span class="section-tag">Third Section</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 4: Products KFS Offers -->
-          <button type="button" class="nav-section-item" data-target="section-products-showcase">
-            <span class="section-num">4</span>
-            <div class="section-info">
-              <span class="section-name">Products KFS Offers</span>
-              <span class="section-tag">Fourth Section &bull; 9 Products</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 5: Recently Completed Projects -->
-          <button type="button" class="nav-section-item" data-target="section-projects-showcase">
-            <span class="section-num">5</span>
-            <div class="section-info">
-              <span class="section-name">Recently Completed Projects</span>
-              <span class="section-tag">Fifth Section &bull; Videos &amp; Stats</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 6: Unbeatable Price Banner -->
-          <button type="button" class="nav-section-item" data-target="section-cta-banner">
-            <span class="section-num">6</span>
-            <div class="section-info">
-              <span class="section-name">Unbeatable Price Banner</span>
-              <span class="section-tag">Sixth Section &bull; High-Conversion CTA</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 7: Leadership & Team Members -->
-          <button type="button" class="nav-section-item" data-target="section-team-showcase">
-            <span class="section-num">7</span>
-            <div class="section-info">
-              <span class="section-name">Talk To Our Group Members</span>
-              <span class="section-tag">Seventh Section &bull; Team Leaders</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 8: Client Testimonials -->
-          <button type="button" class="nav-section-item" data-target="section-testimonials-showcase">
-            <span class="section-num">8</span>
-            <div class="section-info">
-              <span class="section-name">Client Testimonials</span>
-              <span class="section-tag">Eighth Section &bull; Farmer Reviews</span>
-            </div>
-            <span class="active-dot"></span>
-          </button>
-
-          <!-- Section 9: News & Articles (Active) -->
-          <button type="button" class="nav-section-item active" data-target="section-articles-showcase">
-            <span class="section-num">9</span>
-            <div class="section-info">
-              <span class="section-name">News &amp; Articles</span>
-              <span class="section-tag">Ninth Section &bull; Research &amp; Insights</span>
+              <span class="section-name">Home Page</span>
+              <span class="section-tag">index.html &bull; All 9 Sections</span>
             </div>
             <span class="active-dot"></span>
           </button>
         </div>
 
-        <!-- Add Next Section Placeholder -->
-        <div class="nav-add-placeholder">
-          <span class="add-icon">+</span>
-          <span>Ready to add Section 10</span>
+        <!-- Add Next Page Placeholder -->
+        <div class="nav-add-placeholder" title="Next page will be added here" style="cursor: default;">
+          <span class="add-icon">📄</span>
+          <span>Next Page: about.html</span>
         </div>
       </nav>
 
@@ -183,8 +103,49 @@
     <main class="dash-main">
       <div class="dash-canvas-container" id="dashCanvasContainer">
         
-        <!-- SECTION 1: HOMEPAGE HERO BANNER EDITOR -->
-        <section class="editor-section" id="section-hero">
+        <!-- PAGE 1: HOMEPAGE (index.html) - ALL 9 HOMEPAGE SECTIONS -->
+        <div class="editor-section active" id="page-home" style="display: flex; flex-direction: column; gap: 36px;">
+
+          <!-- Page Header Banner -->
+          <div class="page-main-header-banner">
+            <div class="page-title-row">
+              <div class="page-icon-badge">🏠</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                  <h1 class="page-title">Home Page (index.html)</h1>
+                  <span class="page-sections-count-pill">9 Sections Active</span>
+                </div>
+                <p class="page-subtitle">
+                  Configure and customize all 9 sections of the official KFS homepage. All changes update the live website immediately upon saving.
+                </p>
+              </div>
+            </div>
+            <div>
+              <a href="index.html" target="_blank" class="dash-btn btn-outline" style="white-space:nowrap; gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <span>Preview Live Site</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Sticky Quick Jump Bar -->
+          <nav class="page-top-nav-bar" aria-label="Section Quick Jump">
+            <span class="page-top-nav-title">Jump to Section:</span>
+            <div class="page-section-pills">
+              <a href="#section-hero" class="sec-pill active">1. Hero Banner</a>
+              <a href="#section-about" class="sec-pill">2. Who We Are</a>
+              <a href="#section-process" class="sec-pill">3. 8-Step Pathway</a>
+              <a href="#section-products-showcase" class="sec-pill">4. Products Offered</a>
+              <a href="#section-projects-showcase" class="sec-pill">5. Completed Projects</a>
+              <a href="#section-cta-banner" class="sec-pill">6. Unbeatable Price CTA</a>
+              <a href="#section-team-showcase" class="sec-pill">7. Team Leaders</a>
+              <a href="#section-testimonials-showcase" class="sec-pill">8. Testimonials</a>
+              <a href="#section-articles-showcase" class="sec-pill">9. News &amp; Articles</a>
+            </div>
+          </nav>
+
+          <!-- SECTION 1: HOMEPAGE HERO BANNER EDITOR -->
+          <div class="home-section-block" id="section-hero">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -374,10 +335,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-hero -->
 
         <!-- SECTION 2: ABOUT US (WHO WE ARE) EDITOR -->
-        <section class="editor-section" id="section-about">
+        <div class="home-section-block" id="section-about">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -558,10 +519,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-about -->
 
         <!-- SECTION 3: STEP-BY-STEP PROJECT PATHWAY (8 STEPS) EDITOR -->
-        <section class="editor-section" id="section-process">
+        <div class="home-section-block" id="section-process">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -773,10 +734,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-process -->
 
         <!-- SECTION 4: PRODUCTS KFS OFFERS (9 PRODUCTS) EDITOR -->
-        <section class="editor-section" id="section-products-showcase">
+        <div class="home-section-block" id="section-products-showcase">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -1193,10 +1154,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-products-showcase -->
 
         <!-- SECTION 5: RECENTLY COMPLETED PROJECTS & IMPACT STATS EDITOR -->
-        <section class="editor-section" id="section-projects-showcase">
+        <div class="home-section-block" id="section-projects-showcase">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -1471,10 +1432,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-projects-showcase -->
 
         <!-- SECTION 6: UNBEATABLE PRICE BANNER CTA EDITOR -->
-        <section class="editor-section" id="section-cta-banner">
+        <div class="home-section-block" id="section-cta-banner">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -1642,10 +1603,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-cta-banner -->
 
         <!-- SECTION 7: LEADERSHIP & TEAM MEMBERS EDITOR -->
-        <section class="editor-section" id="section-team-showcase">
+        <div class="home-section-block" id="section-team-showcase">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -1763,10 +1724,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-team-showcase -->
 
         <!-- SECTION 8: CLIENT TESTIMONIALS EDITOR -->
-        <section class="editor-section" id="section-testimonials-showcase">
+        <div class="home-section-block" id="section-testimonials-showcase">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -1884,10 +1845,10 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-testimonials-showcase -->
 
         <!-- SECTION 9: NEWS & ARTICLES EDITOR -->
-        <section class="editor-section" id="section-articles-showcase">
+        <div class="home-section-block" id="section-articles-showcase">
           
           <!-- Section Header -->
           <div class="section-header">
@@ -2005,7 +1966,9 @@
 
           </form>
 
-        </section>
+        </div> <!-- /#section-articles-showcase -->
+
+        </div> <!-- /#page-home -->
 
       </div>
     </main>
