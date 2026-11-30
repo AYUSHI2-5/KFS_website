@@ -638,6 +638,28 @@ body.dashboard-body {
   }
 }
 
+/* Dynamic Team Member Card Actions */
+.btn-remove-member {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.btn-remove-member:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
 /* Bottom Bar */
 .form-bottom-bar {
   display: flex;

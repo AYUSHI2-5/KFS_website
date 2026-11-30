@@ -885,17 +885,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Team Members
+      // Team Section: Header & Dynamic Team Leaders
+      if (data.teamHeader) {
+        const th = data.teamHeader;
+        const b = document.querySelector('.kfs-team-badge span:not(.kfs-team-badge-dot)');
+        if (b && th.badge) b.textContent = th.badge;
+        const t = document.querySelector('.kfs-team-title');
+        if (t && th.title) t.innerHTML = th.title;
+        const s = document.querySelector('.kfs-team-subtitle');
+        if (s && th.subtitle) s.textContent = th.subtitle;
+      }
+
       if (data.team && Array.isArray(data.team)) {
-        const teamCards = document.querySelectorAll('.kfs-team-card');
-        data.team.forEach((m, idx) => {
-          if (teamCards[idx]) {
-            const nameEl = teamCards[idx].querySelector('.kfs-team-name');
-            const roleEl = teamCards[idx].querySelector('.kfs-team-role');
-            if (nameEl && m.name) nameEl.textContent = m.name;
-            if (roleEl && m.role) roleEl.textContent = m.role;
-          }
-        });
+        const teamGrid = document.querySelector('.kfs-team-grid');
+        if (teamGrid && data.team.length > 0) {
+          teamGrid.innerHTML = data.team.map(m => `
+            <div class="kfs-team-card">
+              <div class="kfs-team-img-wrap">
+                <img src="${m.img || 'assets/images/team/team-kfs.jpg?v=3'}" alt="${m.name || 'Team Leader'} - ${m.role || ''}" class="kfs-team-img" loading="lazy">
+                <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="kfs-team-info">
+                <h3 class="kfs-team-name">${m.name || ''}</h3>
+                <p class="kfs-team-role">${m.role || ''}</p>
+              </div>
+            </div>
+          `).join('');
+        }
       }
 
       // Testimonials

@@ -963,6 +963,251 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetCta = document.getElementById('btnResetCta');
   if (btnResetCta) btnResetCta.addEventListener('click', resetCtaDefaults);
 
+  // ==========================================================================
+  // SECTION 7: TALK TO OUR GROUP MEMBERS (DYNAMIC TEAM LEADERS)
+  // ==========================================================================
+  const defaultTeamHeader = {
+    badge: 'A Young Team Powered by Passion, Driven by Purpose',
+    title: 'Talk To Our <span class="kfs-text-forest">Group Members</span>',
+    subtitle: 'Meet the leadership, fabrication heads, and field operations managers securing perimeter projects pan-India.'
+  };
+
+  const defaultTeamMembers = [
+    {
+      name: 'Mr. KP Sihag',
+      role: 'Founder and CEO',
+      img: 'assets/images/team/kp-sihag.jpg?v=3'
+    },
+    {
+      name: 'Mr. Deepak Kumar',
+      role: 'Co-founder',
+      img: 'assets/images/team/deepak-kumar.jpg?v=3'
+    },
+    {
+      name: 'Mr. Ankit Singh',
+      role: 'Digital Marketing Head',
+      img: 'assets/images/team/ankit-singh.jpg?v=3'
+    },
+    {
+      name: 'Mr. Deepak Singh',
+      role: 'Operation Manager',
+      img: 'assets/images/team/deepak-singh.jpg?v=3'
+    },
+    {
+      name: 'Mr. Bijender Kumar',
+      role: 'Machine Shop Head',
+      img: 'assets/images/team/bijender-kumar.jpg?v=3'
+    },
+    {
+      name: 'Mr. Arvind Sangwan',
+      role: 'Operation Head North India',
+      img: 'assets/images/team/arvind-sangwan.jpg?v=3'
+    },
+    {
+      name: 'Mr. Pankaj Singh',
+      role: 'Logistics Manager',
+      img: 'assets/images/team/pankaj-singh.jpg?v=3'
+    },
+    {
+      name: 'Team KFS',
+      role: 'Team KFS',
+      img: 'assets/images/team/team-kfs.jpg?v=3'
+    }
+  ];
+
+  let currentTeamMembers = [];
+
+  const inputTeamBadge = document.getElementById('team_badge');
+  const inputTeamTitle = document.getElementById('team_title');
+  const inputTeamSubtitle = document.getElementById('team_subtitle');
+  const teamMembersContainer = document.getElementById('teamMembersList');
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderTeamCards() {
+    if (!teamMembersContainer) return;
+    teamMembersContainer.innerHTML = '';
+
+    currentTeamMembers.forEach((member, index) => {
+      const card = document.createElement('div');
+      card.className = 'form-sub-card step-card-item team-member-card';
+      card.dataset.index = index;
+
+      card.innerHTML = `
+        <div class="step-card-header">
+          <span class="step-badge-pill">Leader #${String(index + 1).padStart(2, '0')}</span>
+          <button type="button" class="btn-remove-member" data-index="${index}" title="Remove this team leader">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Remove</span>
+          </button>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Full Name &amp; Title</label>
+            <input type="text" class="form-input member-name" value="${escapeHtml(member.name || '')}" placeholder="e.g. Mr. Rajesh Sharma" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role / Designation</label>
+            <input type="text" class="form-input member-role" value="${escapeHtml(member.role || '')}" placeholder="e.g. Operations Manager" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo Image URL or Local Path</label>
+          <input type="text" class="form-input member-img" value="${escapeHtml(member.img || '')}" placeholder="assets/images/team/name.jpg or https://..." required>
+          <span class="form-hint">Image path or URL shown on official website card</span>
+        </div>
+      `;
+
+      teamMembersContainer.appendChild(card);
+    });
+
+    // Wire remove buttons
+    const removeBtns = teamMembersContainer.querySelectorAll('.btn-remove-member');
+    removeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        removeTeamMember(idx);
+      });
+    });
+  }
+
+  function collectCurrentTeamInputs() {
+    if (!teamMembersContainer) return;
+    const cards = teamMembersContainer.querySelectorAll('.team-member-card');
+    const updated = [];
+    cards.forEach(card => {
+      const nameInp = card.querySelector('.member-name');
+      const roleInp = card.querySelector('.member-role');
+      const imgInp = card.querySelector('.member-img');
+      updated.push({
+        name: nameInp ? nameInp.value.trim() : '',
+        role: roleInp ? roleInp.value.trim() : '',
+        img: imgInp ? imgInp.value.trim() : ''
+      });
+    });
+    if (updated.length > 0) currentTeamMembers = updated;
+  }
+
+  function addTeamMember() {
+    collectCurrentTeamInputs();
+    currentTeamMembers.push({
+      name: 'New Team Leader',
+      role: 'Project Head',
+      img: 'assets/images/team/team-kfs.jpg?v=3'
+    });
+    renderTeamCards();
+    showToast('+ New Team Leader added! Fill in their name, role & photo, then click Save.');
+
+    const lastCard = teamMembersContainer.lastElementChild;
+    if (lastCard) {
+      lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const nameInput = lastCard.querySelector('.member-name');
+      if (nameInput) { nameInput.focus(); nameInput.select(); }
+    }
+  }
+
+  function removeTeamMember(index) {
+    collectCurrentTeamInputs();
+    const name = currentTeamMembers[index]?.name || 'this member';
+    if (confirm(`Remove "${name}" from team leaders?`)) {
+      currentTeamMembers.splice(index, 1);
+      renderTeamCards();
+      showToast('✓ Team leader removed. Remember to click "Save Team Members".');
+    }
+  }
+
+  function loadTeamData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let header = { ...defaultTeamHeader };
+      let members = defaultTeamMembers.map(m => ({ ...m }));
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.teamHeader) header = { ...header, ...parsed.teamHeader };
+          if (Array.isArray(parsed.team) && parsed.team.length > 0) {
+            members = parsed.team.map(m => ({ ...m }));
+          }
+        }
+      }
+
+      if (inputTeamBadge) inputTeamBadge.value = header.badge || '';
+      if (inputTeamTitle) inputTeamTitle.value = header.title || '';
+      if (inputTeamSubtitle) inputTeamSubtitle.value = header.subtitle || '';
+
+      currentTeamMembers = members;
+      renderTeamCards();
+    } catch (e) {
+      console.error('Error loading team data:', e);
+    }
+  }
+
+  function saveTeamData() {
+    try {
+      collectCurrentTeamInputs();
+      const raw = localStorage.getItem('kfs_site_data');
+      let siteData = {};
+      if (raw) {
+        try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
+      }
+
+      siteData.teamHeader = {
+        badge: inputTeamBadge ? inputTeamBadge.value.trim() : defaultTeamHeader.badge,
+        title: inputTeamTitle ? inputTeamTitle.value.trim() : defaultTeamHeader.title,
+        subtitle: inputTeamSubtitle ? inputTeamSubtitle.value.trim() : defaultTeamHeader.subtitle
+      };
+
+      siteData.team = currentTeamMembers;
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast(`✓ ${currentTeamMembers.length} Team Leaders saved! Changes are immediately live on the Homepage.`);
+    } catch (e) {
+      console.error('Error saving team data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetTeamDefaults() {
+    if (confirm('Reset Section 7 (Team Members) back to original website defaults?')) {
+      if (inputTeamBadge) inputTeamBadge.value = defaultTeamHeader.badge;
+      if (inputTeamTitle) inputTeamTitle.value = defaultTeamHeader.title;
+      if (inputTeamSubtitle) inputTeamSubtitle.value = defaultTeamHeader.subtitle;
+
+      currentTeamMembers = defaultTeamMembers.map(m => ({ ...m }));
+      renderTeamCards();
+      saveTeamData();
+      showToast('↺ Section 7 reset to original website defaults.');
+    }
+  }
+
+  const teamForm = document.getElementById('teamEditorForm');
+  if (teamForm) teamForm.addEventListener('submit', (e) => { e.preventDefault(); saveTeamData(); });
+  const btnSaveTeam = document.getElementById('btnSaveTeam');
+  if (btnSaveTeam) btnSaveTeam.addEventListener('click', saveTeamData);
+  const btnSaveTeamTop = document.getElementById('btnSaveTeamTop');
+  if (btnSaveTeamTop) btnSaveTeamTop.addEventListener('click', saveTeamData);
+  const btnResetTeam = document.getElementById('btnResetTeam');
+  if (btnResetTeam) btnResetTeam.addEventListener('click', resetTeamDefaults);
+
+  const btnAddTeamMember = document.getElementById('btnAddTeamMember');
+  if (btnAddTeamMember) btnAddTeamMember.addEventListener('click', addTeamMember);
+  const btnAddNewTeamTop = document.getElementById('btnAddNewTeamTop');
+  if (btnAddNewTeamTop) btnAddNewTeamTop.addEventListener('click', addTeamMember);
+  const btnAddTeamMemberBottom = document.getElementById('btnAddTeamMemberBottom');
+  if (btnAddTeamMemberBottom) btnAddTeamMemberBottom.addEventListener('click', addTeamMember);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
@@ -970,4 +1215,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadProductsData();
   loadProjectsData();
   loadCtaData();
+  loadTeamData();
 });
