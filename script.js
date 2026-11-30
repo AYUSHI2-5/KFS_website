@@ -128,19 +128,61 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Stable Static Hero Banner Video & Ambient Playback (Zero Rotation)
+  // 4. Background Video Cycler (Changes Video Every 30 Seconds, Foreground Content Remains 100% Static)
   const heroSection = document.getElementById('kfsHeroSection');
   if (heroSection) {
+    let kfsVideoIds = [
+      "hJAe_7YMeRg", // Closed Frame 9ft
+      "gIL5VHYfMAQ", // 10-Foot L-Shape
+      "rLYg2Zh5vYA", // 7ft Hybrid Fence
+      "AmBJi4CBSKg"  // 3D Weld Mesh
+    ];
+
+    // Check if customized in admin panel
+    try {
+      const stored = localStorage.getItem('kfs_site_data');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.hero && parsed.hero.videoIds) {
+          const customIds = parsed.hero.videoIds.split(',').map(s => s.trim()).filter(Boolean);
+          if (customIds.length > 0) kfsVideoIds = customIds;
+        }
+      }
+    } catch (e) {}
+
+    let currentVideoIndex = 0;
+    const ROTATION_SECONDS = 30;
+    let activeLayer = 'A';
+    const iframeA = document.getElementById('kfsHeroIframeA');
+    const iframeB = document.getElementById('kfsHeroIframeB');
     const curtain = document.getElementById('kfsHeroCurtain');
+
     setTimeout(() => {
       if (curtain) curtain.classList.add('hidden');
     }, 2500);
 
-    // Hide the rotation switcher bar so hero banner remains permanently static & clean
-    const switcherBar = document.querySelector('.kfs-hero-switcher-bar');
-    if (switcherBar) {
-      switcherBar.style.display = 'none';
+    function rotateBackgroundVideo() {
+      if (kfsVideoIds.length <= 1) return;
+      currentVideoIndex = (currentVideoIndex + 1) % kfsVideoIds.length;
+      const nextVideoId = kfsVideoIds[currentVideoIndex];
+      const nextIframe = (activeLayer === 'A') ? iframeB : iframeA;
+      const currentIframe = (activeLayer === 'A') ? iframeA : iframeB;
+
+      if (nextIframe) {
+        nextIframe.src = `https://www.youtube-nocookie.com/embed/${nextVideoId}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&modestbranding=1&playsinline=1&autohide=1`;
+
+        setTimeout(() => {
+          nextIframe.classList.add('active');
+          if (currentIframe) {
+            currentIframe.classList.remove('active');
+          }
+          activeLayer = (activeLayer === 'A') ? 'B' : 'A';
+        }, 3000);
+      }
+      // Note: Foreground text (headline, description, badge, buttons) remains static!
     }
+
+    setInterval(rotateBackgroundVideo, ROTATION_SECONDS * 1000);
   }
 
   // 5. Interactive Product Filter Tabs on products.html

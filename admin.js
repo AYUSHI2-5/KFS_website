@@ -30,7 +30,8 @@ const KFS_DEFAULT_DATA = {
     primaryText: "Get Instant Quote",
     primaryLink: "quote.html",
     secondaryText: "Explore Products",
-    secondaryLink: "products.html"
+    secondaryLink: "products.html",
+    videoIds: "hJAe_7YMeRg, gIL5VHYfMAQ, rLYg2Zh5vYA, AmBJi4CBSKg"
   },
   stats: {
     val1: "1295",
@@ -432,6 +433,7 @@ function populateForms() {
   setVal('hero_primary_link', h.primaryLink);
   setVal('hero_secondary_text', h.secondaryText);
   setVal('hero_secondary_link', h.secondaryLink);
+  setVal('hero_video_ids', h.videoIds || 'hJAe_7YMeRg, gIL5VHYfMAQ, rLYg2Zh5vYA, AmBJi4CBSKg');
 
   // Stats
   const s = currentData.stats || {};
@@ -892,7 +894,8 @@ function collectFormData() {
     primaryText: getVal('hero_primary_text'),
     primaryLink: getVal('hero_primary_link'),
     secondaryText: getVal('hero_secondary_text'),
-    secondaryLink: getVal('hero_secondary_link')
+    secondaryLink: getVal('hero_secondary_link'),
+    videoIds: getVal('hero_video_ids') || 'hJAe_7YMeRg, gIL5VHYfMAQ, rLYg2Zh5vYA, AmBJi4CBSKg'
   };
 
   // Stats

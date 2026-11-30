@@ -208,11 +208,16 @@
   <!-- ==================== HOME HERO SECTION: CONTINUOUS YOUTUBE ADVERTISING ==================== -->
   <main>
     <section class="kfs-video-hero" id="kfsHeroSection">
-      <!-- Ambient Background Video Embed -->
+      <!-- Dual Cross-Fading Background Video Embeds (rotates video every 30s) -->
       <div class="kfs-hero-video-wrapper">
         <iframe id="kfsHeroIframeA" class="kfs-video-layer active"
-          src="https://www.youtube-nocookie.com/embed/hJAe_7YMeRg?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&modestbranding=1&playsinline=1&autohide=1&loop=1&playlist=hJAe_7YMeRg"
-          title="KFS Video Advertising Layer" frameborder="0" tabindex="-1"
+          src="https://www.youtube-nocookie.com/embed/hJAe_7YMeRg?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&modestbranding=1&playsinline=1&autohide=1"
+          title="KFS Video Layer A" frameborder="0" tabindex="-1"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+        <iframe id="kfsHeroIframeB" class="kfs-video-layer" src=""
+          title="KFS Video Layer B" frameborder="0" tabindex="-1"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowfullscreen>
         </iframe>
