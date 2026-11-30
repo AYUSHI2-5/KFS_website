@@ -106,12 +106,22 @@
             <span class="active-dot"></span>
           </button>
 
-          <!-- Section 4: Products KFS Offers (Active) -->
-          <button type="button" class="nav-section-item active" data-target="section-products-showcase">
+          <!-- Section 4: Products KFS Offers -->
+          <button type="button" class="nav-section-item" data-target="section-products-showcase">
             <span class="section-num">4</span>
             <div class="section-info">
               <span class="section-name">Products KFS Offers</span>
               <span class="section-tag">Fourth Section &bull; 9 Products</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
+
+          <!-- Section 5: Recently Completed Projects (Active) -->
+          <button type="button" class="nav-section-item active" data-target="section-projects-showcase">
+            <span class="section-num">5</span>
+            <div class="section-info">
+              <span class="section-name">Recently Completed Projects</span>
+              <span class="section-tag">Fifth Section &bull; Videos &amp; Stats</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -120,7 +130,7 @@
         <!-- Add Next Section Placeholder -->
         <div class="nav-add-placeholder">
           <span class="add-icon">+</span>
-          <span>Ready to add Section 5</span>
+          <span>Ready to add Section 6</span>
         </div>
       </nav>
 
@@ -1138,6 +1148,284 @@
                   <polyline points="7 3 7 8 15 8"></polyline>
                 </svg>
                 <span>Save 9 Products</span>
+              </button>
+            </div>
+
+          </form>
+
+        </section>
+
+        <!-- SECTION 5: RECENTLY COMPLETED PROJECTS & IMPACT STATS EDITOR -->
+        <section class="editor-section" id="section-projects-showcase">
+          
+          <!-- Section Header -->
+          <div class="section-header">
+            <div>
+              <div class="header-badges-row">
+                <h1 class="section-main-title">🎬 Recently Completed Projects &amp; Stats — Fifth Section of Home Page</h1>
+                <span class="location-badge">📍 Matches Website: Homepage → "Recently Completed Projects" &amp; Trust Stats</span>
+              </div>
+              <p class="section-main-desc">
+                Manually edit the section title, badge, description, all 4 featured on-site YouTube video cards, and the 3 bottom impact statistics. Changes update the live website immediately.
+              </p>
+            </div>
+            <div class="header-action-btns">
+              <a href="index.html#projects" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>View on Live Site</span>
+              </a>
+              <button type="button" id="btnSaveProjectsTop" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save Section 5</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editor Form (NO PREVIEW BOX - DIRECT EDITING) -->
+          <form id="projectsEditorForm" class="editor-form">
+
+            <!-- Card 1: Section Headings -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">1. Section Banner &amp; Headings</h2>
+                  <p class="form-card-subtitle">Edit the section badge, main title, and introductory text displayed above the video cards</p>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="projects_badge" class="form-label">Section Badge / Tag</label>
+                  <input type="text" id="projects_badge" class="form-input" value="Our Latest Projects" required>
+                  <span class="form-hint">Appears in the red pill with YouTube icon</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="projects_title" class="form-label">Section Heading (HTML Allowed)</label>
+                  <input type="text" id="projects_title" class="form-input" value="Recently Completed &lt;span class=&quot;kfs-text-gradient&quot;&gt;Projects&lt;/span&gt;" required>
+                  <span class="form-hint">Wrap words in &lt;span class="kfs-text-gradient"&gt; for green highlight</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 14px;">
+                <label for="projects_desc" class="form-label">Section Lead Description</label>
+                <textarea id="projects_desc" class="form-textarea" rows="2" required>Direct on-site footage from our turnkey installations. Click any project card to watch the full field video on YouTube.</textarea>
+              </div>
+            </div>
+
+            <!-- Card 2: 4 Featured Video Project Cards -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">2. Top 4 Featured On-Site Project Videos</h2>
+                  <p class="form-card-subtitle">Edit the title, model/category, YouTube URL, and thumbnail for each featured field video</p>
+                </div>
+              </div>
+
+              <div class="steps-grid-container">
+
+                <!-- Video Card 1 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Video 01</span>
+                    <span class="step-icon-tag">📹 Closed Frame 9ft</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj1_title" class="form-label">Video Title</label>
+                      <input type="text" id="proj1_title" class="form-input" value="Closed Frame 9 Feet High Boundary Fence Installation" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj1_cat" class="form-label">Category / Model Tag</label>
+                      <input type="text" id="proj1_cat" class="form-input" value="Closed Frame Model" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj1_url" class="form-label">YouTube Video URL</label>
+                      <input type="text" id="proj1_url" class="form-input" value="https://www.youtube.com/watch?v=hJAe_7YMeRg" required>
+                      <span class="form-hint">Direct link opened when clicked</span>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj1_thumb" class="form-label">Thumbnail Image URL</label>
+                      <input type="text" id="proj1_thumb" class="form-input" value="https://img.youtube.com/vi/hJAe_7YMeRg/hqdefault.jpg" required>
+                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Video Card 2 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Video 02</span>
+                    <span class="step-icon-tag">📹 10-Foot L-Shape</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj2_title" class="form-label">Video Title</label>
+                      <input type="text" id="proj2_title" class="form-input" value="10-Foot L-Shape Boundary Fence Installation" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj2_cat" class="form-label">Category / Model Tag</label>
+                      <input type="text" id="proj2_cat" class="form-input" value="Anti-Climb Security" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj2_url" class="form-label">YouTube Video URL</label>
+                      <input type="text" id="proj2_url" class="form-input" value="https://www.youtube.com/watch?v=gIL5VHYfMAQ" required>
+                      <span class="form-hint">Direct link opened when clicked</span>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj2_thumb" class="form-label">Thumbnail Image URL</label>
+                      <input type="text" id="proj2_thumb" class="form-input" value="https://img.youtube.com/vi/gIL5VHYfMAQ/hqdefault.jpg" required>
+                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Video Card 3 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Video 03</span>
+                    <span class="step-icon-tag">📹 7ft Hybrid Cost</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj3_title" class="form-label">Video Title</label>
+                      <input type="text" id="proj3_title" class="form-input" value="7 Feet Hybrid Boundary &amp; Cost Breakdown" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj3_cat" class="form-label">Category / Model Tag</label>
+                      <input type="text" id="proj3_cat" class="form-input" value="Cost &amp; Quality Analysis" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj3_url" class="form-label">YouTube Video URL</label>
+                      <input type="text" id="proj3_url" class="form-input" value="https://www.youtube.com/watch?v=rLYg2Zh5vYA" required>
+                      <span class="form-hint">Direct link opened when clicked</span>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj3_thumb" class="form-label">Thumbnail Image URL</label>
+                      <input type="text" id="proj3_thumb" class="form-input" value="https://img.youtube.com/vi/rLYg2Zh5vYA/hqdefault.jpg" required>
+                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Video Card 4 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Video 04</span>
+                    <span class="step-icon-tag">📹 3D Weld Mesh</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj4_title" class="form-label">Video Title</label>
+                      <input type="text" id="proj4_title" class="form-input" value="3D Weld Mesh Panel Boundary Revolution" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj4_cat" class="form-label">Category / Model Tag</label>
+                      <input type="text" id="proj4_cat" class="form-input" value="Modern Agricultural Mesh" required>
+                    </div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="proj4_url" class="form-label">YouTube Video URL</label>
+                      <input type="text" id="proj4_url" class="form-input" value="https://www.youtube.com/watch?v=AmBJi4CBSKg" required>
+                      <span class="form-hint">Direct link opened when clicked</span>
+                    </div>
+                    <div class="form-group">
+                      <label for="proj4_thumb" class="form-label">Thumbnail Image URL</label>
+                      <input type="text" id="proj4_thumb" class="form-input" value="https://img.youtube.com/vi/AmBJi4CBSKg/hqdefault.jpg" required>
+                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Card 3: 3 Bottom Impact Statistics -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">3. Bottom 3 Impact Statistics &amp; Trust Counters</h2>
+                  <p class="form-card-subtitle">Edit the numerical count and trust label displayed directly below the project videos</p>
+                </div>
+              </div>
+
+              <div class="stats-grid-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                
+                <!-- Stat 1 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Counter 01</span>
+                    <span class="step-icon-tag">👨‍🌾 Happy Farmers</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="stat1_num" class="form-label">Count / Number</label>
+                    <input type="text" id="stat1_num" class="form-input" value="1295+" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="stat1_label" class="form-label">Description Label</label>
+                    <input type="text" id="stat1_label" class="form-input" value="Happy Farmers Across 17 States" required>
+                  </div>
+                </div>
+
+                <!-- Stat 2 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Counter 02</span>
+                    <span class="step-icon-tag">🛡️ Secured Farms</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="stat2_num" class="form-label">Count / Number</label>
+                    <input type="text" id="stat2_num" class="form-input" value="1279+" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="stat2_label" class="form-label">Description Label</label>
+                    <input type="text" id="stat2_label" class="form-input" value="Farms Secured by Fencing" required>
+                  </div>
+                </div>
+
+                <!-- Stat 3 -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Counter 03</span>
+                    <span class="step-icon-tag">🌐 Protected Land</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="stat3_num" class="form-label">Count / Number</label>
+                    <input type="text" id="stat3_num" class="form-input" value="7286+" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="stat3_label" class="form-label">Description Label</label>
+                    <input type="text" id="stat3_label" class="form-input" value="Ekad (Acres) Protected Land" required>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Bottom Save Action Bar -->
+            <div class="form-bottom-bar">
+              <button type="button" id="btnResetProjects" class="dash-btn btn-ghost">Reset to Defaults</button>
+              <button type="submit" class="dash-btn btn-primary btn-lg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save Section 5</span>
               </button>
             </div>
 

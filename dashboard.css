@@ -632,6 +632,12 @@ body.dashboard-body {
   }
 }
 
+@media (max-width: 768px) {
+  .stats-grid-container {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 /* Bottom Bar */
 .form-bottom-bar {
   display: flex;

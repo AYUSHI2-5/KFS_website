@@ -665,9 +665,198 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetProducts = document.getElementById('btnResetProducts');
   if (btnResetProducts) btnResetProducts.addEventListener('click', resetProductsDefaults);
 
+  // ==========================================================================
+  // SECTION 5: RECENTLY COMPLETED PROJECTS & IMPACT STATS
+  // ==========================================================================
+  const defaultProjectsHeader = {
+    badge: 'Our Latest Projects',
+    title: 'Recently Completed <span class="kfs-text-gradient">Projects</span>',
+    desc: 'Direct on-site footage from our turnkey installations. Click any project card to watch the full field video on YouTube.'
+  };
+
+  const defaultVideoProjects = [
+    {
+      title: 'Closed Frame 9 Feet High Boundary Fence Installation',
+      cat: 'Closed Frame Model',
+      url: 'https://www.youtube.com/watch?v=hJAe_7YMeRg',
+      thumb: 'https://img.youtube.com/vi/hJAe_7YMeRg/hqdefault.jpg'
+    },
+    {
+      title: '10-Foot L-Shape Boundary Fence Installation',
+      cat: 'Anti-Climb Security',
+      url: 'https://www.youtube.com/watch?v=gIL5VHYfMAQ',
+      thumb: 'https://img.youtube.com/vi/gIL5VHYfMAQ/hqdefault.jpg'
+    },
+    {
+      title: '7 Feet Hybrid Boundary & Cost Breakdown',
+      cat: 'Cost & Quality Analysis',
+      url: 'https://www.youtube.com/watch?v=rLYg2Zh5vYA',
+      thumb: 'https://img.youtube.com/vi/rLYg2Zh5vYA/hqdefault.jpg'
+    },
+    {
+      title: '3D Weld Mesh Panel Boundary Revolution',
+      cat: 'Modern Agricultural Mesh',
+      url: 'https://www.youtube.com/watch?v=AmBJi4CBSKg',
+      thumb: 'https://img.youtube.com/vi/AmBJi4CBSKg/hqdefault.jpg'
+    }
+  ];
+
+  const defaultStats = [
+    { num: '1295+', label: 'Happy Farmers Across 17 States' },
+    { num: '1279+', label: 'Farms Secured by Fencing' },
+    { num: '7286+', label: 'Ekad (Acres) Protected Land' }
+  ];
+
+  const inputProjectsBadge = document.getElementById('projects_badge');
+  const inputProjectsTitle = document.getElementById('projects_title');
+  const inputProjectsDesc = document.getElementById('projects_desc');
+
+  function loadProjectsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let pHeader = { ...defaultProjectsHeader };
+      let vProjs = defaultVideoProjects;
+      let stats = defaultStats;
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.projectsHeader) pHeader = { ...pHeader, ...parsed.projectsHeader };
+          if (Array.isArray(parsed.videoProjects) && parsed.videoProjects.length > 0) vProjs = parsed.videoProjects;
+          if (Array.isArray(parsed.impactStats) && parsed.impactStats.length > 0) stats = parsed.impactStats;
+        }
+      }
+
+      if (inputProjectsBadge) inputProjectsBadge.value = pHeader.badge || '';
+      if (inputProjectsTitle) inputProjectsTitle.value = pHeader.title || '';
+      if (inputProjectsDesc) inputProjectsDesc.value = pHeader.desc || '';
+
+      // 4 Videos
+      for (let i = 1; i <= 4; i++) {
+        const titleInp = document.getElementById(`proj${i}_title`);
+        const catInp = document.getElementById(`proj${i}_cat`);
+        const urlInp = document.getElementById(`proj${i}_url`);
+        const thumbInp = document.getElementById(`proj${i}_thumb`);
+        const vData = vProjs[i - 1] || defaultVideoProjects[i - 1];
+
+        if (titleInp && vData) titleInp.value = vData.title || '';
+        if (catInp && vData) catInp.value = vData.cat || '';
+        if (urlInp && vData) urlInp.value = vData.url || '';
+        if (thumbInp && vData) thumbInp.value = vData.thumb || '';
+      }
+
+      // 3 Stats
+      for (let i = 1; i <= 3; i++) {
+        const numInp = document.getElementById(`stat${i}_num`);
+        const labelInp = document.getElementById(`stat${i}_label`);
+        const sData = stats[i - 1] || defaultStats[i - 1];
+
+        if (numInp && sData) numInp.value = sData.num || '';
+        if (labelInp && sData) labelInp.value = sData.label || '';
+      }
+    } catch (e) {
+      console.error('Error loading projects data:', e);
+    }
+  }
+
+  function saveProjectsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let siteData = {};
+      if (raw) {
+        try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
+      }
+
+      siteData.projectsHeader = {
+        badge: inputProjectsBadge ? inputProjectsBadge.value.trim() : defaultProjectsHeader.badge,
+        title: inputProjectsTitle ? inputProjectsTitle.value.trim() : defaultProjectsHeader.title,
+        desc: inputProjectsDesc ? inputProjectsDesc.value.trim() : defaultProjectsHeader.desc
+      };
+
+      const vProjs = [];
+      for (let i = 1; i <= 4; i++) {
+        const titleInp = document.getElementById(`proj${i}_title`);
+        const catInp = document.getElementById(`proj${i}_cat`);
+        const urlInp = document.getElementById(`proj${i}_url`);
+        const thumbInp = document.getElementById(`proj${i}_thumb`);
+        const def = defaultVideoProjects[i - 1];
+
+        vProjs.push({
+          title: titleInp ? titleInp.value.trim() : def.title,
+          cat: catInp ? catInp.value.trim() : def.cat,
+          url: urlInp ? urlInp.value.trim() : def.url,
+          thumb: thumbInp ? thumbInp.value.trim() : def.thumb
+        });
+      }
+      siteData.videoProjects = vProjs;
+
+      const stats = [];
+      for (let i = 1; i <= 3; i++) {
+        const numInp = document.getElementById(`stat${i}_num`);
+        const labelInp = document.getElementById(`stat${i}_label`);
+        const def = defaultStats[i - 1];
+
+        stats.push({
+          num: numInp ? numInp.value.trim() : def.num,
+          label: labelInp ? labelInp.value.trim() : def.label
+        });
+      }
+      siteData.impactStats = stats;
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Section 5 (Projects & Stats) saved! Changes are immediately live on the Homepage.');
+    } catch (e) {
+      console.error('Error saving projects data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetProjectsDefaults() {
+    if (confirm('Reset Section 5 (Projects & Stats) back to original website defaults?')) {
+      if (inputProjectsBadge) inputProjectsBadge.value = defaultProjectsHeader.badge;
+      if (inputProjectsTitle) inputProjectsTitle.value = defaultProjectsHeader.title;
+      if (inputProjectsDesc) inputProjectsDesc.value = defaultProjectsHeader.desc;
+
+      for (let i = 1; i <= 4; i++) {
+        const titleInp = document.getElementById(`proj${i}_title`);
+        const catInp = document.getElementById(`proj${i}_cat`);
+        const urlInp = document.getElementById(`proj${i}_url`);
+        const thumbInp = document.getElementById(`proj${i}_thumb`);
+        const def = defaultVideoProjects[i - 1];
+
+        if (titleInp) titleInp.value = def.title;
+        if (catInp) catInp.value = def.cat;
+        if (urlInp) urlInp.value = def.url;
+        if (thumbInp) thumbInp.value = def.thumb;
+      }
+
+      for (let i = 1; i <= 3; i++) {
+        const numInp = document.getElementById(`stat${i}_num`);
+        const labelInp = document.getElementById(`stat${i}_label`);
+        const def = defaultStats[i - 1];
+
+        if (numInp) numInp.value = def.num;
+        if (labelInp) labelInp.value = def.label;
+      }
+
+      saveProjectsData();
+      showToast('↺ Section 5 reset to original website defaults.');
+    }
+  }
+
+  const projectsForm = document.getElementById('projectsEditorForm');
+  if (projectsForm) projectsForm.addEventListener('submit', (e) => { e.preventDefault(); saveProjectsData(); });
+  const btnSaveProjects = document.getElementById('btnSaveProjects');
+  if (btnSaveProjects) btnSaveProjects.addEventListener('click', saveProjectsData);
+  const btnSaveProjectsTop = document.getElementById('btnSaveProjectsTop');
+  if (btnSaveProjectsTop) btnSaveProjectsTop.addEventListener('click', saveProjectsData);
+  const btnResetProjects = document.getElementById('btnResetProjects');
+  if (btnResetProjects) btnResetProjects.addEventListener('click', resetProjectsDefaults);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
   loadProcessData();
   loadProductsData();
+  loadProjectsData();
 });

@@ -799,6 +799,57 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
+      // Projects section header, 4 video projects & 3 impact stats
+      if (data.projectsHeader) {
+        const prjh = data.projectsHeader;
+        const b = document.querySelector('.kfs-projects-badge span');
+        if (b && prjh.badge) b.textContent = prjh.badge;
+        const t = document.querySelector('.kfs-projects-title');
+        if (t && prjh.title) t.innerHTML = prjh.title;
+        const d = document.querySelector('.kfs-projects-desc');
+        if (d && prjh.desc) d.textContent = prjh.desc;
+      }
+
+      if (data.videoProjects && Array.isArray(data.videoProjects)) {
+        const vCards = document.querySelectorAll('.kfs-video-card');
+        data.videoProjects.forEach((v, idx) => {
+          if (vCards[idx]) {
+            if (v.url) {
+              vCards[idx].href = v.url;
+              if (v.title) vCards[idx].title = `Watch on YouTube: ${v.title}`;
+            }
+            const catEl = vCards[idx].querySelector('.kfs-video-cat');
+            if (catEl && v.cat) catEl.textContent = v.cat;
+            const titleEl = vCards[idx].querySelector('.kfs-video-title');
+            if (titleEl && v.title) titleEl.textContent = v.title;
+            const thumbEl = vCards[idx].querySelector('.kfs-video-thumb-img');
+            if (thumbEl && v.thumb) {
+              thumbEl.src = v.thumb;
+              if (v.title) thumbEl.alt = v.title;
+            }
+          }
+        });
+      }
+
+      if (data.impactStats && Array.isArray(data.impactStats)) {
+        const statCards = document.querySelectorAll('.kfs-stat-card');
+        data.impactStats.forEach((s, idx) => {
+          if (statCards[idx]) {
+            const numEl = statCards[idx].querySelector('.kfs-stat-number');
+            const labelEl = statCards[idx].querySelector('.kfs-stat-label');
+            if (numEl && s.num) {
+              const unitMatch = s.num.match(/^([\d,]+)(.*)$/);
+              if (unitMatch) {
+                numEl.innerHTML = `${unitMatch[1]}<span class="kfs-stat-unit">${unitMatch[2] || '+'}</span>`;
+              } else {
+                numEl.textContent = s.num;
+              }
+            }
+            if (labelEl && s.label) labelEl.textContent = s.label;
+          }
+        });
+      }
+
       // CTA Banner
       if (data.cta) {
         const ct = data.cta;
