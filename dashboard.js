@@ -1787,6 +1787,165 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAddArticleBottom = document.getElementById('btnAddArticleBottom');
   if (btnAddArticleBottom) btnAddArticleBottom.addEventListener('click', addArticle);
 
+  // ==========================================================================
+  // PAGE 2: ABOUT US PAGE (about.html)
+  // ==========================================================================
+  const defaultAboutPage = {
+    heroTitle: 'About Kisaan Fencing Solutions',
+    heroSubtitle: 'Revolutionizing boundary security with world-class engineering, farmer-first pricing, and turnkey installation across India.',
+    eyebrow: 'ABOUT COMPANY',
+    heading: 'High Quality & Innovative <span class="kfs-text-forest">Perimeter Security Solutions</span>',
+    lead: 'Kisaan Fencing Solutions (KFS) foundations were built to revolutionize the agriculture boundary fencing market by providing high quality & innovative perimeter security solutions to the farmers at lower price so that every one can afford and farmers can protect their produce. KFS started its turn key projects for farmers (1st time in India) with persistence & commitment towards customer satisfaction. With this, KFS experienced exponential growth in 14 states of North, West and Central India.',
+    body: 'Further KFS extended its services in Pan - India for Farmhouse and Industrial boundary / perimeter protection with complete focus on Quality and Service. We strive hard to provide best solutions in perimeter security (products like Chain link Fence, Barbed wire fence, 3D weld mesh fence, Electric fence etc) for Agriculture land, Farmhouse, Industry etc. and demarcation of property.',
+    imgTag1: 'Turnkey Agro Fence',
+    imgTag2: 'Industrial 3D Mesh',
+    trustNum: '14+',
+    trustLbl: 'States Covered',
+    founderName: 'KP Sihag',
+    founderTitle: 'Founder and CEO',
+    perk1Title: '1st Time Turnkey in India',
+    perk1Desc: 'End-to-end foundation, poles & mesh erection',
+    perk2Title: 'Unbeatable Factory Price',
+    perk2Desc: 'Direct manufacturing savings passed to farmers',
+    perk3Title: 'Multi-Sector Security',
+    perk3Desc: 'Agriculture, Farmhouses, Solar & Industry',
+    btn1Text: 'Explore Products',
+    btn2Text: 'Get Instant Quote',
+    phone: '+91 99968 25393'
+  };
+
+  const inpAboutHeroTitle = document.getElementById('about_hero_title');
+  const inpAboutHeroSubtitle = document.getElementById('about_hero_subtitle');
+  const inpAboutSecEyebrow = document.getElementById('about_sec_eyebrow');
+  const inpAboutSecHeading = document.getElementById('about_sec_heading');
+  const inpAboutLeadText = document.getElementById('about_lead_text');
+  const inpAboutBodyText = document.getElementById('about_body_text');
+  const inpAboutImgTag1 = document.getElementById('about_img_tag1');
+  const inpAboutImgTag2 = document.getElementById('about_img_tag2');
+  const inpAboutTrustNum = document.getElementById('about_trust_num');
+  const inpAboutTrustLbl = document.getElementById('about_trust_lbl');
+  const inpAboutFounderName = document.getElementById('about_founder_name');
+  const inpAboutFounderTitle = document.getElementById('about_founder_title');
+  const inpAboutPerk1Title = document.getElementById('about_perk1_title');
+  const inpAboutPerk1Desc = document.getElementById('about_perk1_desc');
+  const inpAboutPerk2Title = document.getElementById('about_perk2_title');
+  const inpAboutPerk2Desc = document.getElementById('about_perk2_desc');
+  const inpAboutPerk3Title = document.getElementById('about_perk3_title');
+  const inpAboutPerk3Desc = document.getElementById('about_perk3_desc');
+  const inpAboutBtn1Text = document.getElementById('about_btn1_text');
+  const inpAboutBtn2Text = document.getElementById('about_btn2_text');
+  const inpAboutPhoneText = document.getElementById('about_phone_text');
+
+  function loadAboutPageData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let ap = { ...defaultAboutPage };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.aboutPage) {
+          ap = { ...ap, ...parsed.aboutPage };
+        }
+      }
+
+      if (inpAboutHeroTitle) inpAboutHeroTitle.value = ap.heroTitle || '';
+      if (inpAboutHeroSubtitle) inpAboutHeroSubtitle.value = ap.heroSubtitle || '';
+      if (inpAboutSecEyebrow) inpAboutSecEyebrow.value = ap.eyebrow || '';
+      if (inpAboutSecHeading) inpAboutSecHeading.value = ap.heading || '';
+      if (inpAboutLeadText) inpAboutLeadText.value = ap.lead || '';
+      if (inpAboutBodyText) inpAboutBodyText.value = ap.body || '';
+      if (inpAboutImgTag1) inpAboutImgTag1.value = ap.imgTag1 || '';
+      if (inpAboutImgTag2) inpAboutImgTag2.value = ap.imgTag2 || '';
+      if (inpAboutTrustNum) inpAboutTrustNum.value = ap.trustNum || '';
+      if (inpAboutTrustLbl) inpAboutTrustLbl.value = ap.trustLbl || '';
+      if (inpAboutFounderName) inpAboutFounderName.value = ap.founderName || '';
+      if (inpAboutFounderTitle) inpAboutFounderTitle.value = ap.founderTitle || '';
+      if (inpAboutPerk1Title) inpAboutPerk1Title.value = ap.perk1Title || '';
+      if (inpAboutPerk1Desc) inpAboutPerk1Desc.value = ap.perk1Desc || '';
+      if (inpAboutPerk2Title) inpAboutPerk2Title.value = ap.perk2Title || '';
+      if (inpAboutPerk2Desc) inpAboutPerk2Desc.value = ap.perk2Desc || '';
+      if (inpAboutPerk3Title) inpAboutPerk3Title.value = ap.perk3Title || '';
+      if (inpAboutPerk3Desc) inpAboutPerk3Desc.value = ap.perk3Desc || '';
+      if (inpAboutBtn1Text) inpAboutBtn1Text.value = ap.btn1Text || '';
+      if (inpAboutBtn2Text) inpAboutBtn2Text.value = ap.btn2Text || '';
+      if (inpAboutPhoneText) inpAboutPhoneText.value = ap.phone || '';
+    } catch (e) {
+      console.error('Error loading about page data:', e);
+    }
+  }
+
+  function saveAboutPageData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+
+      siteData.aboutPage = {
+        heroTitle: inpAboutHeroTitle ? inpAboutHeroTitle.value.trim() : defaultAboutPage.heroTitle,
+        heroSubtitle: inpAboutHeroSubtitle ? inpAboutHeroSubtitle.value.trim() : defaultAboutPage.heroSubtitle,
+        eyebrow: inpAboutSecEyebrow ? inpAboutSecEyebrow.value.trim() : defaultAboutPage.eyebrow,
+        heading: inpAboutSecHeading ? inpAboutSecHeading.value.trim() : defaultAboutPage.heading,
+        lead: inpAboutLeadText ? inpAboutLeadText.value.trim() : defaultAboutPage.lead,
+        body: inpAboutBodyText ? inpAboutBodyText.value.trim() : defaultAboutPage.body,
+        imgTag1: inpAboutImgTag1 ? inpAboutImgTag1.value.trim() : defaultAboutPage.imgTag1,
+        imgTag2: inpAboutImgTag2 ? inpAboutImgTag2.value.trim() : defaultAboutPage.imgTag2,
+        trustNum: inpAboutTrustNum ? inpAboutTrustNum.value.trim() : defaultAboutPage.trustNum,
+        trustLbl: inpAboutTrustLbl ? inpAboutTrustLbl.value.trim() : defaultAboutPage.trustLbl,
+        founderName: inpAboutFounderName ? inpAboutFounderName.value.trim() : defaultAboutPage.founderName,
+        founderTitle: inpAboutFounderTitle ? inpAboutFounderTitle.value.trim() : defaultAboutPage.founderTitle,
+        perk1Title: inpAboutPerk1Title ? inpAboutPerk1Title.value.trim() : defaultAboutPage.perk1Title,
+        perk1Desc: inpAboutPerk1Desc ? inpAboutPerk1Desc.value.trim() : defaultAboutPage.perk1Desc,
+        perk2Title: inpAboutPerk2Title ? inpAboutPerk2Title.value.trim() : defaultAboutPage.perk2Title,
+        perk2Desc: inpAboutPerk2Desc ? inpAboutPerk2Desc.value.trim() : defaultAboutPage.perk2Desc,
+        perk3Title: inpAboutPerk3Title ? inpAboutPerk3Title.value.trim() : defaultAboutPage.perk3Title,
+        perk3Desc: inpAboutPerk3Desc ? inpAboutPerk3Desc.value.trim() : defaultAboutPage.perk3Desc,
+        btn1Text: inpAboutBtn1Text ? inpAboutBtn1Text.value.trim() : defaultAboutPage.btn1Text,
+        btn2Text: inpAboutBtn2Text ? inpAboutBtn2Text.value.trim() : defaultAboutPage.btn2Text,
+        phone: inpAboutPhoneText ? inpAboutPhoneText.value.trim() : defaultAboutPage.phone
+      };
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ About Us Page saved! Changes are immediately live on about.html.');
+    } catch (e) {
+      console.error('Error saving about page data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetAboutPageDefaults() {
+    if (confirm('Reset About Us Page back to original website defaults?')) {
+      if (inpAboutHeroTitle) inpAboutHeroTitle.value = defaultAboutPage.heroTitle;
+      if (inpAboutHeroSubtitle) inpAboutHeroSubtitle.value = defaultAboutPage.heroSubtitle;
+      if (inpAboutSecEyebrow) inpAboutSecEyebrow.value = defaultAboutPage.eyebrow;
+      if (inpAboutSecHeading) inpAboutSecHeading.value = defaultAboutPage.heading;
+      if (inpAboutLeadText) inpAboutLeadText.value = defaultAboutPage.lead;
+      if (inpAboutBodyText) inpAboutBodyText.value = defaultAboutPage.body;
+      if (inpAboutImgTag1) inpAboutImgTag1.value = defaultAboutPage.imgTag1;
+      if (inpAboutImgTag2) inpAboutImgTag2.value = defaultAboutPage.imgTag2;
+      if (inpAboutTrustNum) inpAboutTrustNum.value = defaultAboutPage.trustNum;
+      if (inpAboutTrustLbl) inpAboutTrustLbl.value = defaultAboutPage.trustLbl;
+      if (inpAboutFounderName) inpAboutFounderName.value = defaultAboutPage.founderName;
+      if (inpAboutFounderTitle) inpAboutFounderTitle.value = defaultAboutPage.founderTitle;
+      if (inpAboutPerk1Title) inpAboutPerk1Title.value = defaultAboutPage.perk1Title;
+      if (inpAboutPerk1Desc) inpAboutPerk1Desc.value = defaultAboutPage.perk1Desc;
+      if (inpAboutPerk2Title) inpAboutPerk2Title.value = defaultAboutPage.perk2Title;
+      if (inpAboutPerk2Desc) inpAboutPerk2Desc.value = defaultAboutPage.perk2Desc;
+      if (inpAboutPerk3Title) inpAboutPerk3Title.value = defaultAboutPage.perk3Title;
+      if (inpAboutPerk3Desc) inpAboutPerk3Desc.value = defaultAboutPage.perk3Desc;
+      if (inpAboutBtn1Text) inpAboutBtn1Text.value = defaultAboutPage.btn1Text;
+      if (inpAboutBtn2Text) inpAboutBtn2Text.value = defaultAboutPage.btn2Text;
+      if (inpAboutPhoneText) inpAboutPhoneText.value = defaultAboutPage.phone;
+
+      saveAboutPageData();
+      showToast('↺ About Us Page reset to original website defaults.');
+    }
+  }
+
+  const aboutPageForm = document.getElementById('aboutPageForm');
+  if (aboutPageForm) aboutPageForm.addEventListener('submit', (e) => { e.preventDefault(); saveAboutPageData(); });
+  const btnSaveAboutPageTop = document.getElementById('btnSaveAboutPageTop');
+  if (btnSaveAboutPageTop) btnSaveAboutPageTop.addEventListener('click', saveAboutPageData);
+  const btnResetAboutPage = document.getElementById('btnResetAboutPage');
+  if (btnResetAboutPage) btnResetAboutPage.addEventListener('click', resetAboutPageDefaults);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
@@ -1797,4 +1956,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadTeamData();
   loadTestimonialsData();
   loadArticlesData();
+  loadAboutPageData();
 });

@@ -1076,6 +1076,76 @@ document.addEventListener('DOMContentLoaded', () => {
         if (excerptEl && ar.excerpt) excerptEl.textContent = ar.excerpt;
       }
 
+      // About Us Page (about.html) Dynamic Content
+      if (data.aboutPage) {
+        const ap = data.aboutPage;
+        
+        // Page Hero
+        const heroTitle = document.getElementById('aboutPageHeroTitle');
+        if (heroTitle && ap.heroTitle) heroTitle.textContent = ap.heroTitle;
+        const heroSub = document.getElementById('aboutPageHeroSubtitle');
+        if (heroSub && ap.heroSubtitle) heroSub.textContent = ap.heroSubtitle;
+
+        // Visual Showcase Tags & Stamp
+        const tag1 = document.getElementById('aboutImgTag1');
+        if (tag1 && ap.imgTag1) tag1.textContent = ap.imgTag1;
+        const tag2 = document.getElementById('aboutImgTag2');
+        if (tag2 && ap.imgTag2) tag2.textContent = ap.imgTag2;
+        const tNum = document.getElementById('aboutTrustNum');
+        if (tNum && ap.trustNum) tNum.textContent = ap.trustNum;
+        const tLbl = document.getElementById('aboutTrustLbl');
+        if (tLbl && ap.trustLbl) tLbl.innerHTML = ap.trustLbl.replace(/\s+/g, '<br>');
+        const fName = document.getElementById('aboutFounderName');
+        if (fName && ap.founderName) fName.textContent = ap.founderName;
+        const fTitle = document.getElementById('aboutFounderTitle');
+        if (fTitle && ap.founderTitle) fTitle.textContent = ap.founderTitle;
+
+        // Content Column
+        const eyeText = document.getElementById('aboutEyebrowText');
+        if (eyeText && ap.eyebrow) eyeText.textContent = ap.eyebrow;
+        const compHeading = document.getElementById('aboutCompanyHeading');
+        if (compHeading && ap.heading) compHeading.innerHTML = ap.heading;
+        const compLead = document.getElementById('aboutCompanyLead');
+        if (compLead && ap.lead) compLead.innerHTML = ap.lead;
+        const compBody = document.getElementById('aboutCompanyBody');
+        if (compBody && ap.body) compBody.innerHTML = ap.body;
+
+        // 3 Perks
+        const p1T = document.getElementById('aboutPerk1Title');
+        if (p1T && ap.perk1Title) p1T.textContent = ap.perk1Title;
+        const p1D = document.getElementById('aboutPerk1Desc');
+        if (p1D && ap.perk1Desc) p1D.textContent = ap.perk1Desc;
+
+        const p2T = document.getElementById('aboutPerk2Title');
+        if (p2T && ap.perk2Title) p2T.textContent = ap.perk2Title;
+        const p2D = document.getElementById('aboutPerk2Desc');
+        if (p2D && ap.perk2Desc) p2D.textContent = ap.perk2Desc;
+
+        const p3T = document.getElementById('aboutPerk3Title');
+        if (p3T && ap.perk3Title) p3T.textContent = ap.perk3Title;
+        const p3D = document.getElementById('aboutPerk3Desc');
+        if (p3D && ap.perk3Desc) p3D.textContent = ap.perk3Desc;
+
+        // Action Buttons
+        const btn1 = document.getElementById('aboutPrimaryBtn');
+        if (btn1 && ap.btn1Text) {
+          const span = btn1.querySelector('span');
+          if (span) span.textContent = ap.btn1Text;
+        }
+        const btn2 = document.getElementById('aboutSecondaryBtn');
+        if (btn2 && ap.btn2Text) {
+          const span = btn2.querySelector('span');
+          if (span) span.textContent = ap.btn2Text;
+        }
+        const phLink = document.getElementById('aboutPhoneLink');
+        if (phLink && ap.phone) {
+          const rawP = ap.phone.replace(/\s+/g, '');
+          phLink.href = 'tel:' + rawP;
+          const span = phLink.querySelector('span');
+          if (span) span.textContent = ap.phone;
+        }
+      }
+
       // Footer
       if (data.footer) {
         const f = data.footer;

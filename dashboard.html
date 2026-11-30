@@ -85,12 +85,22 @@
             </div>
             <span class="active-dot"></span>
           </button>
+
+          <!-- Page 2: About Us Page (about.html) -->
+          <button type="button" class="nav-section-item" data-target="page-about">
+            <span class="section-num">🛡️</span>
+            <div class="section-info">
+              <span class="section-name">About Us Page</span>
+              <span class="section-tag">about.html &bull; Company Story &amp; Perks</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
         </div>
 
         <!-- Add Next Page Placeholder -->
         <div class="nav-add-placeholder" title="Next page will be added here" style="cursor: default;">
           <span class="add-icon">📄</span>
-          <span>Next Page: about.html</span>
+          <span>Next Page: products.html</span>
         </div>
       </nav>
 
@@ -1974,6 +1984,258 @@
         </div> <!-- /#section-articles-showcase -->
 
         </div> <!-- /#page-home -->
+
+        <!-- PAGE 2: ABOUT US PAGE (about.html) -->
+        <div class="editor-section" id="page-about" style="display: none; flex-direction: column; gap: 32px;">
+
+          <!-- Page Main Header Banner -->
+          <div class="page-main-header-banner">
+            <div class="page-title-row">
+              <div class="page-icon-badge">🛡️</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                  <h1 class="page-title">About Us Page (about.html)</h1>
+                  <span class="page-sections-count-pill">Story &amp; Highlights</span>
+                </div>
+                <p class="page-subtitle">
+                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, and call-to-action buttons.
+                </p>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap: wrap;">
+              <a href="about.html" target="_blank" class="dash-btn btn-outline" style="white-space:nowrap; gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <span>View About Page</span>
+              </a>
+              <button type="button" id="btnSaveAboutPageTop" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save About Page</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 1 Container: About Company Story & Highlights -->
+          <div class="home-section-block" id="section-about-page-main">
+            
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🏢 About Company — Hero &amp; Core Story</h2>
+                  <span class="location-badge">📍 Matches Website: about.html → Top Banner &amp; Company Overview</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the dark green page header, main company story paragraphs, founder badge, trust stamp, and the 3 key value propositions.
+                </p>
+              </div>
+            </div>
+
+            <form id="aboutPageForm" class="editor-form">
+
+              <!-- Card 1: Page Hero Banner -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Page Hero Banner (Top Dark Green Section)</h3>
+                    <p class="form-card-subtitle">Edit the page title and introductory subtitle shown at the very top of about.html</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="about_hero_title" class="form-label">Page Main Heading</label>
+                    <input type="text" id="about_hero_title" class="form-input" value="About Kisaan Fencing Solutions" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_hero_subtitle" class="form-label">Page Subtitle</label>
+                    <input type="text" id="about_hero_subtitle" class="form-input" value="Revolutionizing boundary security with world-class engineering, farmer-first pricing, and turnkey installation across India." required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: Main Story Headings & Narrative -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">2. Company Story &amp; Narrative Overview</h3>
+                    <p class="form-card-subtitle">Badge, headline, and the two core narrative paragraphs</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="about_sec_eyebrow" class="form-label">Category Eyebrow Badge</label>
+                    <input type="text" id="about_sec_eyebrow" class="form-input" value="ABOUT COMPANY" required>
+                    <span class="form-hint">Appears in orange with dot indicator</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_sec_heading" class="form-label">
+                      <span>Section Heading</span>
+                      <span class="badge-hint">(HTML allowed, e.g. &lt;span class="kfs-text-forest"&gt;)</span>
+                    </label>
+                    <input type="text" id="about_sec_heading" class="form-input" value="High Quality &amp; Innovative &lt;span class=&quot;kfs-text-forest&quot;&gt;Perimeter Security Solutions&lt;/span&gt;" required>
+                    <span class="form-hint">Highlighted words turn forest green</span>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                  <label for="about_lead_text" class="form-label">First Paragraph (Narrative Lead)</label>
+                  <textarea id="about_lead_text" class="form-textarea" rows="4" required>Kisaan Fencing Solutions (KFS) foundations were built to revolutionize the agriculture boundary fencing market by providing high quality &amp; innovative perimeter security solutions to the farmers at lower price so that every one can afford and farmers can protect their produce. KFS started its turn key projects for farmers (1st time in India) with persistence &amp; commitment towards customer satisfaction. With this, KFS experienced exponential growth in 14 states of North, West and Central India.</textarea>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                  <label for="about_body_text" class="form-label">Second Paragraph (Expanded Services &amp; Sectors)</label>
+                  <textarea id="about_body_text" class="form-textarea" rows="4" required>Further KFS extended its services in Pan - India for Farmhouse and Industrial boundary / perimeter protection with complete focus on Quality and Service. We strive hard to provide best solutions in perimeter security (products like Chain link Fence, Barbed wire fence, 3D weld mesh fence, Electric fence etc) for Agriculture land, Farmhouse, Industry etc. and demarcation of property.</textarea>
+                </div>
+              </div>
+
+              <!-- Card 3: Visual Showcase Badges & Founder Card -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">3. Visual Mosaic Tags &amp; Founder Badge</h3>
+                    <p class="form-card-subtitle">Tags on the two overlapping photos, trust stamp, and the floating founder badge</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="about_img_tag1" class="form-label">Top Photo Corner Tag</label>
+                    <input type="text" id="about_img_tag1" class="form-input" value="Turnkey Agro Fence" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_img_tag2" class="form-label">Bottom Photo Corner Tag</label>
+                    <input type="text" id="about_img_tag2" class="form-input" value="Industrial 3D Mesh" required>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="about_trust_num" class="form-label">Trust Stamp Count</label>
+                    <input type="text" id="about_trust_num" class="form-input" value="14+" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_trust_lbl" class="form-label">Trust Stamp Label</label>
+                    <input type="text" id="about_trust_lbl" class="form-input" value="States Covered" required>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="about_founder_name" class="form-label">Founder Name</label>
+                    <input type="text" id="about_founder_name" class="form-input" value="KP Sihag" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_founder_title" class="form-label">Founder Title / Role</label>
+                    <input type="text" id="about_founder_title" class="form-input" value="Founder and CEO" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: 3 Key Highlight Perks -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">4. Key Highlights Strip (3 Engineering Perks)</h3>
+                    <p class="form-card-subtitle">Edit the 3 checkmark features shown below the narrative</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <!-- Perk 1 -->
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Perk 1</span>
+                    <div class="form-group">
+                      <label for="about_perk1_title" class="form-label">Title</label>
+                      <input type="text" id="about_perk1_title" class="form-input" value="1st Time Turnkey in India" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="about_perk1_desc" class="form-label">Description</label>
+                      <input type="text" id="about_perk1_desc" class="form-input" value="End-to-end foundation, poles &amp; mesh erection" required>
+                    </div>
+                  </div>
+
+                  <!-- Perk 2 -->
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Perk 2</span>
+                    <div class="form-group">
+                      <label for="about_perk2_title" class="form-label">Title</label>
+                      <input type="text" id="about_perk2_title" class="form-input" value="Unbeatable Factory Price" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="about_perk2_desc" class="form-label">Description</label>
+                      <input type="text" id="about_perk2_desc" class="form-input" value="Direct manufacturing savings passed to farmers" required>
+                    </div>
+                  </div>
+
+                  <!-- Perk 3 -->
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Perk 3</span>
+                    <div class="form-group">
+                      <label for="about_perk3_title" class="form-label">Title</label>
+                      <input type="text" id="about_perk3_title" class="form-input" value="Multi-Sector Security" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="about_perk3_desc" class="form-label">Description</label>
+                      <input type="text" id="about_perk3_desc" class="form-input" value="Agriculture, Farmhouses, Solar &amp; Industry" required>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 5: Call to Action Buttons -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">5. Call to Action Buttons &amp; Phone</h3>
+                    <p class="form-card-subtitle">Edit the two action buttons and phone link displayed at the bottom</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="form-group">
+                    <label for="about_btn1_text" class="form-label">Primary Button Text</label>
+                    <input type="text" id="about_btn1_text" class="form-input" value="Explore Products" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_btn2_text" class="form-label">Secondary Button Text</label>
+                    <input type="text" id="about_btn2_text" class="form-input" value="Get Instant Quote" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_phone_text" class="form-label">Phone Number</label>
+                    <input type="text" id="about_phone_text" class="form-input" value="+91 99968 25393" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Save Bar -->
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetAboutPage" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save About Page Changes</span>
+                </button>
+              </div>
+
+            </form>
+
+          </div>
+
+        </div> <!-- /#page-about -->
 
       </div>
     </main>
