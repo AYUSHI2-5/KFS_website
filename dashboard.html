@@ -116,12 +116,22 @@
             <span class="active-dot"></span>
           </button>
 
-          <!-- Section 5: Recently Completed Projects (Active) -->
-          <button type="button" class="nav-section-item active" data-target="section-projects-showcase">
+          <!-- Section 5: Recently Completed Projects -->
+          <button type="button" class="nav-section-item" data-target="section-projects-showcase">
             <span class="section-num">5</span>
             <div class="section-info">
               <span class="section-name">Recently Completed Projects</span>
               <span class="section-tag">Fifth Section &bull; Videos &amp; Stats</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
+
+          <!-- Section 6: Unbeatable Price Banner (Active) -->
+          <button type="button" class="nav-section-item active" data-target="section-cta-banner">
+            <span class="section-num">6</span>
+            <div class="section-info">
+              <span class="section-name">Unbeatable Price Banner</span>
+              <span class="section-tag">Sixth Section &bull; High-Conversion CTA</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -130,7 +140,7 @@
         <!-- Add Next Section Placeholder -->
         <div class="nav-add-placeholder">
           <span class="add-icon">+</span>
-          <span>Ready to add Section 6</span>
+          <span>Ready to add Section 7</span>
         </div>
       </nav>
 
@@ -1426,6 +1436,177 @@
                   <polyline points="7 3 7 8 15 8"></polyline>
                 </svg>
                 <span>Save Section 5</span>
+              </button>
+            </div>
+
+          </form>
+
+        </section>
+
+        <!-- SECTION 6: UNBEATABLE PRICE BANNER CTA EDITOR -->
+        <section class="editor-section" id="section-cta-banner">
+          
+          <!-- Section Header -->
+          <div class="section-header">
+            <div>
+              <div class="header-badges-row">
+                <h1 class="section-main-title">⚡ Unbeatable Price Banner — Sixth Section of Home Page</h1>
+                <span class="location-badge">📍 Matches Website: Homepage → "Unbeatable Price" Full-Width CTA Banner</span>
+              </div>
+              <p class="section-main-desc">
+                Manually edit the gold badge pill, main headline, narrative description, 3 feature chips, primary button, and direct phone link. Changes update the live website immediately.
+              </p>
+            </div>
+            <div class="header-action-btns">
+              <a href="index.html#unbeatable-pricing" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>View on Live Site</span>
+              </a>
+              <button type="button" id="btnSaveCtaTop" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save Banner CTA</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editor Form (NO PREVIEW BOX - DIRECT EDITING) -->
+          <form id="ctaEditorForm" class="editor-form">
+
+            <!-- Card 1: Headings & Intro -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">1. Banner Headlines &amp; Narrative</h2>
+                  <p class="form-card-subtitle">Edit the gold subtitle pill, main heading, and narrative description</p>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="cta_tag" class="form-label">Gold Subtitle Pill Tag</label>
+                  <input type="text" id="cta_tag" class="form-input" value="We are designing the Products which suits best to your requirement." required>
+                  <span class="form-hint">Appears in the upper gold-bordered pill with glowing dot</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="cta_title" class="form-label">Banner Heading (HTML Allowed)</label>
+                  <input type="text" id="cta_title" class="form-input" value="Best Boundary Protection Services at &lt;span class=&quot;kfs-cta-gold&quot;&gt;Unbeatable Price&lt;/span&gt;" required>
+                  <span class="form-hint">Wrap words in &lt;span class="kfs-cta-gold"&gt; for golden highlight</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 14px;">
+                <label for="cta_desc" class="form-label">Narrative Description</label>
+                <textarea id="cta_desc" class="form-textarea" rows="3" required>Direct factory manufacturing and pan-India turnkey installation. Engineered for extreme boundary durability against livestock, wildlife, and land trespassers.</textarea>
+              </div>
+            </div>
+
+            <!-- Card 2: 3 Key Feature Chips -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">2. Three Key Feature Checkmark Chips</h2>
+                  <p class="form-card-subtitle">Edit the 3 reassurance bullet pills shown in the center of the banner</p>
+                </div>
+              </div>
+
+              <div class="stats-grid-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Chip 01</span>
+                    <span class="step-icon-tag">✓ Direct Pricing</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="cta_feat1" class="form-label">Chip Text</label>
+                    <input type="text" id="cta_feat1" class="form-input" value="100% Factory Direct Pricing" required>
+                  </div>
+                </div>
+
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Chip 02</span>
+                    <span class="step-icon-tag">✓ Custom Mesh</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="cta_feat2" class="form-label">Chip Text</label>
+                    <input type="text" id="cta_feat2" class="form-input" value="Custom Tailored Heights &amp; Mesh" required>
+                  </div>
+                </div>
+
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Chip 03</span>
+                    <span class="step-icon-tag">✓ Pan-India</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="cta_feat3" class="form-label">Chip Text</label>
+                    <input type="text" id="cta_feat3" class="form-input" value="Pan-India Turnkey Installation" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Action Buttons & Contact -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <div>
+                  <h2 class="form-card-title">3. Call to Action Buttons</h2>
+                  <p class="form-card-subtitle">Edit the primary button label, target link, and direct phone contact button</p>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <!-- Primary Button -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill green">Primary CTA</span>
+                    <span class="step-icon-tag">🟢 Green Button</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="cta_btn1_text" class="form-label">Button Label</label>
+                    <input type="text" id="cta_btn1_text" class="form-input" value="About More" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="cta_btn1_link" class="form-label">Destination Link / Page</label>
+                    <input type="text" id="cta_btn1_link" class="form-input" value="about.html" required>
+                  </div>
+                </div>
+
+                <!-- Phone Contact Button -->
+                <div class="form-sub-card step-card-item">
+                  <div class="step-card-header">
+                    <span class="step-badge-pill">Secondary CTA</span>
+                    <span class="step-icon-tag">📞 Phone Dial</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="cta_btn2_text" class="form-label">Button Label</label>
+                    <input type="text" id="cta_btn2_text" class="form-input" value="Call +91 99968 25393" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="cta_btn2_link" class="form-label">Phone Link (tel:)</label>
+                    <input type="text" id="cta_btn2_link" class="form-input" value="tel:+919996825393" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Save Action Bar -->
+            <div class="form-bottom-bar">
+              <button type="button" id="btnResetCta" class="dash-btn btn-ghost">Reset to Defaults</button>
+              <button type="submit" class="dash-btn btn-primary btn-lg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save Banner CTA</span>
               </button>
             </div>
 

@@ -864,11 +864,24 @@ document.addEventListener('DOMContentLoaded', () => {
           const subEl = ctaSec.querySelector('.kfs-cta-desc');
           if (subEl && ct.subtitle) subEl.textContent = ct.subtitle;
 
+          // 3 Feature chips
+          const chips = ctaSec.querySelectorAll('.kfs-cta-chip');
+          if (chips.length >= 3) {
+            const checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            if (ct.feat1 && chips[0]) chips[0].innerHTML = `${checkSvg} ${ct.feat1}`;
+            if (ct.feat2 && chips[1]) chips[1].innerHTML = `${checkSvg} ${ct.feat2}`;
+            if (ct.feat3 && chips[2]) chips[2].innerHTML = `${checkSvg} ${ct.feat3}`;
+          }
+
           const btn1 = ctaSec.querySelector('.kfs-cta-primary-btn span');
           if (btn1 && ct.btn1Text) btn1.textContent = ct.btn1Text;
+          const btn1A = ctaSec.querySelector('.kfs-cta-primary-btn');
+          if (btn1A && ct.btn1Link) btn1A.href = ct.btn1Link;
 
           const btn2 = ctaSec.querySelector('.kfs-cta-phone-btn span');
           if (btn2 && ct.btn2Text) btn2.textContent = ct.btn2Text;
+          const btn2A = ctaSec.querySelector('.kfs-cta-phone-btn');
+          if (btn2A && ct.btn2Link) btn2A.href = ct.btn2Link;
         }
       }
 

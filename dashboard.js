@@ -853,10 +853,121 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetProjects = document.getElementById('btnResetProjects');
   if (btnResetProjects) btnResetProjects.addEventListener('click', resetProjectsDefaults);
 
+  // ==========================================================================
+  // SECTION 6: UNBEATABLE PRICE BANNER CTA
+  // ==========================================================================
+  const defaultCta = {
+    tag: 'We are designing the Products which suits best to your requirement.',
+    title: 'Best Boundary Protection Services at <span class="kfs-cta-gold">Unbeatable Price</span>',
+    subtitle: 'Direct factory manufacturing and pan-India turnkey installation. Engineered for extreme boundary durability against livestock, wildlife, and land trespassers.',
+    feat1: '100% Factory Direct Pricing',
+    feat2: 'Custom Tailored Heights & Mesh',
+    feat3: 'Pan-India Turnkey Installation',
+    btn1Text: 'About More',
+    btn1Link: 'about.html',
+    btn2Text: 'Call +91 99968 25393',
+    btn2Link: 'tel:+919996825393'
+  };
+
+  const inputCtaTag = document.getElementById('cta_tag');
+  const inputCtaTitle = document.getElementById('cta_title');
+  const inputCtaDesc = document.getElementById('cta_desc');
+  const inputCtaFeat1 = document.getElementById('cta_feat1');
+  const inputCtaFeat2 = document.getElementById('cta_feat2');
+  const inputCtaFeat3 = document.getElementById('cta_feat3');
+  const inputCtaBtn1Text = document.getElementById('cta_btn1_text');
+  const inputCtaBtn1Link = document.getElementById('cta_btn1_link');
+  const inputCtaBtn2Text = document.getElementById('cta_btn2_text');
+  const inputCtaBtn2Link = document.getElementById('cta_btn2_link');
+
+  function loadCtaData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let cta = { ...defaultCta };
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.cta) {
+          cta = { ...defaultCta, ...parsed.cta };
+        }
+      }
+
+      if (inputCtaTag) inputCtaTag.value = cta.tag || '';
+      if (inputCtaTitle) inputCtaTitle.value = cta.title || '';
+      if (inputCtaDesc) inputCtaDesc.value = cta.subtitle || '';
+      if (inputCtaFeat1) inputCtaFeat1.value = cta.feat1 || '';
+      if (inputCtaFeat2) inputCtaFeat2.value = cta.feat2 || '';
+      if (inputCtaFeat3) inputCtaFeat3.value = cta.feat3 || '';
+      if (inputCtaBtn1Text) inputCtaBtn1Text.value = cta.btn1Text || '';
+      if (inputCtaBtn1Link) inputCtaBtn1Link.value = cta.btn1Link || '';
+      if (inputCtaBtn2Text) inputCtaBtn2Text.value = cta.btn2Text || '';
+      if (inputCtaBtn2Link) inputCtaBtn2Link.value = cta.btn2Link || '';
+    } catch (e) {
+      console.error('Error loading CTA data:', e);
+    }
+  }
+
+  function saveCtaData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let siteData = {};
+      if (raw) {
+        try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
+      }
+
+      siteData.cta = {
+        tag: inputCtaTag ? inputCtaTag.value.trim() : defaultCta.tag,
+        title: inputCtaTitle ? inputCtaTitle.value.trim() : defaultCta.title,
+        subtitle: inputCtaDesc ? inputCtaDesc.value.trim() : defaultCta.subtitle,
+        feat1: inputCtaFeat1 ? inputCtaFeat1.value.trim() : defaultCta.feat1,
+        feat2: inputCtaFeat2 ? inputCtaFeat2.value.trim() : defaultCta.feat2,
+        feat3: inputCtaFeat3 ? inputCtaFeat3.value.trim() : defaultCta.feat3,
+        btn1Text: inputCtaBtn1Text ? inputCtaBtn1Text.value.trim() : defaultCta.btn1Text,
+        btn1Link: inputCtaBtn1Link ? inputCtaBtn1Link.value.trim() : defaultCta.btn1Link,
+        btn2Text: inputCtaBtn2Text ? inputCtaBtn2Text.value.trim() : defaultCta.btn2Text,
+        btn2Link: inputCtaBtn2Link ? inputCtaBtn2Link.value.trim() : defaultCta.btn2Link
+      };
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Section 6 (Banner CTA) saved! Changes are immediately live on the Homepage.');
+    } catch (e) {
+      console.error('Error saving CTA data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetCtaDefaults() {
+    if (confirm('Reset Section 6 (Banner CTA) back to original website defaults?')) {
+      if (inputCtaTag) inputCtaTag.value = defaultCta.tag;
+      if (inputCtaTitle) inputCtaTitle.value = defaultCta.title;
+      if (inputCtaDesc) inputCtaDesc.value = defaultCta.subtitle;
+      if (inputCtaFeat1) inputCtaFeat1.value = defaultCta.feat1;
+      if (inputCtaFeat2) inputCtaFeat2.value = defaultCta.feat2;
+      if (inputCtaFeat3) inputCtaFeat3.value = defaultCta.feat3;
+      if (inputCtaBtn1Text) inputCtaBtn1Text.value = defaultCta.btn1Text;
+      if (inputCtaBtn1Link) inputCtaBtn1Link.value = defaultCta.btn1Link;
+      if (inputCtaBtn2Text) inputCtaBtn2Text.value = defaultCta.btn2Text;
+      if (inputCtaBtn2Link) inputCtaBtn2Link.value = defaultCta.btn2Link;
+
+      saveCtaData();
+      showToast('↺ Section 6 reset to original website defaults.');
+    }
+  }
+
+  const ctaForm = document.getElementById('ctaEditorForm');
+  if (ctaForm) ctaForm.addEventListener('submit', (e) => { e.preventDefault(); saveCtaData(); });
+  const btnSaveCta = document.getElementById('btnSaveCta');
+  if (btnSaveCta) btnSaveCta.addEventListener('click', saveCtaData);
+  const btnSaveCtaTop = document.getElementById('btnSaveCtaTop');
+  if (btnSaveCtaTop) btnSaveCtaTop.addEventListener('click', saveCtaData);
+  const btnResetCta = document.getElementById('btnResetCta');
+  if (btnResetCta) btnResetCta.addEventListener('click', resetCtaDefaults);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
   loadProcessData();
   loadProductsData();
   loadProjectsData();
+  loadCtaData();
 });
