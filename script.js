@@ -128,133 +128,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Continuous YouTube Video Advertising Hero (Rotates Every 30s)
+  // 4. Stable Static Hero Banner Video & Ambient Playback (Zero Rotation)
   const heroSection = document.getElementById('kfsHeroSection');
   if (heroSection) {
-    const kfsVideos = [
-      {
-        id: "hJAe_7YMeRg",
-        badge: "Closed Frame 9ft",
-        title: "Closed Frame 9 Feet High Boundary Fence",
-        desc: "Engineered for maximum boundary strength and aesthetic appeal with galvanized chainlink protection."
-      },
-      {
-        id: "gIL5VHYfMAQ",
-        badge: "10-Foot L-Shape",
-        title: "10-Foot L-Shape Boundary Fence Installation",
-        desc: "High-security anti-climb chain link and barbed wire fence guarding farmland and commercial borders."
-      },
-      {
-        id: "rLYg2Zh5vYA",
-        badge: "7ft Hybrid Fence",
-        title: "7 Feet Hybrid Boundary & Cost Breakdown",
-        desc: "Cost-effective, durable fencing method combining reinforced concrete poles with heavy mesh."
-      },
-      {
-        id: "AmBJi4CBSKg",
-        badge: "3D Weld Mesh",
-        title: "3D Weld Mesh Panel Boundary Revolution",
-        desc: "Modern agricultural boundary panels providing half the cost of brick walls with decade-long durability."
-      }
-    ];
-
-    let currentIndex = 0;
-    const ROTATION_SECONDS = 30;
-    let elapsedSeconds = 0;
-    let timerInterval = null;
-
-    let activeLayer = 'A';
-    const iframeA = document.getElementById('kfsHeroIframeA');
-    const iframeB = document.getElementById('kfsHeroIframeB');
     const curtain = document.getElementById('kfsHeroCurtain');
-
-    const badgeText = document.getElementById('kfsBadgeText');
-    const title = document.getElementById('kfsHeroTitle');
-    const desc = document.getElementById('kfsHeroDesc');
-    const progressFill = document.getElementById('kfsTimerProgress');
-    const tabsContainer = document.getElementById('kfsSwitcherTabs');
-
     setTimeout(() => {
       if (curtain) curtain.classList.add('hidden');
-    }, 3800);
+    }, 2500);
 
-    function renderTabs() {
-      if (!tabsContainer) return;
-      tabsContainer.innerHTML = '';
-      kfsVideos.forEach((video, idx) => {
-        const tab = document.createElement('button');
-        tab.type = 'button';
-        tab.className = 'kfs-switcher-tab' + (idx === currentIndex ? ' active' : '');
-        tab.innerHTML = `
-          <span class="kfs-switcher-tab-idx">0${idx + 1} • ${video.badge}</span>
-          <span class="kfs-switcher-tab-title">${video.title}</span>
-        `;
-        tab.addEventListener('click', () => {
-          setVideo(idx);
-        });
-        tabsContainer.appendChild(tab);
-      });
+    // Hide the rotation switcher bar so hero banner remains permanently static & clean
+    const switcherBar = document.querySelector('.kfs-hero-switcher-bar');
+    if (switcherBar) {
+      switcherBar.style.display = 'none';
     }
-
-    function setVideo(index) {
-      currentIndex = index;
-      elapsedSeconds = 0;
-      if (progressFill) progressFill.style.width = '0%';
-
-      const video = kfsVideos[currentIndex];
-      const nextIframe = (activeLayer === 'A') ? iframeB : iframeA;
-      const currentIframe = (activeLayer === 'A') ? iframeA : iframeB;
-
-      if (nextIframe) {
-        nextIframe.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&modestbranding=1&playsinline=1&autohide=1`;
-
-        setTimeout(() => {
-          nextIframe.classList.add('active');
-          if (currentIframe) {
-            currentIframe.classList.remove('active');
-          }
-          activeLayer = (activeLayer === 'A') ? 'B' : 'A';
-        }, 3400);
-      }
-
-      if (title && desc) {
-        title.style.opacity = '0';
-        desc.style.opacity = '0';
-        setTimeout(() => {
-          if (badgeText) badgeText.textContent = video.badge;
-          title.textContent = video.title;
-          desc.textContent = video.desc;
-          title.style.opacity = '1';
-          desc.style.opacity = '1';
-        }, 200);
-      }
-
-      if (tabsContainer) {
-        const tabs = tabsContainer.querySelectorAll('.kfs-switcher-tab');
-        tabs.forEach((tab, i) => {
-          tab.classList.toggle('active', i === currentIndex);
-        });
-      }
-    }
-
-    function startTimer() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        elapsedSeconds += 0.2;
-        const percent = Math.min((elapsedSeconds / ROTATION_SECONDS) * 100, 100);
-        if (progressFill) {
-          progressFill.style.width = percent + '%';
-        }
-
-        if (elapsedSeconds >= ROTATION_SECONDS) {
-          const nextIndex = (currentIndex + 1) % kfsVideos.length;
-          setVideo(nextIndex);
-        }
-      }, 200);
-    }
-
-    renderTabs();
-    startTimer();
   }
 
   // 5. Interactive Product Filter Tabs on products.html
