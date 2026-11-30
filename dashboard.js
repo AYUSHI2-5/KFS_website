@@ -55,6 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
         sec.style.display = 'none';
       }
     });
+
+    if (typeof renderTeamCards === 'function') {
+      renderTeamCards();
+    }
   }
 
   navItems.forEach(item => {
@@ -1004,7 +1008,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnResetCta) btnResetCta.addEventListener('click', resetCtaDefaults);
 
   // ==========================================================================
-  // SECTION 7: TALK TO OUR GROUP MEMBERS (DYNAMIC TEAM LEADERS)
+  // SECTION 7 & ABOUT SECTION 4: TALK TO OUR GROUP MEMBERS (DYNAMIC LEADERSHIP)
   // ==========================================================================
   const defaultTeamHeader = {
     badge: 'A Young Team Powered by Passion, Driven by Purpose',
@@ -1012,55 +1016,79 @@ document.addEventListener('DOMContentLoaded', () => {
     subtitle: 'Meet the leadership, fabrication heads, and field operations managers securing perimeter projects pan-India.'
   };
 
+  const defaultTeamPhotos = {
+    'mr. kp sihag': 'assets/images/team/kp-sihag.jpg?v=4',
+    'kp sihag': 'assets/images/team/kp-sihag.jpg?v=4',
+    'mr. deepak kumar': 'assets/images/team/deepak-kumar.jpg?v=4',
+    'deepak kumar': 'assets/images/team/deepak-kumar.jpg?v=4',
+    'mr. ankit singh': 'assets/images/team/ankit-singh.jpg?v=4',
+    'ankit singh': 'assets/images/team/ankit-singh.jpg?v=4',
+    'mr. deepak singh': 'assets/images/team/deepak-singh.jpg?v=4',
+    'deepak singh': 'assets/images/team/deepak-singh.jpg?v=4',
+    'mr. bijender kumar': 'assets/images/team/bijender-kumar.jpg?v=4',
+    'bijender kumar': 'assets/images/team/bijender-kumar.jpg?v=4',
+    'mr. arvind sangwan': 'assets/images/team/arvind-sangwan.jpg?v=4',
+    'arvind sangwan': 'assets/images/team/arvind-sangwan.jpg?v=4',
+    'mr. pankaj singh': 'assets/images/team/pankaj-singh.jpg?v=4',
+    'pankaj singh': 'assets/images/team/pankaj-singh.jpg?v=4',
+    'team kfs': 'assets/images/team/team-kfs.jpg?v=4'
+  };
+
   const defaultTeamMembers = [
     {
       name: 'Mr. KP Sihag',
       role: 'Founder and CEO',
-      img: 'assets/images/team/kp-sihag.jpg?v=3'
+      img: 'assets/images/team/kp-sihag.jpg?v=4'
     },
     {
       name: 'Mr. Deepak Kumar',
       role: 'Co-founder',
-      img: 'assets/images/team/deepak-kumar.jpg?v=3'
+      img: 'assets/images/team/deepak-kumar.jpg?v=4'
     },
     {
       name: 'Mr. Ankit Singh',
       role: 'Digital Marketing Head',
-      img: 'assets/images/team/ankit-singh.jpg?v=3'
+      img: 'assets/images/team/ankit-singh.jpg?v=4'
     },
     {
       name: 'Mr. Deepak Singh',
       role: 'Operation Manager',
-      img: 'assets/images/team/deepak-singh.jpg?v=3'
+      img: 'assets/images/team/deepak-singh.jpg?v=4'
     },
     {
       name: 'Mr. Bijender Kumar',
       role: 'Machine Shop Head',
-      img: 'assets/images/team/bijender-kumar.jpg?v=3'
+      img: 'assets/images/team/bijender-kumar.jpg?v=4'
     },
     {
       name: 'Mr. Arvind Sangwan',
       role: 'Operation Head North India',
-      img: 'assets/images/team/arvind-sangwan.jpg?v=3'
+      img: 'assets/images/team/arvind-sangwan.jpg?v=4'
     },
     {
       name: 'Mr. Pankaj Singh',
       role: 'Logistics Manager',
-      img: 'assets/images/team/pankaj-singh.jpg?v=3'
+      img: 'assets/images/team/pankaj-singh.jpg?v=4'
     },
     {
       name: 'Team KFS',
       role: 'Team KFS',
-      img: 'assets/images/team/team-kfs.jpg?v=3'
+      img: 'assets/images/team/team-kfs.jpg?v=4'
     }
   ];
 
   let currentTeamMembers = [];
 
-  const inputTeamBadge = document.getElementById('team_badge');
-  const inputTeamTitle = document.getElementById('team_title');
-  const inputTeamSubtitle = document.getElementById('team_subtitle');
-  const teamMembersContainer = document.getElementById('teamMembersList');
+  function resolveMemberPhoto(name, currentImg) {
+    const cleanName = (name || '').trim().toLowerCase();
+    let img = currentImg && currentImg.trim();
+    if (!img || (img.includes('team-kfs.jpg') && cleanName !== 'team kfs')) {
+      if (defaultTeamPhotos[cleanName]) {
+        return defaultTeamPhotos[cleanName];
+      }
+    }
+    return img || 'assets/images/team/team-kfs.jpg?v=4';
+  }
 
   function escapeHtml(str) {
     if (!str) return '';
@@ -1073,86 +1101,123 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderTeamCards() {
-    if (!teamMembersContainer) return;
-    teamMembersContainer.innerHTML = '';
+    const listContainers = [
+      document.getElementById('teamMembersList'),
+      document.getElementById('aboutTeamMembersList')
+    ].filter(Boolean);
 
-    currentTeamMembers.forEach((member, index) => {
-      const card = document.createElement('div');
-      card.className = 'form-sub-card step-card-item team-member-card';
-      card.dataset.index = index;
+    if (listContainers.length === 0) return;
 
-      card.innerHTML = `
-        <div class="step-card-header">
-          <span class="step-badge-pill">Leader #${String(index + 1).padStart(2, '0')}</span>
-          <button type="button" class="btn-remove-member" data-index="${index}" title="Remove this team leader">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
-            <span>Remove</span>
-          </button>
-        </div>
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label class="form-label">Full Name &amp; Title</label>
-            <input type="text" class="form-input member-name" value="${escapeHtml(member.name || '')}" placeholder="e.g. Mr. Rajesh Sharma" required>
+    listContainers.forEach(container => {
+      container.innerHTML = '';
+
+      currentTeamMembers.forEach((member, index) => {
+        const card = document.createElement('div');
+        card.className = 'form-sub-card step-card-item team-member-card';
+        card.dataset.index = index;
+
+        const photoSrc = resolveMemberPhoto(member.name, member.img);
+
+        card.innerHTML = `
+          <div class="step-card-header">
+            <span class="step-badge-pill">Leader #${String(index + 1).padStart(2, '0')}</span>
+            <button type="button" class="btn-remove-member" data-index="${index}" title="Remove this team leader">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Remove</span>
+            </button>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Full Name &amp; Title</label>
+              <input type="text" class="form-input member-name" value="${escapeHtml(member.name || '')}" placeholder="e.g. Mr. Rajesh Sharma" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Role / Designation</label>
+              <input type="text" class="form-input member-role" value="${escapeHtml(member.role || '')}" placeholder="e.g. Operations Manager" required>
+            </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Role / Designation</label>
-            <input type="text" class="form-input member-role" value="${escapeHtml(member.role || '')}" placeholder="e.g. Operations Manager" required>
+            <label class="form-label">Photo Image URL or Local Path</label>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="${escapeHtml(photoSrc)}" alt="Photo preview" class="member-img-preview" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0; background:#f1f5f9;" onerror="this.src='assets/images/team/team-kfs.jpg?v=4'">
+              <input type="text" class="form-input member-img" value="${escapeHtml(photoSrc)}" placeholder="assets/images/team/name.jpg or https://..." required style="flex:1;">
+            </div>
+            <span class="form-hint">Image path or URL shown on official website card</span>
           </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Photo Image URL or Local Path</label>
-          <input type="text" class="form-input member-img" value="${escapeHtml(member.img || '')}" placeholder="assets/images/team/name.jpg or https://..." required>
-          <span class="form-hint">Image path or URL shown on official website card</span>
-        </div>
-      `;
+        `;
 
-      teamMembersContainer.appendChild(card);
-    });
+        const imgInput = card.querySelector('.member-img');
+        const imgPrev = card.querySelector('.member-img-preview');
+        if (imgInput && imgPrev) {
+          imgInput.addEventListener('input', () => {
+            imgPrev.src = imgInput.value.trim() || 'assets/images/team/team-kfs.jpg?v=4';
+          });
+        }
 
-    // Wire remove buttons
-    const removeBtns = teamMembersContainer.querySelectorAll('.btn-remove-member');
-    removeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.index, 10);
-        removeTeamMember(idx);
+        container.appendChild(card);
+      });
+
+      const removeBtns = container.querySelectorAll('.btn-remove-member');
+      removeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.index, 10);
+          removeTeamMember(idx);
+        });
       });
     });
   }
 
-  function collectCurrentTeamInputs() {
-    if (!teamMembersContainer) return;
-    const cards = teamMembersContainer.querySelectorAll('.team-member-card');
+  function collectCurrentTeamInputs(preferredContainerId) {
+    let container = preferredContainerId ? document.getElementById(preferredContainerId) : null;
+    if (!container) {
+      const pageAbout = document.getElementById('page-about');
+      const aboutContainer = document.getElementById('aboutTeamMembersList');
+      const homeContainer = document.getElementById('teamMembersList');
+      if (pageAbout && pageAbout.style.display !== 'none' && aboutContainer && aboutContainer.children.length > 0) {
+        container = aboutContainer;
+      } else if (homeContainer && homeContainer.children.length > 0) {
+        container = homeContainer;
+      } else {
+        container = aboutContainer || homeContainer;
+      }
+    }
+    if (!container) return;
+
+    const cards = container.querySelectorAll('.team-member-card');
+    if (cards.length === 0) return;
+
     const updated = [];
     cards.forEach(card => {
       const nameInp = card.querySelector('.member-name');
       const roleInp = card.querySelector('.member-role');
       const imgInp = card.querySelector('.member-img');
-      updated.push({
-        name: nameInp ? nameInp.value.trim() : '',
-        role: roleInp ? roleInp.value.trim() : '',
-        img: imgInp ? imgInp.value.trim() : ''
-      });
+      const name = nameInp ? nameInp.value.trim() : '';
+      const role = roleInp ? roleInp.value.trim() : '';
+      let img = imgInp ? imgInp.value.trim() : '';
+      img = resolveMemberPhoto(name, img);
+      updated.push({ name, role, img });
     });
     if (updated.length > 0) currentTeamMembers = updated;
   }
 
-  function addTeamMember() {
-    collectCurrentTeamInputs();
+  function addTeamMember(type) {
+    collectCurrentTeamInputs(type === 'about' ? 'aboutTeamMembersList' : 'teamMembersList');
     currentTeamMembers.push({
       name: 'New Team Leader',
       role: 'Project Head',
-      img: 'assets/images/team/team-kfs.jpg?v=3'
+      img: 'assets/images/team/team-kfs.jpg?v=4'
     });
     renderTeamCards();
     showToast('+ New Team Leader added! Fill in their name, role & photo, then click Save.');
 
-    const lastCard = teamMembersContainer.lastElementChild;
-    if (lastCard) {
-      lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      const nameInput = lastCard.querySelector('.member-name');
+    const targetId = type === 'about' ? 'aboutTeamMembersList' : 'teamMembersList';
+    const target = document.getElementById(targetId) || document.getElementById('aboutTeamMembersList') || document.getElementById('teamMembersList');
+    if (target && target.lastElementChild) {
+      target.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const nameInput = target.lastElementChild.querySelector('.member-name');
       if (nameInput) { nameInput.focus(); nameInput.select(); }
     }
   }
@@ -1178,14 +1243,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (parsed) {
           if (parsed.teamHeader) header = { ...header, ...parsed.teamHeader };
           if (Array.isArray(parsed.team) && parsed.team.length > 0) {
-            members = parsed.team.map(m => ({ ...m }));
+            members = parsed.team.map(m => {
+              const photo = resolveMemberPhoto(m.name, m.img);
+              return {
+                name: m.name || '',
+                role: m.role || '',
+                img: photo
+              };
+            });
           }
         }
       }
 
-      if (inputTeamBadge) inputTeamBadge.value = header.badge || '';
-      if (inputTeamTitle) inputTeamTitle.value = header.title || '';
-      if (inputTeamSubtitle) inputTeamSubtitle.value = header.subtitle || '';
+      // Populate Home Page Section 7 inputs
+      const inBadge = document.getElementById('team_badge');
+      const inTitle = document.getElementById('team_title');
+      const inSubtitle = document.getElementById('team_subtitle');
+      if (inBadge) inBadge.value = header.badge || '';
+      if (inTitle) inTitle.value = header.title || '';
+      if (inSubtitle) inSubtitle.value = header.subtitle || '';
+
+      // Populate About Page Section 4 inputs
+      const aboutBadge = document.getElementById('about_team_badge');
+      const aboutTitle = document.getElementById('about_team_title');
+      const aboutSubtitle = document.getElementById('about_team_subtitle');
+      if (aboutBadge) aboutBadge.value = header.badge || '';
+      if (aboutTitle) aboutTitle.value = header.title || '';
+      if (aboutSubtitle) aboutSubtitle.value = header.subtitle || '';
 
       currentTeamMembers = members;
       renderTeamCards();
@@ -1194,25 +1278,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveTeamData() {
+  function saveTeamData(source) {
     try {
-      collectCurrentTeamInputs();
+      const isAbout = source === 'about';
+      collectCurrentTeamInputs(isAbout ? 'aboutTeamMembersList' : 'teamMembersList');
+
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
       if (raw) {
         try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
       }
 
+      const activeBadge = isAbout ? document.getElementById('about_team_badge') : document.getElementById('team_badge');
+      const activeTitle = isAbout ? document.getElementById('about_team_title') : document.getElementById('team_title');
+      const activeSubtitle = isAbout ? document.getElementById('about_team_subtitle') : document.getElementById('team_subtitle');
+
       siteData.teamHeader = {
-        badge: inputTeamBadge ? inputTeamBadge.value.trim() : defaultTeamHeader.badge,
-        title: inputTeamTitle ? inputTeamTitle.value.trim() : defaultTeamHeader.title,
-        subtitle: inputTeamSubtitle ? inputTeamSubtitle.value.trim() : defaultTeamHeader.subtitle
+        badge: activeBadge ? activeBadge.value.trim() : defaultTeamHeader.badge,
+        title: activeTitle ? activeTitle.value.trim() : defaultTeamHeader.title,
+        subtitle: activeSubtitle ? activeSubtitle.value.trim() : defaultTeamHeader.subtitle
       };
 
       siteData.team = currentTeamMembers;
 
       localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast(`✓ ${currentTeamMembers.length} Team Leaders saved! Changes are immediately live on the Homepage.`);
+
+      // Sync the inputs across both pages
+      const allBadges = [document.getElementById('team_badge'), document.getElementById('about_team_badge')];
+      allBadges.forEach(b => { if (b) b.value = siteData.teamHeader.badge; });
+      const allTitles = [document.getElementById('team_title'), document.getElementById('about_team_title')];
+      allTitles.forEach(t => { if (t) t.value = siteData.teamHeader.title; });
+      const allSubs = [document.getElementById('team_subtitle'), document.getElementById('about_team_subtitle')];
+      allSubs.forEach(s => { if (s) s.value = siteData.teamHeader.subtitle; });
+
+      renderTeamCards();
+
+      const pageMsg = isAbout ? 'About Us Page and Homepage' : 'Homepage and About Us Page';
+      showToast(`✓ ${currentTeamMembers.length} Team Leaders saved! Live sync updated across ${pageMsg}.`);
     } catch (e) {
       console.error('Error saving team data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
@@ -1220,33 +1322,52 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function resetTeamDefaults() {
-    if (confirm('Reset Section 7 (Team Members) back to original website defaults?')) {
-      if (inputTeamBadge) inputTeamBadge.value = defaultTeamHeader.badge;
-      if (inputTeamTitle) inputTeamTitle.value = defaultTeamHeader.title;
-      if (inputTeamSubtitle) inputTeamSubtitle.value = defaultTeamHeader.subtitle;
+    if (confirm('Reset Team Members back to original website defaults?')) {
+      const allBadges = [document.getElementById('team_badge'), document.getElementById('about_team_badge')];
+      allBadges.forEach(b => { if (b) b.value = defaultTeamHeader.badge; });
+      const allTitles = [document.getElementById('team_title'), document.getElementById('about_team_title')];
+      allTitles.forEach(t => { if (t) t.value = defaultTeamHeader.title; });
+      const allSubs = [document.getElementById('team_subtitle'), document.getElementById('about_team_subtitle')];
+      allSubs.forEach(s => { if (s) s.value = defaultTeamHeader.subtitle; });
 
       currentTeamMembers = defaultTeamMembers.map(m => ({ ...m }));
       renderTeamCards();
       saveTeamData();
-      showToast('↺ Section 7 reset to original website defaults.');
+      showToast('↺ Team members reset to original website defaults.');
     }
   }
 
+  // Home Page Section 7 buttons
   const teamForm = document.getElementById('teamEditorForm');
-  if (teamForm) teamForm.addEventListener('submit', (e) => { e.preventDefault(); saveTeamData(); });
+  if (teamForm) teamForm.addEventListener('submit', (e) => { e.preventDefault(); saveTeamData('home'); });
   const btnSaveTeam = document.getElementById('btnSaveTeam');
-  if (btnSaveTeam) btnSaveTeam.addEventListener('click', saveTeamData);
+  if (btnSaveTeam) btnSaveTeam.addEventListener('click', () => saveTeamData('home'));
   const btnSaveTeamTop = document.getElementById('btnSaveTeamTop');
-  if (btnSaveTeamTop) btnSaveTeamTop.addEventListener('click', saveTeamData);
+  if (btnSaveTeamTop) btnSaveTeamTop.addEventListener('click', () => saveTeamData('home'));
   const btnResetTeam = document.getElementById('btnResetTeam');
   if (btnResetTeam) btnResetTeam.addEventListener('click', resetTeamDefaults);
 
   const btnAddTeamMember = document.getElementById('btnAddTeamMember');
-  if (btnAddTeamMember) btnAddTeamMember.addEventListener('click', addTeamMember);
+  if (btnAddTeamMember) btnAddTeamMember.addEventListener('click', () => addTeamMember('home'));
   const btnAddNewTeamTop = document.getElementById('btnAddNewTeamTop');
-  if (btnAddNewTeamTop) btnAddNewTeamTop.addEventListener('click', addTeamMember);
+  if (btnAddNewTeamTop) btnAddNewTeamTop.addEventListener('click', () => addTeamMember('home'));
   const btnAddTeamMemberBottom = document.getElementById('btnAddTeamMemberBottom');
-  if (btnAddTeamMemberBottom) btnAddTeamMemberBottom.addEventListener('click', addTeamMember);
+  if (btnAddTeamMemberBottom) btnAddTeamMemberBottom.addEventListener('click', () => addTeamMember('home'));
+
+  // About Page Section 4 buttons
+  const aboutTeamForm = document.getElementById('aboutTeamEditorForm');
+  if (aboutTeamForm) aboutTeamForm.addEventListener('submit', (e) => { e.preventDefault(); saveTeamData('about'); });
+  const btnSaveAboutTeamTop = document.getElementById('btnSaveAboutTeamTop');
+  if (btnSaveAboutTeamTop) btnSaveAboutTeamTop.addEventListener('click', () => saveTeamData('about'));
+  const btnResetAboutTeam = document.getElementById('btnResetAboutTeam');
+  if (btnResetAboutTeam) btnResetAboutTeam.addEventListener('click', resetTeamDefaults);
+
+  const btnAboutAddNewTeam = document.getElementById('btnAboutAddNewTeam');
+  if (btnAboutAddNewTeam) btnAboutAddNewTeam.addEventListener('click', () => addTeamMember('about'));
+  const btnAboutAddNewTeamTop = document.getElementById('btnAboutAddNewTeamTop');
+  if (btnAboutAddNewTeamTop) btnAboutAddNewTeamTop.addEventListener('click', () => addTeamMember('about'));
+  const btnAboutAddNewTeamBottom = document.getElementById('btnAboutAddNewTeamBottom');
+  if (btnAboutAddNewTeamBottom) btnAboutAddNewTeamBottom.addEventListener('click', () => addTeamMember('about'));
 
   // ==========================================================================
   // SECTION 8: CLIENT TESTIMONIALS (DYNAMIC REVIEWS)

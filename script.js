@@ -888,21 +888,48 @@ document.addEventListener('DOMContentLoaded', () => {
       // Team Section: Header & Dynamic Team Leaders
       if (data.teamHeader) {
         const th = data.teamHeader;
-        const b = document.querySelector('.kfs-team-badge span:not(.kfs-team-badge-dot)');
-        if (b && th.badge) b.textContent = th.badge;
-        const t = document.querySelector('.kfs-team-title');
-        if (t && th.title) t.innerHTML = th.title;
-        const s = document.querySelector('.kfs-team-subtitle');
-        if (s && th.subtitle) s.textContent = th.subtitle;
+        const badges = document.querySelectorAll('.kfs-team-badge span:not(.kfs-team-badge-dot)');
+        badges.forEach(b => { if (th.badge) b.textContent = th.badge; });
+        const titles = document.querySelectorAll('.kfs-team-title');
+        titles.forEach(t => { if (th.title) t.innerHTML = th.title; });
+        const subtitles = document.querySelectorAll('.kfs-team-subtitle');
+        subtitles.forEach(s => { if (th.subtitle) s.textContent = th.subtitle; });
       }
 
       if (data.team && Array.isArray(data.team)) {
-        const teamGrid = document.querySelector('.kfs-team-grid');
-        if (teamGrid && data.team.length > 0) {
-          teamGrid.innerHTML = data.team.map(m => `
+        const teamGrids = document.querySelectorAll('.kfs-team-grid');
+        if (teamGrids.length > 0 && data.team.length > 0) {
+          const defaultTeamPhotos = {
+            'mr. kp sihag': 'assets/images/team/kp-sihag.jpg?v=4',
+            'kp sihag': 'assets/images/team/kp-sihag.jpg?v=4',
+            'mr. deepak kumar': 'assets/images/team/deepak-kumar.jpg?v=4',
+            'deepak kumar': 'assets/images/team/deepak-kumar.jpg?v=4',
+            'mr. ankit singh': 'assets/images/team/ankit-singh.jpg?v=4',
+            'ankit singh': 'assets/images/team/ankit-singh.jpg?v=4',
+            'mr. deepak singh': 'assets/images/team/deepak-singh.jpg?v=4',
+            'deepak singh': 'assets/images/team/deepak-singh.jpg?v=4',
+            'mr. bijender kumar': 'assets/images/team/bijender-kumar.jpg?v=4',
+            'bijender kumar': 'assets/images/team/bijender-kumar.jpg?v=4',
+            'mr. arvind sangwan': 'assets/images/team/arvind-sangwan.jpg?v=4',
+            'arvind sangwan': 'assets/images/team/arvind-sangwan.jpg?v=4',
+            'mr. pankaj singh': 'assets/images/team/pankaj-singh.jpg?v=4',
+            'pankaj singh': 'assets/images/team/pankaj-singh.jpg?v=4',
+            'team kfs': 'assets/images/team/team-kfs.jpg?v=4'
+          };
+          const renderedTeamHtml = data.team.map(m => {
+            const cleanName = (m.name || '').trim().toLowerCase();
+            let imgSrc = m.img && m.img.trim();
+            if (!imgSrc || (imgSrc.includes('team-kfs.jpg') && cleanName !== 'team kfs')) {
+              if (defaultTeamPhotos[cleanName]) {
+                imgSrc = defaultTeamPhotos[cleanName];
+              } else {
+                imgSrc = imgSrc || 'assets/images/team/team-kfs.jpg?v=4';
+              }
+            }
+            return `
             <div class="kfs-team-card">
               <div class="kfs-team-img-wrap">
-                <img src="${m.img || 'assets/images/team/team-kfs.jpg?v=3'}" alt="${m.name || 'Team Leader'} - ${m.role || ''}" class="kfs-team-img" loading="lazy">
+                <img src="${imgSrc}" alt="${m.name || 'Team Leader'} - ${m.role || ''}" class="kfs-team-img" loading="lazy">
                 <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <circle cx="18" cy="5" r="3"></circle>
@@ -917,8 +944,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 <h3 class="kfs-team-name">${m.name || ''}</h3>
                 <p class="kfs-team-role">${m.role || ''}</p>
               </div>
-            </div>
-          `).join('');
+            </div>`;
+          }).join('');
+          teamGrids.forEach(grid => { grid.innerHTML = renderedTeamHtml; });
         }
       }
 

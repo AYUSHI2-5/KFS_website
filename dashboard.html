@@ -91,7 +91,7 @@
             <span class="section-num">🛡️</span>
             <div class="section-info">
               <span class="section-name">About Us Page</span>
-              <span class="section-tag">about.html &bull; Company Story &amp; Perks</span>
+              <span class="section-tag">about.html &bull; 4 Sections Active</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -1995,10 +1995,10 @@
               <div>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                   <h1 class="page-title">About Us Page (about.html)</h1>
-                  <span class="page-sections-count-pill">3 Sections Active</span>
+                  <span class="page-sections-count-pill">4 Sections Active</span>
                 </div>
                 <p class="page-subtitle">
-                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, Mission &amp; Vision roadmap, and testing lab facilities.
+                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, Mission &amp; Vision roadmap, testing lab facilities, and group leadership members.
                 </p>
               </div>
             </div>
@@ -2025,6 +2025,7 @@
               <a href="#section-about-page-main" class="sec-pill active">1. Company Story &amp; Hero</a>
               <a href="#section-about-page-mv" class="sec-pill">2. Mission &amp; Vision</a>
               <a href="#section-about-page-lab" class="sec-pill">3. Testing Laboratory</a>
+              <a href="#section-about-page-team" class="sec-pill">4. Group Members</a>
             </div>
           </nav>
 
@@ -2690,6 +2691,128 @@
             </form>
 
           </div> <!-- /#section-about-page-lab -->
+
+          <!-- Section 4 Container: Talk To Our Group Members -->
+          <div class="home-section-block" id="section-about-page-team">
+            
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">👥 Talk To Our Group Members — Fourth Section of About Page</h2>
+                  <span class="location-badge">📍 Matches Website: about.html → Leadership &amp; Group Members Grid</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the badge, main heading, subtitle, and manage team leaders. You can edit existing members, add new team leaders dynamically, or remove members. Changes sync across both the About page and Homepage automatically.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="about.html#team" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnAboutAddNewTeamTop" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add Team Member</span>
+                </button>
+                <button type="button" id="btnSaveAboutTeamTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Team Members</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="aboutTeamEditorForm" class="editor-form">
+
+              <!-- Card 1: Section Headings -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Section Banner &amp; Headings</h3>
+                    <p class="form-card-subtitle">Edit the badge tag, main heading, and narrative subtitle displayed above the team grid</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="about_team_badge" class="form-label">Section Badge / Tag</label>
+                    <input type="text" id="about_team_badge" class="form-input" value="A Young Team Powered by Passion, Driven by Purpose" required>
+                    <span class="form-hint">Appears in the rounded pill above the title</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_team_title" class="form-label">
+                      <span>Section Heading</span>
+                      <span class="badge-hint">(HTML allowed, e.g. &lt;span class="kfs-text-forest"&gt;)</span>
+                    </label>
+                    <input type="text" id="about_team_title" class="form-input" value="Talk To Our &lt;span class=&quot;kfs-text-forest&quot;&gt;Group Members&lt;/span&gt;" required>
+                    <span class="form-hint">Highlighted words turn forest green</span>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                  <label for="about_team_subtitle" class="form-label">Section Subtitle / Description</label>
+                  <textarea id="about_team_subtitle" class="form-textarea" rows="2" required>Meet the leadership, fabrication heads, and field operations managers securing perimeter projects pan-India.</textarea>
+                </div>
+              </div>
+
+              <!-- Card 2: Team Members List & Add Button -->
+              <div class="form-card">
+                <div class="form-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                  <div>
+                    <h3 class="form-card-title">2. Team Leaders &amp; Executive Members</h3>
+                    <p class="form-card-subtitle">Edit member names, roles, and photos. Click the button to add new team leaders dynamically.</p>
+                  </div>
+                  <button type="button" id="btnAboutAddNewTeam" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);white-space:nowrap;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>+ Add New Team Leader</span>
+                  </button>
+                </div>
+
+                <!-- Dynamic Team Member Cards Container -->
+                <div id="aboutTeamMembersList" class="steps-grid-container">
+                  <!-- Rendered dynamically by JavaScript -->
+                </div>
+              </div>
+
+              <!-- Bottom Save Action Bar -->
+              <div class="form-bottom-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <button type="button" id="btnAboutAddNewTeamBottom" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add Another Team Leader</span>
+                </button>
+
+                <div style="display:flex; gap:12px;">
+                  <button type="button" id="btnResetAboutTeam" class="dash-btn btn-ghost">Reset to Defaults</button>
+                  <button type="submit" class="dash-btn btn-primary btn-lg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                      <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                      <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    <span>Save Team Members</span>
+                  </button>
+                </div>
+              </div>
+
+            </form>
+
+          </div> <!-- /#section-about-page-team -->
 
         </div> <!-- /#page-about -->
 
