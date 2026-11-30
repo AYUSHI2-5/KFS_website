@@ -1995,10 +1995,10 @@
               <div>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                   <h1 class="page-title">About Us Page (about.html)</h1>
-                  <span class="page-sections-count-pill">2 Sections Active</span>
+                  <span class="page-sections-count-pill">3 Sections Active</span>
                 </div>
                 <p class="page-subtitle">
-                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, and Mission &amp; Vision roadmap.
+                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, Mission &amp; Vision roadmap, and testing lab facilities.
                 </p>
               </div>
             </div>
@@ -2024,6 +2024,7 @@
             <div class="page-section-pills">
               <a href="#section-about-page-main" class="sec-pill active">1. Company Story &amp; Hero</a>
               <a href="#section-about-page-mv" class="sec-pill">2. Mission &amp; Vision</a>
+              <a href="#section-about-page-lab" class="sec-pill">3. Testing Laboratory</a>
             </div>
           </nav>
 
@@ -2459,6 +2460,236 @@
             </form>
 
           </div> <!-- /#section-about-page-mv -->
+
+          <!-- Section 3 Container: Testing Laboratory -->
+          <div class="home-section-block" id="section-about-page-lab">
+            
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🔬 Testing Laboratory — Third Section of About Page</h2>
+                  <span class="location-badge">📍 Matches Website: about.html → World-Class Testing Laboratory</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the section headline, eyebrow badge, subtitle, and all 3 testing lab facility cards (Material Hardness, Tensile Strength, and Salt Spray Testing) with their metallurgical assurance statement.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="about.html#testing-lab" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveLabTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Testing Lab</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="labEditorForm" class="editor-form">
+
+              <!-- Card 1: Banner Headings -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Section Banner &amp; Headings</h3>
+                    <p class="form-card-subtitle">Badge, headline, and explanatory subtitle</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="lab_badge" class="form-label">Category Eyebrow Badge</label>
+                    <input type="text" id="lab_badge" class="form-input" value="Engineering Trust. Testing Strength." required>
+                    <span class="form-hint">Appears in gold pill with dot indicator</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="lab_title" class="form-label">
+                      <span>Section Main Heading</span>
+                      <span class="badge-hint">(HTML allowed, e.g. &lt;span class="kfs-text-forest"&gt;)</span>
+                    </label>
+                    <input type="text" id="lab_title" class="form-input" value="KFS World-Class &lt;span class=&quot;kfs-text-forest&quot;&gt;Testing Laboratory&lt;/span&gt;" required>
+                    <span class="form-hint">Highlighted words turn forest green</span>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 10px;">
+                  <label for="lab_subtitle" class="form-label">Section Subtitle Narrative</label>
+                  <textarea id="lab_subtitle" class="form-textarea" rows="2" required>Every coil of high-tensile wire, every galvanized post, and every security clamp undergoes rigorous metallurgical and tensile testing in our in-house lab before dispatch.</textarea>
+                </div>
+              </div>
+
+              <!-- Card 2: 3 Testing Lab Facility Cards -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">2. All 3 Testing Lab Facility Cards</h3>
+                    <p class="form-card-subtitle">Facility tag, caption, test name, measured properties, customer value, and certification</p>
+                  </div>
+                </div>
+
+                <div class="steps-grid-container">
+
+                  <!-- Facility 1: Material Hardness -->
+                  <div class="step-card-item">
+                    <div class="step-card-header">
+                      <span class="step-badge-pill">Facility 01</span>
+                      <span class="step-icon-tag">Hardness Testing</span>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="lab_c1_tag" class="form-label">Photo Badge Tag</label>
+                        <input type="text" id="lab_c1_tag" class="form-input" value="Lab Facility 01" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="lab_c1_caption" class="form-label">Photo Caption</label>
+                        <input type="text" id="lab_c1_caption" class="form-input" value="Hardness Testing at KFS Lab" required>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c1_name" class="form-label">Test Name</label>
+                      <input type="text" id="lab_c1_name" class="form-input" value="Material Hardness Testing:" required>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c1_measure" class="form-label">What We Measure</label>
+                      <textarea id="lab_c1_measure" class="form-textarea" rows="2" required>Structural integrity, structural density, and resistance to deformation.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c1_benefit" class="form-label">Why It Matters To You</label>
+                      <textarea id="lab_c1_benefit" class="form-textarea" rows="2" required>Ensures KFS posts, gates, and couplers do not bend, crack, or warp under heavy tension or physical pressure.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c1_cert" class="form-label">Verification Tag</label>
+                      <input type="text" id="lab_c1_cert" class="form-input" value="✓ BIS Standard Verified" required>
+                    </div>
+                  </div>
+
+                  <!-- Facility 2: Tensile Strength -->
+                  <div class="step-card-item">
+                    <div class="step-card-header">
+                      <span class="step-badge-pill">Facility 02</span>
+                      <span class="step-icon-tag">UTM Tensile Testing</span>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="lab_c2_tag" class="form-label">Photo Badge Tag</label>
+                        <input type="text" id="lab_c2_tag" class="form-input" value="Lab Facility 02" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="lab_c2_caption" class="form-label">Photo Caption</label>
+                        <input type="text" id="lab_c2_caption" class="form-input" value="Tensile Strenght Testing by UTM at KFS" required>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c2_name" class="form-label">Test Name</label>
+                      <input type="text" id="lab_c2_name" class="form-input" value="Tensile Strength Testing:" required>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c2_measure" class="form-label">What We Measure</label>
+                      <textarea id="lab_c2_measure" class="form-textarea" rows="2" required>Ultimate load capacity, breaking points, and wire elasticity</textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c2_benefit" class="form-label">Why It Matters To You</label>
+                      <textarea id="lab_c2_benefit" class="form-textarea" rows="2" required>Ensures that our high-tensile wire absorbs impact from heavy cattle or intruders without sagging or snapping.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c2_cert" class="form-label">Verification Tag</label>
+                      <input type="text" id="lab_c2_cert" class="form-input" value="✓ Heavy Cattle Impact Certified" required>
+                    </div>
+                  </div>
+
+                  <!-- Facility 3: Salt Spray Testing -->
+                  <div class="step-card-item">
+                    <div class="step-card-header">
+                      <span class="step-badge-pill">Facility 03</span>
+                      <span class="step-icon-tag">Salt Spray Testing</span>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="lab_c3_tag" class="form-label">Photo Badge Tag</label>
+                        <input type="text" id="lab_c3_tag" class="form-input" value="Lab Facility 03" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="lab_c3_caption" class="form-label">Photo Caption</label>
+                        <input type="text" id="lab_c3_caption" class="form-input" value="KFS : Salt Spray Testing Facility" required>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c3_name" class="form-label">Test Name</label>
+                      <input type="text" id="lab_c3_name" class="form-input" value="Accelerated Salt Spray Testing:" required>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c3_measure" class="form-label">What We Measure</label>
+                      <textarea id="lab_c3_measure" class="form-textarea" rows="2" required>Long-term corrosion resistance, zinc-coating lifespan, and rust proofing.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c3_benefit" class="form-label">Why It Matters To You</label>
+                      <textarea id="lab_c3_benefit" class="form-textarea" rows="2" required>Replicates years of harsh monsoons, high coastal humidity, and farm chemical exposure to ensure decades of rust-free life.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="lab_c3_cert" class="form-label">Verification Tag</label>
+                      <input type="text" id="lab_c3_cert" class="form-input" value="✓ Multi-Decade Anti-Rust Guarantee" required>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Card 3: Quality Guarantee Bottom Bar -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">3. Bottom Quality Assurance Strip</h3>
+                    <p class="form-card-subtitle">Green shield assurance message displayed beneath the testing cards</p>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="lab_guarantee_text" class="form-label">Quality Assurance Statement</label>
+                  <textarea id="lab_guarantee_text" class="form-textarea" rows="2" required>Every dispatch includes certified test reports for tensile yield strength and heavy zinc coating consistency.</textarea>
+                  <span class="form-hint">Prefix "KFS Metallurgical Quality Assurance:" is automatically retained</span>
+                </div>
+              </div>
+
+              <!-- Bottom Save Bar -->
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetLab" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Testing Lab</span>
+                </button>
+              </div>
+
+            </form>
+
+          </div> <!-- /#section-about-page-lab -->
 
         </div> <!-- /#page-about -->
 

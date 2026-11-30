@@ -2100,6 +2100,174 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetMv = document.getElementById('btnResetMv');
   if (btnResetMv) btnResetMv.addEventListener('click', resetMissionVisionDefaults);
 
+  // ==========================================================================
+  // PAGE 2, SECTION 3: WORLD-CLASS TESTING LABORATORY (about.html)
+  // ==========================================================================
+  const defaultTestingLab = {
+    badge: 'Engineering Trust. Testing Strength.',
+    title: 'KFS World-Class <span class="kfs-text-forest">Testing Laboratory</span>',
+    subtitle: 'Every coil of high-tensile wire, every galvanized post, and every security clamp undergoes rigorous metallurgical and tensile testing in our in-house lab before dispatch.',
+    c1Tag: 'Lab Facility 01',
+    c1Caption: 'Hardness Testing at KFS Lab',
+    c1Name: 'Material Hardness Testing:',
+    c1Measure: 'Structural integrity, structural density, and resistance to deformation.',
+    c1Benefit: 'Ensures KFS posts, gates, and couplers do not bend, crack, or warp under heavy tension or physical pressure.',
+    c1Cert: '✓ BIS Standard Verified',
+    c2Tag: 'Lab Facility 02',
+    c2Caption: 'Tensile Strenght Testing by UTM at KFS',
+    c2Name: 'Tensile Strength Testing:',
+    c2Measure: 'Ultimate load capacity, breaking points, and wire elasticity',
+    c2Benefit: 'Ensures that our high-tensile wire absorbs impact from heavy cattle or intruders without sagging or snapping.',
+    c2Cert: '✓ Heavy Cattle Impact Certified',
+    c3Tag: 'Lab Facility 03',
+    c3Caption: 'KFS : Salt Spray Testing Facility',
+    c3Name: 'Accelerated Salt Spray Testing:',
+    c3Measure: 'Long-term corrosion resistance, zinc-coating lifespan, and rust proofing.',
+    c3Benefit: 'Replicates years of harsh monsoons, high coastal humidity, and farm chemical exposure to ensure decades of rust-free life.',
+    c3Cert: '✓ Multi-Decade Anti-Rust Guarantee',
+    guarantee: 'Every dispatch includes certified test reports for tensile yield strength and heavy zinc coating consistency.'
+  };
+
+  const inpLabBadge = document.getElementById('lab_badge');
+  const inpLabTitle = document.getElementById('lab_title');
+  const inpLabSubtitle = document.getElementById('lab_subtitle');
+  const inpLabC1Tag = document.getElementById('lab_c1_tag');
+  const inpLabC1Caption = document.getElementById('lab_c1_caption');
+  const inpLabC1Name = document.getElementById('lab_c1_name');
+  const inpLabC1Measure = document.getElementById('lab_c1_measure');
+  const inpLabC1Benefit = document.getElementById('lab_c1_benefit');
+  const inpLabC1Cert = document.getElementById('lab_c1_cert');
+  const inpLabC2Tag = document.getElementById('lab_c2_tag');
+  const inpLabC2Caption = document.getElementById('lab_c2_caption');
+  const inpLabC2Name = document.getElementById('lab_c2_name');
+  const inpLabC2Measure = document.getElementById('lab_c2_measure');
+  const inpLabC2Benefit = document.getElementById('lab_c2_benefit');
+  const inpLabC2Cert = document.getElementById('lab_c2_cert');
+  const inpLabC3Tag = document.getElementById('lab_c3_tag');
+  const inpLabC3Caption = document.getElementById('lab_c3_caption');
+  const inpLabC3Name = document.getElementById('lab_c3_name');
+  const inpLabC3Measure = document.getElementById('lab_c3_measure');
+  const inpLabC3Benefit = document.getElementById('lab_c3_benefit');
+  const inpLabC3Cert = document.getElementById('lab_c3_cert');
+  const inpLabGuarantee = document.getElementById('lab_guarantee_text');
+
+  function loadTestingLabData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let lab = { ...defaultTestingLab };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.testingLab) {
+          lab = { ...lab, ...parsed.testingLab };
+        }
+      }
+
+      if (inpLabBadge) inpLabBadge.value = lab.badge || '';
+      if (inpLabTitle) inpLabTitle.value = lab.title || '';
+      if (inpLabSubtitle) inpLabSubtitle.value = lab.subtitle || '';
+
+      if (inpLabC1Tag) inpLabC1Tag.value = lab.c1Tag || '';
+      if (inpLabC1Caption) inpLabC1Caption.value = lab.c1Caption || '';
+      if (inpLabC1Name) inpLabC1Name.value = lab.c1Name || '';
+      if (inpLabC1Measure) inpLabC1Measure.value = lab.c1Measure || '';
+      if (inpLabC1Benefit) inpLabC1Benefit.value = lab.c1Benefit || '';
+      if (inpLabC1Cert) inpLabC1Cert.value = lab.c1Cert || '';
+
+      if (inpLabC2Tag) inpLabC2Tag.value = lab.c2Tag || '';
+      if (inpLabC2Caption) inpLabC2Caption.value = lab.c2Caption || '';
+      if (inpLabC2Name) inpLabC2Name.value = lab.c2Name || '';
+      if (inpLabC2Measure) inpLabC2Measure.value = lab.c2Measure || '';
+      if (inpLabC2Benefit) inpLabC2Benefit.value = lab.c2Benefit || '';
+      if (inpLabC2Cert) inpLabC2Cert.value = lab.c2Cert || '';
+
+      if (inpLabC3Tag) inpLabC3Tag.value = lab.c3Tag || '';
+      if (inpLabC3Caption) inpLabC3Caption.value = lab.c3Caption || '';
+      if (inpLabC3Name) inpLabC3Name.value = lab.c3Name || '';
+      if (inpLabC3Measure) inpLabC3Measure.value = lab.c3Measure || '';
+      if (inpLabC3Benefit) inpLabC3Benefit.value = lab.c3Benefit || '';
+      if (inpLabC3Cert) inpLabC3Cert.value = lab.c3Cert || '';
+
+      if (inpLabGuarantee) inpLabGuarantee.value = lab.guarantee || '';
+    } catch (e) {
+      console.error('Error loading testing lab data:', e);
+    }
+  }
+
+  function saveTestingLabData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+
+      siteData.testingLab = {
+        badge: inpLabBadge ? inpLabBadge.value.trim() : defaultTestingLab.badge,
+        title: inpLabTitle ? inpLabTitle.value.trim() : defaultTestingLab.title,
+        subtitle: inpLabSubtitle ? inpLabSubtitle.value.trim() : defaultTestingLab.subtitle,
+        c1Tag: inpLabC1Tag ? inpLabC1Tag.value.trim() : defaultTestingLab.c1Tag,
+        c1Caption: inpLabC1Caption ? inpLabC1Caption.value.trim() : defaultTestingLab.c1Caption,
+        c1Name: inpLabC1Name ? inpLabC1Name.value.trim() : defaultTestingLab.c1Name,
+        c1Measure: inpLabC1Measure ? inpLabC1Measure.value.trim() : defaultTestingLab.c1Measure,
+        c1Benefit: inpLabC1Benefit ? inpLabC1Benefit.value.trim() : defaultTestingLab.c1Benefit,
+        c1Cert: inpLabC1Cert ? inpLabC1Cert.value.trim() : defaultTestingLab.c1Cert,
+        c2Tag: inpLabC2Tag ? inpLabC2Tag.value.trim() : defaultTestingLab.c2Tag,
+        c2Caption: inpLabC2Caption ? inpLabC2Caption.value.trim() : defaultTestingLab.c2Caption,
+        c2Name: inpLabC2Name ? inpLabC2Name.value.trim() : defaultTestingLab.c2Name,
+        c2Measure: inpLabC2Measure ? inpLabC2Measure.value.trim() : defaultTestingLab.c2Measure,
+        c2Benefit: inpLabC2Benefit ? inpLabC2Benefit.value.trim() : defaultTestingLab.c2Benefit,
+        c2Cert: inpLabC2Cert ? inpLabC2Cert.value.trim() : defaultTestingLab.c2Cert,
+        c3Tag: inpLabC3Tag ? inpLabC3Tag.value.trim() : defaultTestingLab.c3Tag,
+        c3Caption: inpLabC3Caption ? inpLabC3Caption.value.trim() : defaultTestingLab.c3Caption,
+        c3Name: inpLabC3Name ? inpLabC3Name.value.trim() : defaultTestingLab.c3Name,
+        c3Measure: inpLabC3Measure ? inpLabC3Measure.value.trim() : defaultTestingLab.c3Measure,
+        c3Benefit: inpLabC3Benefit ? inpLabC3Benefit.value.trim() : defaultTestingLab.c3Benefit,
+        c3Cert: inpLabC3Cert ? inpLabC3Cert.value.trim() : defaultTestingLab.c3Cert,
+        guarantee: inpLabGuarantee ? inpLabGuarantee.value.trim() : defaultTestingLab.guarantee
+      };
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Testing Laboratory saved! Changes are immediately live on about.html.');
+    } catch (e) {
+      console.error('Error saving testing lab data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetTestingLabDefaults() {
+    if (confirm('Reset Testing Laboratory back to original website defaults?')) {
+      if (inpLabBadge) inpLabBadge.value = defaultTestingLab.badge;
+      if (inpLabTitle) inpLabTitle.value = defaultTestingLab.title;
+      if (inpLabSubtitle) inpLabSubtitle.value = defaultTestingLab.subtitle;
+      if (inpLabC1Tag) inpLabC1Tag.value = defaultTestingLab.c1Tag;
+      if (inpLabC1Caption) inpLabC1Caption.value = defaultTestingLab.c1Caption;
+      if (inpLabC1Name) inpLabC1Name.value = defaultTestingLab.c1Name;
+      if (inpLabC1Measure) inpLabC1Measure.value = defaultTestingLab.c1Measure;
+      if (inpLabC1Benefit) inpLabC1Benefit.value = defaultTestingLab.c1Benefit;
+      if (inpLabC1Cert) inpLabC1Cert.value = defaultTestingLab.c1Cert;
+      if (inpLabC2Tag) inpLabC2Tag.value = defaultTestingLab.c2Tag;
+      if (inpLabC2Caption) inpLabC2Caption.value = defaultTestingLab.c2Caption;
+      if (inpLabC2Name) inpLabC2Name.value = defaultTestingLab.c2Name;
+      if (inpLabC2Measure) inpLabC2Measure.value = defaultTestingLab.c2Measure;
+      if (inpLabC2Benefit) inpLabC2Benefit.value = defaultTestingLab.c2Benefit;
+      if (inpLabC2Cert) inpLabC2Cert.value = defaultTestingLab.c2Cert;
+      if (inpLabC3Tag) inpLabC3Tag.value = defaultTestingLab.c3Tag;
+      if (inpLabC3Caption) inpLabC3Caption.value = defaultTestingLab.c3Caption;
+      if (inpLabC3Name) inpLabC3Name.value = defaultTestingLab.c3Name;
+      if (inpLabC3Measure) inpLabC3Measure.value = defaultTestingLab.c3Measure;
+      if (inpLabC3Benefit) inpLabC3Benefit.value = defaultTestingLab.c3Benefit;
+      if (inpLabC3Cert) inpLabC3Cert.value = defaultTestingLab.c3Cert;
+      if (inpLabGuarantee) inpLabGuarantee.value = defaultTestingLab.guarantee;
+
+      saveTestingLabData();
+      showToast('↺ Testing Laboratory reset to original website defaults.');
+    }
+  }
+
+  const labForm = document.getElementById('labEditorForm');
+  if (labForm) labForm.addEventListener('submit', (e) => { e.preventDefault(); saveTestingLabData(); });
+  const btnSaveLabTop = document.getElementById('btnSaveLabTop');
+  if (btnSaveLabTop) btnSaveLabTop.addEventListener('click', saveTestingLabData);
+  const btnResetLab = document.getElementById('btnResetLab');
+  if (btnResetLab) btnResetLab.addEventListener('click', resetTestingLabDefaults);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
@@ -2112,4 +2280,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadArticlesData();
   loadAboutPageData();
   loadMissionVisionData();
+  loadTestingLabData();
 });

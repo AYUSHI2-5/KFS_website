@@ -1200,6 +1200,64 @@ document.addEventListener('DOMContentLoaded', () => {
         if (vP3D && mv.visionP3Desc) vP3D.textContent = mv.visionP3Desc;
       }
 
+      // World-Class Testing Laboratory Section (about.html)
+      if (data.testingLab) {
+        const lab = data.testingLab;
+
+        const lBadge = document.getElementById('labSectionBadge');
+        if (lBadge && lab.badge) lBadge.textContent = lab.badge;
+        const lTitle = document.getElementById('labSectionTitle');
+        if (lTitle && lab.title) lTitle.innerHTML = lab.title;
+        const lSub = document.getElementById('labSectionSubtitle');
+        if (lSub && lab.subtitle) lSub.textContent = lab.subtitle;
+
+        // Card 1
+        const c1Tag = document.getElementById('labCard1Tag');
+        if (c1Tag && lab.c1Tag) c1Tag.textContent = lab.c1Tag;
+        const c1Cap = document.getElementById('labCard1Caption');
+        if (c1Cap && lab.c1Caption) c1Cap.textContent = lab.c1Caption;
+        const c1Name = document.getElementById('labCard1Name');
+        if (c1Name && lab.c1Name) c1Name.textContent = lab.c1Name;
+        const c1Meas = document.getElementById('labCard1Measure');
+        if (c1Meas && lab.c1Measure) c1Meas.textContent = lab.c1Measure;
+        const c1Ben = document.getElementById('labCard1Benefit');
+        if (c1Ben && lab.c1Benefit) c1Ben.textContent = lab.c1Benefit;
+        const c1Cert = document.getElementById('labCard1Cert');
+        if (c1Cert && lab.c1Cert) c1Cert.textContent = lab.c1Cert;
+
+        // Card 2
+        const c2Tag = document.getElementById('labCard2Tag');
+        if (c2Tag && lab.c2Tag) c2Tag.textContent = lab.c2Tag;
+        const c2Cap = document.getElementById('labCard2Caption');
+        if (c2Cap && lab.c2Caption) c2Cap.textContent = lab.c2Caption;
+        const c2Name = document.getElementById('labCard2Name');
+        if (c2Name && lab.c2Name) c2Name.textContent = lab.c2Name;
+        const c2Meas = document.getElementById('labCard2Measure');
+        if (c2Meas && lab.c2Measure) c2Meas.textContent = lab.c2Measure;
+        const c2Ben = document.getElementById('labCard2Benefit');
+        if (c2Ben && lab.c2Benefit) c2Ben.textContent = lab.c2Benefit;
+        const c2Cert = document.getElementById('labCard2Cert');
+        if (c2Cert && lab.c2Cert) c2Cert.textContent = lab.c2Cert;
+
+        // Card 3
+        const c3Tag = document.getElementById('labCard3Tag');
+        if (c3Tag && lab.c3Tag) c3Tag.textContent = lab.c3Tag;
+        const c3Cap = document.getElementById('labCard3Caption');
+        if (c3Cap && lab.c3Caption) c3Cap.textContent = lab.c3Caption;
+        const c3Name = document.getElementById('labCard3Name');
+        if (c3Name && lab.c3Name) c3Name.textContent = lab.c3Name;
+        const c3Meas = document.getElementById('labCard3Measure');
+        if (c3Meas && lab.c3Measure) c3Meas.textContent = lab.c3Measure;
+        const c3Ben = document.getElementById('labCard3Benefit');
+        if (c3Ben && lab.c3Benefit) c3Ben.textContent = lab.c3Benefit;
+        const c3Cert = document.getElementById('labCard3Cert');
+        if (c3Cert && lab.c3Cert) c3Cert.textContent = lab.c3Cert;
+
+        // Guarantee
+        const guar = document.getElementById('labGuaranteeText');
+        if (guar && lab.guarantee) guar.textContent = lab.guarantee;
+      }
+
       // Footer
       if (data.footer) {
         const f = data.footer;
