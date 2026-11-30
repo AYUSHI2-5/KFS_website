@@ -1208,6 +1208,243 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAddTeamMemberBottom = document.getElementById('btnAddTeamMemberBottom');
   if (btnAddTeamMemberBottom) btnAddTeamMemberBottom.addEventListener('click', addTeamMember);
 
+  // ==========================================================================
+  // SECTION 8: CLIENT TESTIMONIALS (DYNAMIC REVIEWS)
+  // ==========================================================================
+  const defaultTestimonialsHeader = {
+    badge: 'Client Testimonials',
+    title: 'What They\'re <span class="kfs-text-forest">Talking?</span>',
+    desc: 'Direct feedback from verified farmers and property owners who protected their lands with KFS Turnkey Fencing.'
+  };
+
+  const defaultTestimonials = [
+    {
+      name: 'Jasbir Singh',
+      role: '🌾 Farmer (Punjab)',
+      avatar: 'assets/images/testimonials/jasbir-singh.png',
+      stars: 5,
+      quote: 'Kisaan Fencing Solutions is very professional company which first understand your boundary requirement and give you best suggestions at very less price as compared to market. Best thing they come with full preparation and install the boundary structure very fast and you don\'t need to do anything.',
+      tag: 'Fast Turnkey Installation • Unbeatable Rates'
+    },
+    {
+      name: 'Kuldeep Singh',
+      role: '🚜 Farmer (Haryana)',
+      avatar: 'assets/images/testimonials/kuldeep-singh.png',
+      stars: 5,
+      quote: 'Kisaan Fencing Solutions is the only company which truly understand the requirement of farmers and provide the strong Chain Link Fence or Barbed Wire structure as per the requirement. I am very happy by their professionalism and their boundary solutions services. The rates are also very less as compared to other service providers. Best thing also provide support in case you need in future which no other company provide in India. Visit their factory where all the boundary models are installed for the better understanding of customers.',
+      tag: 'Strong Chain Link & Barbed Wire • Long-term Support'
+    }
+  ];
+
+  let currentTestimonials = [];
+
+  const inputTestiBadge = document.getElementById('testi_badge');
+  const inputTestiTitle = document.getElementById('testi_title');
+  const inputTestiDesc = document.getElementById('testi_desc');
+  const testimonialsContainer = document.getElementById('testimonialsList');
+
+  function renderTestimonialCards() {
+    if (!testimonialsContainer) return;
+    testimonialsContainer.innerHTML = '';
+
+    currentTestimonials.forEach((testi, index) => {
+      const card = document.createElement('div');
+      card.className = 'form-sub-card step-card-item testimonial-card-item';
+      card.dataset.index = index;
+
+      card.innerHTML = `
+        <div class="step-card-header">
+          <span class="step-badge-pill">Review #${String(index + 1).padStart(2, '0')}</span>
+          <button type="button" class="btn-remove-member btn-remove-testi" data-index="${index}" title="Remove this review">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Remove</span>
+          </button>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Client Name</label>
+            <input type="text" class="form-input testi-name" value="${escapeHtml(testi.name || '')}" placeholder="e.g. Jasbir Singh" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role &amp; Location</label>
+            <input type="text" class="form-input testi-role" value="${escapeHtml(testi.role || '')}" placeholder="e.g. 🌾 Farmer (Punjab)" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Avatar Image URL or Path</label>
+            <input type="text" class="form-input testi-avatar" value="${escapeHtml(testi.avatar || '')}" placeholder="assets/images/testimonials/name.png" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rating (Stars)</label>
+            <select class="form-input testi-stars">
+              <option value="5" ${Number(testi.stars || 5) === 5 ? 'selected' : ''}>⭐⭐⭐⭐⭐ (5 Stars)</option>
+              <option value="4" ${Number(testi.stars) === 4 ? 'selected' : ''}>⭐⭐⭐⭐ (4 Stars)</option>
+              <option value="3" ${Number(testi.stars) === 3 ? 'selected' : ''}>⭐⭐⭐ (3 Stars)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Client Testimonial Quote</label>
+          <textarea class="form-textarea testi-quote" rows="4" placeholder="Client feedback text..." required>${escapeHtml(testi.quote || '')}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bottom Tagline / Highlight Pill</label>
+          <input type="text" class="form-input testi-tag" value="${escapeHtml(testi.tag || '')}" placeholder="e.g. Fast Turnkey Installation • Unbeatable Rates" required>
+        </div>
+      `;
+
+      testimonialsContainer.appendChild(card);
+    });
+
+    // Wire remove buttons
+    const removeBtns = testimonialsContainer.querySelectorAll('.btn-remove-testi');
+    removeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        removeTestimonial(idx);
+      });
+    });
+  }
+
+  function collectCurrentTestimonialInputs() {
+    if (!testimonialsContainer) return;
+    const cards = testimonialsContainer.querySelectorAll('.testimonial-card-item');
+    const updated = [];
+    cards.forEach(card => {
+      const nameInp = card.querySelector('.testi-name');
+      const roleInp = card.querySelector('.testi-role');
+      const avatarInp = card.querySelector('.testi-avatar');
+      const starsInp = card.querySelector('.testi-stars');
+      const quoteInp = card.querySelector('.testi-quote');
+      const tagInp = card.querySelector('.testi-tag');
+      updated.push({
+        name: nameInp ? nameInp.value.trim() : '',
+        role: roleInp ? roleInp.value.trim() : '',
+        avatar: avatarInp ? avatarInp.value.trim() : '',
+        stars: starsInp ? parseInt(starsInp.value, 10) || 5 : 5,
+        quote: quoteInp ? quoteInp.value.trim() : '',
+        tag: tagInp ? tagInp.value.trim() : ''
+      });
+    });
+    if (updated.length > 0) currentTestimonials = updated;
+  }
+
+  function addTestimonial() {
+    collectCurrentTestimonialInputs();
+    currentTestimonials.push({
+      name: 'New Client Name',
+      role: '🌾 Farmer (Rajasthan)',
+      avatar: 'assets/images/testimonials/jasbir-singh.png',
+      stars: 5,
+      quote: 'Great turnkey fencing service by Kisaan Fencing Solutions. High quality wire mesh and fast on-site execution.',
+      tag: 'Excellent Quality • Pan-India Installation'
+    });
+    renderTestimonialCards();
+    showToast('+ New Testimonial added! Fill in their details and click Save.');
+
+    const lastCard = testimonialsContainer.lastElementChild;
+    if (lastCard) {
+      lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const nameInput = lastCard.querySelector('.testi-name');
+      if (nameInput) { nameInput.focus(); nameInput.select(); }
+    }
+  }
+
+  function removeTestimonial(index) {
+    collectCurrentTestimonialInputs();
+    const name = currentTestimonials[index]?.name || 'this review';
+    if (confirm(`Remove testimonial from "${name}"?`)) {
+      currentTestimonials.splice(index, 1);
+      renderTestimonialCards();
+      showToast('✓ Testimonial removed. Remember to click "Save Testimonials".');
+    }
+  }
+
+  function loadTestimonialsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let header = { ...defaultTestimonialsHeader };
+      let list = defaultTestimonials.map(t => ({ ...t }));
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.testimonialsHeader) header = { ...header, ...parsed.testimonialsHeader };
+          if (Array.isArray(parsed.testimonials) && parsed.testimonials.length > 0) {
+            list = parsed.testimonials.map(t => ({ ...t }));
+          }
+        }
+      }
+
+      if (inputTestiBadge) inputTestiBadge.value = header.badge || '';
+      if (inputTestiTitle) inputTestiTitle.value = header.title || '';
+      if (inputTestiDesc) inputTestiDesc.value = header.desc || '';
+
+      currentTestimonials = list;
+      renderTestimonialCards();
+    } catch (e) {
+      console.error('Error loading testimonials data:', e);
+    }
+  }
+
+  function saveTestimonialsData() {
+    try {
+      collectCurrentTestimonialInputs();
+      const raw = localStorage.getItem('kfs_site_data');
+      let siteData = {};
+      if (raw) {
+        try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
+      }
+
+      siteData.testimonialsHeader = {
+        badge: inputTestiBadge ? inputTestiBadge.value.trim() : defaultTestimonialsHeader.badge,
+        title: inputTestiTitle ? inputTestiTitle.value.trim() : defaultTestimonialsHeader.title,
+        desc: inputTestiDesc ? inputTestiDesc.value.trim() : defaultTestimonialsHeader.desc
+      };
+
+      siteData.testimonials = currentTestimonials;
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast(`✓ ${currentTestimonials.length} Testimonials saved! Changes are immediately live on the Homepage.`);
+    } catch (e) {
+      console.error('Error saving testimonials data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetTestimonialsDefaults() {
+    if (confirm('Reset Section 8 (Testimonials) back to original website defaults?')) {
+      if (inputTestiBadge) inputTestiBadge.value = defaultTestimonialsHeader.badge;
+      if (inputTestiTitle) inputTestiTitle.value = defaultTestimonialsHeader.title;
+      if (inputTestiDesc) inputTestiDesc.value = defaultTestimonialsHeader.desc;
+
+      currentTestimonials = defaultTestimonials.map(t => ({ ...t }));
+      renderTestimonialCards();
+      saveTestimonialsData();
+      showToast('↺ Section 8 reset to original website defaults.');
+    }
+  }
+
+  const testiForm = document.getElementById('testimonialsEditorForm');
+  if (testiForm) testiForm.addEventListener('submit', (e) => { e.preventDefault(); saveTestimonialsData(); });
+  const btnSaveTestimonials = document.getElementById('btnSaveTestimonials');
+  if (btnSaveTestimonials) btnSaveTestimonials.addEventListener('click', saveTestimonialsData);
+  const btnSaveTestimonialsTop = document.getElementById('btnSaveTestimonialsTop');
+  if (btnSaveTestimonialsTop) btnSaveTestimonialsTop.addEventListener('click', saveTestimonialsData);
+  const btnResetTestimonials = document.getElementById('btnResetTestimonials');
+  if (btnResetTestimonials) btnResetTestimonials.addEventListener('click', resetTestimonialsDefaults);
+
+  const btnAddTestimonial = document.getElementById('btnAddTestimonial');
+  if (btnAddTestimonial) btnAddTestimonial.addEventListener('click', addTestimonial);
+  const btnAddTestimonialTop = document.getElementById('btnAddTestimonialTop');
+  if (btnAddTestimonialTop) btnAddTestimonialTop.addEventListener('click', addTestimonial);
+  const btnAddTestimonialBottom = document.getElementById('btnAddTestimonialBottom');
+  if (btnAddTestimonialBottom) btnAddTestimonialBottom.addEventListener('click', addTestimonial);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
@@ -1216,4 +1453,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadProjectsData();
   loadCtaData();
   loadTeamData();
+  loadTestimonialsData();
 });

@@ -922,19 +922,62 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Testimonials
+      // Testimonials Header & Dynamic Reviews
+      if (data.testimonialsHeader) {
+        const th = data.testimonialsHeader;
+        const b = document.querySelector('.kfs-testimonials-badge span:not(.kfs-testimonials-badge-dot)');
+        if (b && th.badge) b.textContent = th.badge;
+        const t = document.querySelector('.kfs-testimonials-title');
+        if (t && th.title) t.innerHTML = th.title;
+        const s = document.querySelector('.kfs-testimonials-subtitle');
+        if (s && th.desc) s.textContent = th.desc;
+      }
+
       if (data.testimonials && Array.isArray(data.testimonials)) {
-        const testCards = document.querySelectorAll('.kfs-testimonial-card');
-        data.testimonials.forEach((t, idx) => {
-          if (testCards[idx]) {
-            const nameEl = testCards[idx].querySelector('.kfs-author-name');
-            const locEl = testCards[idx].querySelector('.kfs-author-location');
-            const quoteEl = testCards[idx].querySelector('.kfs-testimonial-quote');
-            if (nameEl && t.name) nameEl.textContent = t.name;
-            if (locEl && t.role) locEl.textContent = t.role;
-            if (quoteEl && t.quote) quoteEl.textContent = `"${t.quote.replace(/^"|"$/g, '')}"`;
-          }
-        });
+        const testGrid = document.querySelector('.kfs-testimonials-grid');
+        if (testGrid && data.testimonials.length > 0) {
+          const starSvg = '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+          testGrid.innerHTML = data.testimonials.map(t => {
+            const count = Math.min(Math.max(Number(t.stars) || 5, 1), 5);
+            const starsHtml = starSvg.repeat(count);
+            const cleanQuote = (t.quote || '').replace(/^"|"$/g, '');
+            return `
+              <div class="kfs-testimonial-card">
+                <div>
+                  <div class="kfs-testimonial-author-row">
+                    <div class="kfs-author-profile">
+                      <div class="kfs-author-avatar-wrap">
+                        <img src="${t.avatar || 'assets/images/testimonials/jasbir-singh.png'}" alt="${t.name || 'Client'} - ${t.role || 'Farmer'}" loading="lazy">
+                      </div>
+                      <div class="kfs-author-meta">
+                        <span class="kfs-author-name">${t.name || 'Verified Client'}</span>
+                        <span class="kfs-author-location">${t.role || ''}</span>
+                      </div>
+                    </div>
+                    <div class="kfs-testimonial-rating">
+                      <div class="kfs-stars-row" aria-label="${count} out of 5 stars">
+                        ${starsHtml}
+                      </div>
+                      <span class="kfs-verified-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Verified Customer
+                      </span>
+                    </div>
+                  </div>
+                  <p class="kfs-testimonial-quote">"${cleanQuote}"</p>
+                </div>
+                <div class="kfs-testimonial-footer-tag">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>${t.tag || 'Fast Turnkey Installation • Unbeatable Rates'}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
 
       // Articles
