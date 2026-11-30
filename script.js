@@ -1146,6 +1146,60 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+      // Mission & Vision Section (about.html)
+      if (data.missionVision) {
+        const mv = data.missionVision;
+
+        const bTag = document.getElementById('mvBannerTagline');
+        if (bTag && mv.bannerTagline) bTag.textContent = mv.bannerTagline;
+        const bHead = document.getElementById('mvBannerHeading');
+        if (bHead && mv.bannerHeading) bHead.textContent = mv.bannerHeading;
+
+        const mBadge = document.getElementById('mvMissionBadge');
+        if (mBadge && mv.missionBadge) mBadge.textContent = mv.missionBadge;
+        const mTitle = document.getElementById('mvMissionTitle');
+        if (mTitle && mv.missionTitle) mTitle.textContent = mv.missionTitle;
+        const mState = document.getElementById('mvMissionStatement');
+        if (mState && mv.missionStatement) mState.textContent = mv.missionStatement;
+
+        const mP1T = document.getElementById('mvMissionP1Title');
+        if (mP1T && mv.missionP1Title) mP1T.textContent = mv.missionP1Title;
+        const mP1D = document.getElementById('mvMissionP1Desc');
+        if (mP1D && mv.missionP1Desc) mP1D.textContent = mv.missionP1Desc;
+
+        const mP2T = document.getElementById('mvMissionP2Title');
+        if (mP2T && mv.missionP2Title) mP2T.textContent = mv.missionP2Title;
+        const mP2D = document.getElementById('mvMissionP2Desc');
+        if (mP2D && mv.missionP2Desc) mP2D.textContent = mv.missionP2Desc;
+
+        const mP3T = document.getElementById('mvMissionP3Title');
+        if (mP3T && mv.missionP3Title) mP3T.textContent = mv.missionP3Title;
+        const mP3D = document.getElementById('mvMissionP3Desc');
+        if (mP3D && mv.missionP3Desc) mP3D.textContent = mv.missionP3Desc;
+
+        const vBadge = document.getElementById('mvVisionBadge');
+        if (vBadge && mv.visionBadge) vBadge.textContent = mv.visionBadge;
+        const vTitle = document.getElementById('mvVisionTitle');
+        if (vTitle && mv.visionTitle) vTitle.textContent = mv.visionTitle;
+        const vState = document.getElementById('mvVisionStatement');
+        if (vState && mv.visionStatement) vState.textContent = mv.visionStatement;
+
+        const vP1T = document.getElementById('mvVisionP1Title');
+        if (vP1T && mv.visionP1Title) vP1T.textContent = mv.visionP1Title;
+        const vP1D = document.getElementById('mvVisionP1Desc');
+        if (vP1D && mv.visionP1Desc) vP1D.textContent = mv.visionP1Desc;
+
+        const vP2T = document.getElementById('mvVisionP2Title');
+        if (vP2T && mv.visionP2Title) vP2T.textContent = mv.visionP2Title;
+        const vP2D = document.getElementById('mvVisionP2Desc');
+        if (vP2D && mv.visionP2Desc) vP2D.textContent = mv.visionP2Desc;
+
+        const vP3T = document.getElementById('mvVisionP3Title');
+        if (vP3T && mv.visionP3Title) vP3T.textContent = mv.visionP3Title;
+        const vP3D = document.getElementById('mvVisionP3Desc');
+        if (vP3D && mv.visionP3Desc) vP3D.textContent = mv.visionP3Desc;
+      }
+
       // Footer
       if (data.footer) {
         const f = data.footer;

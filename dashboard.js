@@ -1946,6 +1946,160 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetAboutPage = document.getElementById('btnResetAboutPage');
   if (btnResetAboutPage) btnResetAboutPage.addEventListener('click', resetAboutPageDefaults);
 
+  // ==========================================================================
+  // PAGE 2, SECTION 2: MISSION & VISION (about.html)
+  // ==========================================================================
+  const defaultMissionVision = {
+    bannerTagline: 'To provide Indian Consumers world class products at Indian Prices.',
+    bannerHeading: 'KFS foundations were built to revolutionize the Indian Perimeter Security market by introducing world class products at affordable prices.',
+    missionBadge: 'Our Core Mission',
+    missionTitle: 'Mission',
+    missionStatement: 'To provide best Perimeter Security Solutions to Indian consumers at affordable prices.',
+    missionP1Title: 'Affordable Access:',
+    missionP1Desc: 'Eliminating distributor markups with 100% factory-direct pricing for every farmer.',
+    missionP2Title: 'Zero Hassle Turnkey:',
+    missionP2Desc: 'End-to-end site measurement, material delivery, and professional installation.',
+    missionP3Title: 'Reliable Durability:',
+    missionP3Desc: 'High-tensile galvanized wire engineered specifically to withstand heavy livestock pressure.',
+    visionBadge: 'Our Future Horizon',
+    visionTitle: 'Vision',
+    visionStatement: '5X Growth through entrepreneurial spirit better connect and passion for excellence.',
+    visionP1Title: '5X Pan-India Scale:',
+    visionP1Desc: 'Expanding perimeter infrastructure coverage across all 28 states and union territories.',
+    visionP2Title: 'Deep Farmer Connect:',
+    visionP2Desc: 'Building enduring customer relationships with dedicated field service support.',
+    visionP3Title: 'Benchmarked Excellence:',
+    visionP3Desc: 'Setting new industry standards in UTM tensile testing and accelerated corrosion resistance.'
+  };
+
+  const inpMvBannerTagline = document.getElementById('mv_banner_tagline');
+  const inpMvBannerHeading = document.getElementById('mv_banner_heading');
+  const inpMvMissionBadge = document.getElementById('mv_mission_badge');
+  const inpMvMissionTitle = document.getElementById('mv_mission_title');
+  const inpMvMissionStatement = document.getElementById('mv_mission_statement');
+  const inpMvMissionP1Title = document.getElementById('mv_mission_p1_title');
+  const inpMvMissionP1Desc = document.getElementById('mv_mission_p1_desc');
+  const inpMvMissionP2Title = document.getElementById('mv_mission_p2_title');
+  const inpMvMissionP2Desc = document.getElementById('mv_mission_p2_desc');
+  const inpMvMissionP3Title = document.getElementById('mv_mission_p3_title');
+  const inpMvMissionP3Desc = document.getElementById('mv_mission_p3_desc');
+  const inpMvVisionBadge = document.getElementById('mv_vision_badge');
+  const inpMvVisionTitle = document.getElementById('mv_vision_title');
+  const inpMvVisionStatement = document.getElementById('mv_vision_statement');
+  const inpMvVisionP1Title = document.getElementById('mv_vision_p1_title');
+  const inpMvVisionP1Desc = document.getElementById('mv_vision_p1_desc');
+  const inpMvVisionP2Title = document.getElementById('mv_vision_p2_title');
+  const inpMvVisionP2Desc = document.getElementById('mv_vision_p2_desc');
+  const inpMvVisionP3Title = document.getElementById('mv_vision_p3_title');
+  const inpMvVisionP3Desc = document.getElementById('mv_vision_p3_desc');
+
+  function loadMissionVisionData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let mv = { ...defaultMissionVision };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.missionVision) {
+          mv = { ...mv, ...parsed.missionVision };
+        }
+      }
+
+      if (inpMvBannerTagline) inpMvBannerTagline.value = mv.bannerTagline || '';
+      if (inpMvBannerHeading) inpMvBannerHeading.value = mv.bannerHeading || '';
+      if (inpMvMissionBadge) inpMvMissionBadge.value = mv.missionBadge || '';
+      if (inpMvMissionTitle) inpMvMissionTitle.value = mv.missionTitle || '';
+      if (inpMvMissionStatement) inpMvMissionStatement.value = mv.missionStatement || '';
+      if (inpMvMissionP1Title) inpMvMissionP1Title.value = mv.missionP1Title || '';
+      if (inpMvMissionP1Desc) inpMvMissionP1Desc.value = mv.missionP1Desc || '';
+      if (inpMvMissionP2Title) inpMvMissionP2Title.value = mv.missionP2Title || '';
+      if (inpMvMissionP2Desc) inpMvMissionP2Desc.value = mv.missionP2Desc || '';
+      if (inpMvMissionP3Title) inpMvMissionP3Title.value = mv.missionP3Title || '';
+      if (inpMvMissionP3Desc) inpMvMissionP3Desc.value = mv.missionP3Desc || '';
+      if (inpMvVisionBadge) inpMvVisionBadge.value = mv.visionBadge || '';
+      if (inpMvVisionTitle) inpMvVisionTitle.value = mv.visionTitle || '';
+      if (inpMvVisionStatement) inpMvVisionStatement.value = mv.visionStatement || '';
+      if (inpMvVisionP1Title) inpMvVisionP1Title.value = mv.visionP1Title || '';
+      if (inpMvVisionP1Desc) inpMvVisionP1Desc.value = mv.visionP1Desc || '';
+      if (inpMvVisionP2Title) inpMvVisionP2Title.value = mv.visionP2Title || '';
+      if (inpMvVisionP2Desc) inpMvVisionP2Desc.value = mv.visionP2Desc || '';
+      if (inpMvVisionP3Title) inpMvVisionP3Title.value = mv.visionP3Title || '';
+      if (inpMvVisionP3Desc) inpMvVisionP3Desc.value = mv.visionP3Desc || '';
+    } catch (e) {
+      console.error('Error loading mission & vision data:', e);
+    }
+  }
+
+  function saveMissionVisionData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+
+      siteData.missionVision = {
+        bannerTagline: inpMvBannerTagline ? inpMvBannerTagline.value.trim() : defaultMissionVision.bannerTagline,
+        bannerHeading: inpMvBannerHeading ? inpMvBannerHeading.value.trim() : defaultMissionVision.bannerHeading,
+        missionBadge: inpMvMissionBadge ? inpMvMissionBadge.value.trim() : defaultMissionVision.missionBadge,
+        missionTitle: inpMvMissionTitle ? inpMvMissionTitle.value.trim() : defaultMissionVision.missionTitle,
+        missionStatement: inpMvMissionStatement ? inpMvMissionStatement.value.trim() : defaultMissionVision.missionStatement,
+        missionP1Title: inpMvMissionP1Title ? inpMvMissionP1Title.value.trim() : defaultMissionVision.missionP1Title,
+        missionP1Desc: inpMvMissionP1Desc ? inpMvMissionP1Desc.value.trim() : defaultMissionVision.missionP1Desc,
+        missionP2Title: inpMvMissionP2Title ? inpMvMissionP2Title.value.trim() : defaultMissionVision.missionP2Title,
+        missionP2Desc: inpMvMissionP2Desc ? inpMvMissionP2Desc.value.trim() : defaultMissionVision.missionP2Desc,
+        missionP3Title: inpMvMissionP3Title ? inpMvMissionP3Title.value.trim() : defaultMissionVision.missionP3Title,
+        missionP3Desc: inpMvMissionP3Desc ? inpMvMissionP3Desc.value.trim() : defaultMissionVision.missionP3Desc,
+        visionBadge: inpMvVisionBadge ? inpMvVisionBadge.value.trim() : defaultMissionVision.visionBadge,
+        visionTitle: inpMvVisionTitle ? inpMvVisionTitle.value.trim() : defaultMissionVision.visionTitle,
+        visionStatement: inpMvVisionStatement ? inpMvVisionStatement.value.trim() : defaultMissionVision.visionStatement,
+        visionP1Title: inpMvVisionP1Title ? inpMvVisionP1Title.value.trim() : defaultMissionVision.visionP1Title,
+        visionP1Desc: inpMvVisionP1Desc ? inpMvVisionP1Desc.value.trim() : defaultMissionVision.visionP1Desc,
+        visionP2Title: inpMvVisionP2Title ? inpMvVisionP2Title.value.trim() : defaultMissionVision.visionP2Title,
+        visionP2Desc: inpMvVisionP2Desc ? inpMvVisionP2Desc.value.trim() : defaultMissionVision.visionP2Desc,
+        visionP3Title: inpMvVisionP3Title ? inpMvVisionP3Title.value.trim() : defaultMissionVision.visionP3Title,
+        visionP3Desc: inpMvVisionP3Desc ? inpMvVisionP3Desc.value.trim() : defaultMissionVision.visionP3Desc
+      };
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Mission & Vision saved! Changes are immediately live on about.html.');
+    } catch (e) {
+      console.error('Error saving mission & vision data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetMissionVisionDefaults() {
+    if (confirm('Reset Mission & Vision back to original website defaults?')) {
+      if (inpMvBannerTagline) inpMvBannerTagline.value = defaultMissionVision.bannerTagline;
+      if (inpMvBannerHeading) inpMvBannerHeading.value = defaultMissionVision.bannerHeading;
+      if (inpMvMissionBadge) inpMvMissionBadge.value = defaultMissionVision.missionBadge;
+      if (inpMvMissionTitle) inpMvMissionTitle.value = defaultMissionVision.missionTitle;
+      if (inpMvMissionStatement) inpMvMissionStatement.value = defaultMissionVision.missionStatement;
+      if (inpMvMissionP1Title) inpMvMissionP1Title.value = defaultMissionVision.missionP1Title;
+      if (inpMvMissionP1Desc) inpMvMissionP1Desc.value = defaultMissionVision.missionP1Desc;
+      if (inpMvMissionP2Title) inpMvMissionP2Title.value = defaultMissionVision.missionP2Title;
+      if (inpMvMissionP2Desc) inpMvMissionP2Desc.value = defaultMissionVision.missionP2Desc;
+      if (inpMvMissionP3Title) inpMvMissionP3Title.value = defaultMissionVision.missionP3Title;
+      if (inpMvMissionP3Desc) inpMvMissionP3Desc.value = defaultMissionVision.missionP3Desc;
+      if (inpMvVisionBadge) inpMvVisionBadge.value = defaultMissionVision.visionBadge;
+      if (inpMvVisionTitle) inpMvVisionTitle.value = defaultMissionVision.visionTitle;
+      if (inpMvVisionStatement) inpMvVisionStatement.value = defaultMissionVision.visionStatement;
+      if (inpMvVisionP1Title) inpMvVisionP1Title.value = defaultMissionVision.visionP1Title;
+      if (inpMvVisionP1Desc) inpMvVisionP1Desc.value = defaultMissionVision.visionP1Desc;
+      if (inpMvVisionP2Title) inpMvVisionP2Title.value = defaultMissionVision.visionP2Title;
+      if (inpMvVisionP2Desc) inpMvVisionP2Desc.value = defaultMissionVision.visionP2Desc;
+      if (inpMvVisionP3Title) inpMvVisionP3Title.value = defaultMissionVision.visionP3Title;
+      if (inpMvVisionP3Desc) inpMvVisionP3Desc.value = defaultMissionVision.visionP3Desc;
+
+      saveMissionVisionData();
+      showToast('↺ Mission & Vision reset to original website defaults.');
+    }
+  }
+
+  const mvForm = document.getElementById('mvEditorForm');
+  if (mvForm) mvForm.addEventListener('submit', (e) => { e.preventDefault(); saveMissionVisionData(); });
+  const btnSaveMvTop = document.getElementById('btnSaveMvTop');
+  if (btnSaveMvTop) btnSaveMvTop.addEventListener('click', saveMissionVisionData);
+  const btnResetMv = document.getElementById('btnResetMv');
+  if (btnResetMv) btnResetMv.addEventListener('click', resetMissionVisionDefaults);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
@@ -1957,4 +2111,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadTestimonialsData();
   loadArticlesData();
   loadAboutPageData();
+  loadMissionVisionData();
 });

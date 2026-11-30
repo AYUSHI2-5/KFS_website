@@ -1995,10 +1995,10 @@
               <div>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                   <h1 class="page-title">About Us Page (about.html)</h1>
-                  <span class="page-sections-count-pill">Story &amp; Highlights</span>
+                  <span class="page-sections-count-pill">2 Sections Active</span>
                 </div>
                 <p class="page-subtitle">
-                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, and call-to-action buttons.
+                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, and Mission &amp; Vision roadmap.
                 </p>
               </div>
             </div>
@@ -2017,6 +2017,15 @@
               </button>
             </div>
           </div>
+
+          <!-- Sticky Quick Jump Bar for About Page -->
+          <nav class="page-top-nav-bar" aria-label="About Page Section Jump">
+            <span class="page-top-nav-title">Jump to Section:</span>
+            <div class="page-section-pills">
+              <a href="#section-about-page-main" class="sec-pill active">1. Company Story &amp; Hero</a>
+              <a href="#section-about-page-mv" class="sec-pill">2. Mission &amp; Vision</a>
+            </div>
+          </nav>
 
           <!-- Section 1 Container: About Company Story & Highlights -->
           <div class="home-section-block" id="section-about-page-main">
@@ -2233,7 +2242,223 @@
 
             </form>
 
-          </div>
+          </div> <!-- /#section-about-page-main -->
+
+          <!-- Section 2 Container: Mission & Vision -->
+          <div class="home-section-block" id="section-about-page-mv">
+            
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🎯 Mission &amp; Vision — Second Section of About Page</h2>
+                  <span class="location-badge">📍 Matches Website: about.html → Mission &amp; Vision Cards</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the dark green banner heading, tagline badge, and the mission &amp; vision statements with their respective three key bullet points.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="about.html#mission-vision" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveMvTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Mission &amp; Vision</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="mvEditorForm" class="editor-form">
+
+              <!-- Card 1: Top Green Banner -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Dark Green Banner &amp; Tagline</h3>
+                    <p class="form-card-subtitle">Gold badge and the large bold statement banner</p>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="mv_banner_tagline" class="form-label">Upper Gold Tagline Pill</label>
+                  <input type="text" id="mv_banner_tagline" class="form-input" value="To provide Indian Consumers world class products at Indian Prices." required>
+                  <span class="form-hint">Appears in uppercase gold border pill</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 10px;">
+                  <label for="mv_banner_heading" class="form-label">Banner Main Heading Statement</label>
+                  <textarea id="mv_banner_heading" class="form-textarea" rows="3" required>KFS foundations were built to revolutionize the Indian Perimeter Security market by introducing world class products at affordable prices.</textarea>
+                </div>
+              </div>
+
+              <!-- Card 2: Mission Card -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">2. Our Core Mission Card (Left Column)</h3>
+                    <p class="form-card-subtitle">Green shield badge, mission title, statement, and 3 checkmark points</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="mv_mission_badge" class="form-label">Badge Label</label>
+                    <input type="text" id="mv_mission_badge" class="form-input" value="Our Core Mission" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="mv_mission_title" class="form-label">Card Title</label>
+                    <input type="text" id="mv_mission_title" class="form-input" value="Mission" required>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 10px;">
+                  <label for="mv_mission_statement" class="form-label">Core Mission Statement</label>
+                  <textarea id="mv_mission_statement" class="form-textarea" rows="2" required>To provide best Perimeter Security Solutions to Indian consumers at affordable prices.</textarea>
+                </div>
+
+                <!-- 3 Mission Points -->
+                <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Point 1</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="mv_mission_p1_title" class="form-label">Title / Label</label>
+                        <input type="text" id="mv_mission_p1_title" class="form-input" value="Affordable Access:" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="mv_mission_p1_desc" class="form-label">Description</label>
+                        <input type="text" id="mv_mission_p1_desc" class="form-input" value="Eliminating distributor markups with 100% factory-direct pricing for every farmer." required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Point 2</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="mv_mission_p2_title" class="form-label">Title / Label</label>
+                        <input type="text" id="mv_mission_p2_title" class="form-input" value="Zero Hassle Turnkey:" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="mv_mission_p2_desc" class="form-label">Description</label>
+                        <input type="text" id="mv_mission_p2_desc" class="form-input" value="End-to-end site measurement, material delivery, and professional installation." required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Point 3</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="mv_mission_p3_title" class="form-label">Title / Label</label>
+                        <input type="text" id="mv_mission_p3_title" class="form-input" value="Reliable Durability:" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="mv_mission_p3_desc" class="form-label">Description</label>
+                        <input type="text" id="mv_mission_p3_desc" class="form-input" value="High-tensile galvanized wire engineered specifically to withstand heavy livestock pressure." required>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Vision Card -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">3. Our Future Horizon Vision Card (Right Column)</h3>
+                    <p class="form-card-subtitle">Gold eye badge, vision title, statement, and 3 checkmark points</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="mv_vision_badge" class="form-label">Badge Label</label>
+                    <input type="text" id="mv_vision_badge" class="form-input" value="Our Future Horizon" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="mv_vision_title" class="form-label">Card Title</label>
+                    <input type="text" id="mv_vision_title" class="form-input" value="Vision" required>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 10px;">
+                  <label for="mv_vision_statement" class="form-label">Core Vision Statement</label>
+                  <textarea id="mv_vision_statement" class="form-textarea" rows="2" required>5X Growth through entrepreneurial spirit better connect and passion for excellence.</textarea>
+                </div>
+
+                <!-- 3 Vision Points -->
+                <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Point 1</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="mv_vision_p1_title" class="form-label">Title / Label</label>
+                        <input type="text" id="mv_vision_p1_title" class="form-input" value="5X Pan-India Scale:" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="mv_vision_p1_desc" class="form-label">Description</label>
+                        <input type="text" id="mv_vision_p1_desc" class="form-input" value="Expanding perimeter infrastructure coverage across all 28 states and union territories." required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Point 2</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="mv_vision_p2_title" class="form-label">Title / Label</label>
+                        <input type="text" id="mv_vision_p2_title" class="form-input" value="Deep Farmer Connect:" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="mv_vision_p2_desc" class="form-label">Description</label>
+                        <input type="text" id="mv_vision_p2_desc" class="form-input" value="Building enduring customer relationships with dedicated field service support." required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Point 3</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="mv_vision_p3_title" class="form-label">Title / Label</label>
+                        <input type="text" id="mv_vision_p3_title" class="form-input" value="Benchmarked Excellence:" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="mv_vision_p3_desc" class="form-label">Description</label>
+                        <input type="text" id="mv_vision_p3_desc" class="form-input" value="Setting new industry standards in UTM tensile testing and accelerated corrosion resistance." required>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Save Bar -->
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetMv" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Mission &amp; Vision</span>
+                </button>
+              </div>
+
+            </form>
+
+          </div> <!-- /#section-about-page-mv -->
 
         </div> <!-- /#page-about -->
 
