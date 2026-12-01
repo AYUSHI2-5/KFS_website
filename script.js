@@ -1474,6 +1474,87 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
+      // Contact Us Page (contact.html) Dynamic Content
+      if (data.contactPageHero) {
+        const ch = data.contactPageHero;
+        const hTitle = document.getElementById('contactHeroTitle');
+        if (hTitle && ch.heroTitle) hTitle.textContent = ch.heroTitle;
+        const hSub = document.getElementById('contactHeroSubtitle');
+        if (hSub && ch.heroSubtitle) hSub.textContent = ch.heroSubtitle;
+
+        [1, 2, 3, 4].forEach(num => {
+          const link = document.getElementById(`contactQC${num}Link`);
+          const title = document.getElementById(`contactQC${num}Title`);
+          const desc = document.getElementById(`contactQC${num}Desc`);
+          const val = document.getElementById(`contactQC${num}Val`);
+          if (link && ch[`qc${num}Link`]) link.href = ch[`qc${num}Link`];
+          if (title && ch[`qc${num}Title`]) title.textContent = ch[`qc${num}Title`];
+          if (desc && ch[`qc${num}Desc`]) desc.textContent = ch[`qc${num}Desc`];
+          if (val && ch[`qc${num}Val`]) val.textContent = ch[`qc${num}Val`];
+        });
+      }
+
+      if (data.contactPageMap) {
+        const cm = data.contactPageMap;
+        const iframe = document.getElementById('contactMapIframe');
+        if (iframe && cm.embedUrl && iframe.src !== cm.embedUrl) iframe.src = cm.embedUrl;
+        const pTitle = document.getElementById('contactMapPinTitle');
+        if (pTitle && cm.pinTitle) pTitle.textContent = cm.pinTitle;
+        const pSub = document.getElementById('contactMapPinSub');
+        if (pSub && cm.pinSub) pSub.textContent = cm.pinSub;
+        const rVal = document.getElementById('contactMapRatingVal');
+        if (rVal && cm.ratingVal) rVal.textContent = cm.ratingVal;
+        const rCnt = document.getElementById('contactMapRatingCount');
+        if (rCnt && cm.ratingCount) rCnt.textContent = cm.ratingCount;
+        const openBtn = document.getElementById('contactMapOpenBtn');
+        if (openBtn && cm.openUrl) openBtn.href = cm.openUrl;
+      }
+
+      if (data.contactPageDetails) {
+        const cd = data.contactPageDetails;
+        const fHead = document.getElementById('contactFormHeading');
+        if (fHead && cd.formHeading) fHead.textContent = cd.formHeading;
+        const fSub = document.getElementById('contactFormSubtext');
+        if (fSub && cd.formSubtext) fSub.textContent = cd.formSubtext;
+        const fBtn = document.getElementById('contactFormSubmitBtn');
+        if (fBtn && cd.formBtnText) {
+          const span = fBtn.querySelector('span');
+          if (span) span.textContent = cd.formBtnText;
+        }
+
+        const addrEl = document.getElementById('contactInfoAddressVal');
+        if (addrEl && cd.addressHtml) addrEl.innerHTML = cd.addressHtml;
+
+        const p1 = document.getElementById('contactInfoPhone1');
+        if (p1 && cd.phone1) {
+          p1.textContent = cd.phone1;
+          p1.href = 'tel:' + cd.phone1.replace(/\s+/g, '');
+        }
+        const p2 = document.getElementById('contactInfoPhone2');
+        if (p2 && cd.phone2) {
+          p2.textContent = cd.phone2;
+          p2.href = 'tel:' + cd.phone2.replace(/\s+/g, '');
+        }
+        const em = document.getElementById('contactInfoEmailLink');
+        if (em && cd.email) {
+          em.textContent = cd.email;
+          em.href = 'mailto:' + cd.email;
+        }
+        const hm = document.getElementById('contactInfoHoursMain');
+        if (hm && cd.hoursMain) hm.textContent = cd.hoursMain;
+        const hh = document.getElementById('contactInfoHoursHappy');
+        if (hh && cd.hoursHappy) hh.textContent = cd.hoursHappy;
+
+        const fb = document.getElementById('contactSocialFb');
+        if (fb && cd.fb) fb.href = cd.fb;
+        const ig = document.getElementById('contactSocialIg');
+        if (ig && cd.ig) ig.href = cd.ig;
+        const yt = document.getElementById('contactSocialYt');
+        if (yt && cd.yt) yt.href = cd.yt;
+        const wa = document.getElementById('contactSocialWa');
+        if (wa && cd.wa) wa.href = cd.wa;
+      }
+
       // Footer
       if (data.footer) {
         const f = data.footer;

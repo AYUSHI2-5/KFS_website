@@ -105,6 +105,16 @@
             </div>
             <span class="active-dot"></span>
           </button>
+
+          <!-- Page 4: Contact Us Page (contact.html) -->
+          <button type="button" class="nav-section-item" data-target="page-contact">
+            <span class="section-num">📞</span>
+            <div class="section-info">
+              <span class="section-name">Contact Us Page</span>
+              <span class="section-tag">contact.html &bull; 4 Sections Active</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
         </div>
 
         <!-- Add Next Page Placeholder -->
@@ -3489,6 +3499,476 @@
 
         </div> <!-- /#page-products -->
 
+        <!-- ================= PAGE 4: CONTACT US PAGE (contact.html) ================= -->
+        <div id="page-contact" class="editor-section" style="display: none; flex-direction: column; gap: 36px;">
+
+          <!-- Page Main Header Banner -->
+          <div class="page-main-header-banner">
+            <div class="page-title-row">
+              <div class="page-icon-badge">📞</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                  <h1 class="page-title">Contact Us Page (contact.html)</h1>
+                  <span class="page-sections-count-pill">4 Sections Active</span>
+                </div>
+                <p class="page-subtitle">
+                  Manage the Contact page hero banner, 4 quick-contact cards, Google Maps factory pin, inquiry form text, official office address, phone numbers, social links, and received messages.
+                </p>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap: wrap;">
+              <a href="contact.html" target="_blank" class="dash-btn btn-outline" style="white-space:nowrap; gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <span>View Contact Page</span>
+              </a>
+              <button type="button" id="btnSaveContactPageTop" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save Contact Page</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sticky Quick Jump Bar for Contact Page -->
+          <nav class="page-top-nav-bar" aria-label="Contact Page Section Jump">
+            <span class="page-top-nav-title">Jump to Section:</span>
+            <div class="page-section-pills">
+              <a href="#section-contact-page-hero" class="sec-pill active">1. Hero &amp; Quick Cards</a>
+              <a href="#section-contact-page-map" class="sec-pill">2. Factory Map &amp; Pin</a>
+              <a href="#section-contact-page-details" class="sec-pill">3. Inquiry Box &amp; Office Info</a>
+              <a href="#section-contact-page-leads" class="sec-pill">4. Received Messages</a>
+            </div>
+          </nav>
+
+          <!-- Section 1: Hero Banner & 4 Quick Contact Cards -->
+          <div class="home-section-block" id="section-contact-page-hero">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🏔️ Hero Banner &amp; Quick Cards — First Section of Contact Page</h2>
+                  <span class="location-badge">📍 Matches Website: contact.html → Top Banner &amp; 4 Action Strip Cards</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the dark green Contact banner heading, subtitle, and all 4 quick-action cards (Phone Helpline, WhatsApp Chat, Factory &amp; Works, Official Email).
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="contact.html#quick-actions" target="_blank" class="dash-btn btn-outline">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveContactHeroTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Hero &amp; Cards</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="contactPageHeroForm" class="editor-form">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Contact Page Hero Banner</h3>
+                    <p class="form-card-subtitle">Shown at the top of contact.html</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="contact_page_hero_title" class="form-label">Page Main Heading</label>
+                    <input type="text" id="contact_page_hero_title" class="form-input" value="Contact Kisaan Fencing Solutions" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_page_hero_subtitle" class="form-label">Page Subtitle</label>
+                    <input type="text" id="contact_page_hero_subtitle" class="form-input" value="Direct connection to our Haryana manufacturing factory, engineering consultants, and Pan-India turnkey erection team." required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">2. All 4 Quick Contact Cards</h3>
+                    <p class="form-card-subtitle">Configure title, availability/subtitle, display label, and target action URL for each card</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <!-- Card 1 -->
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Card 01 &bull; Phone Helpline</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="contact_qc1_title" class="form-label">Title</label>
+                        <input type="text" id="contact_qc1_title" class="form-input" value="Phone Helpline" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc1_desc" class="form-label">Timing / Subtitle</label>
+                        <input type="text" id="contact_qc1_desc" class="form-input" value="Mon – Sun: 7 AM – 9 PM" required>
+                      </div>
+                    </div>
+                    <div class="form-grid-2" style="margin-top:8px;">
+                      <div class="form-group">
+                        <label for="contact_qc1_val" class="form-label">Display Value</label>
+                        <input type="text" id="contact_qc1_val" class="form-input" value="+91 99968 25393" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc1_link" class="form-label">Action Link</label>
+                        <input type="text" id="contact_qc1_link" class="form-input" value="tel:+919996825393" required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Card 2 -->
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Card 02 &bull; WhatsApp Chat</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="contact_qc2_title" class="form-label">Title</label>
+                        <input type="text" id="contact_qc2_title" class="form-input" value="WhatsApp Chat" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc2_desc" class="form-label">Subtitle</label>
+                        <input type="text" id="contact_qc2_desc" class="form-input" value="Instant Cost &amp; Photos" required>
+                      </div>
+                    </div>
+                    <div class="form-grid-2" style="margin-top:8px;">
+                      <div class="form-group">
+                        <label for="contact_qc2_val" class="form-label">Display Value</label>
+                        <input type="text" id="contact_qc2_val" class="form-input" value="+91 99968 25393" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc2_link" class="form-label">Action Link</label>
+                        <input type="text" id="contact_qc2_link" class="form-input" value="https://wa.me/919996825393" required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Card 3 -->
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Card 03 &bull; Factory &amp; Works</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="contact_qc3_title" class="form-label">Title</label>
+                        <input type="text" id="contact_qc3_title" class="form-input" value="Factory &amp; Works" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc3_desc" class="form-label">Subtitle</label>
+                        <input type="text" id="contact_qc3_desc" class="form-input" value="Paposa, Bhiwani, HR" required>
+                      </div>
+                    </div>
+                    <div class="form-grid-2" style="margin-top:8px;">
+                      <div class="form-group">
+                        <label for="contact_qc3_val" class="form-label">Display Value</label>
+                        <input type="text" id="contact_qc3_val" class="form-input" value="Visit Our Plant" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc3_link" class="form-label">Maps Link</label>
+                        <input type="text" id="contact_qc3_link" class="form-input" value="https://maps.google.com/?q=Kisaan+fencing+solutions+Paposa+Haryana" required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Card 4 -->
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Card 04 &bull; Official Email</span>
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="contact_qc4_title" class="form-label">Title</label>
+                        <input type="text" id="contact_qc4_title" class="form-input" value="Official Email" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc4_desc" class="form-label">Subtitle</label>
+                        <input type="text" id="contact_qc4_desc" class="form-input" value="Response within 2 hrs" required>
+                      </div>
+                    </div>
+                    <div class="form-grid-2" style="margin-top:8px;">
+                      <div class="form-group">
+                        <label for="contact_qc4_val" class="form-label">Display Value</label>
+                        <input type="text" id="contact_qc4_val" class="form-input" value="Kisaansolutions1" required>
+                      </div>
+                      <div class="form-group">
+                        <label for="contact_qc4_link" class="form-label">Email Link</label>
+                        <input type="text" id="contact_qc4_link" class="form-input" value="mailto:Kisaansolutions1@gmail.com" required>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetContactHero" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Hero &amp; Cards</span>
+                </button>
+              </div>
+            </form>
+          </div> <!-- /#section-contact-page-hero -->
+
+          <!-- Section 2: Google Map & Floating Pin -->
+          <div class="home-section-block" id="section-contact-page-map">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">📍 Interactive Google Map &amp; Pin Card — Second Section of Contact Page</h2>
+                  <span class="location-badge">📍 Matches Website: contact.html → Full-Width Map &amp; Rating Badge</span>
+                </div>
+                <p class="section-main-desc">
+                  Customize the embedded Google Maps URL, floating factory location card title, pin address, rating, and "Open in Maps" link.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="contact.html#map-section" target="_blank" class="dash-btn btn-outline">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveContactMapTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Map Settings</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="contactPageMapForm" class="editor-form">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">Google Maps Embed &amp; Floating Pin</h3>
+                    <p class="form-card-subtitle">Displayed directly above the inquiry form</p>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="contact_map_embed" class="form-label">Google Maps Embed Iframe URL</label>
+                  <input type="text" id="contact_map_embed" class="form-input" value="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14002.046944061803!2d76.1085025!3d28.8475986!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391264c785bf2967%3A0xe5426176eeab8668!2sKisaan%20fencing%20solutions!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" required>
+                  <span class="form-hint">Paste the "src" URL from Google Maps &rarr; Share &rarr; Embed a map</span>
+                </div>
+
+                <div class="form-grid-2" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="contact_map_pin_title" class="form-label">Pin Card Title</label>
+                    <input type="text" id="contact_map_pin_title" class="form-input" value="Kisaan Fencing solutions" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_map_pin_sub" class="form-label">Pin Address Subtitle</label>
+                    <input type="text" id="contact_map_pin_sub" class="form-input" value="Paposa, Haryana 127035, India" required>
+                  </div>
+                </div>
+
+                <div class="form-grid-3" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="contact_map_rating_val" class="form-label">Google Rating</label>
+                    <input type="text" id="contact_map_rating_val" class="form-input" value="4.9" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_map_rating_count" class="form-label">Review Count Label</label>
+                    <input type="text" id="contact_map_rating_count" class="form-input" value="(47)" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_map_open_url" class="form-label">"Open in Maps" URL</label>
+                    <input type="text" id="contact_map_open_url" class="form-input" value="https://maps.google.com/?q=Kisaan+fencing+solutions+Paposa+Haryana" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetContactMap" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Map Settings</span>
+                </button>
+              </div>
+            </form>
+          </div> <!-- /#section-contact-page-map -->
+
+          <!-- Section 3: Inquiry Form Copy & Official Company Info Box -->
+          <div class="home-section-block" id="section-contact-page-details">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🏢 Inquiry Form &amp; Office Details — Third Section of Contact Page</h2>
+                  <span class="location-badge">📍 Matches Website: contact.html → Contact Form &amp; Forest Green Info Box</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the inquiry form heading, button text, factory address, telephone numbers, email, working hours, and social media URLs.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="contact.html#contact" target="_blank" class="dash-btn btn-outline">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveContactDetailsTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Office Details</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="contactPageDetailsForm" class="editor-form">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Inquiry Form Copy (Left Column)</h3>
+                    <p class="form-card-subtitle">Heading, subtext, and submit button text</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="contact_form_heading" class="form-label">Form Heading</label>
+                    <input type="text" id="contact_form_heading" class="form-input" value="Send Your Boundary Requirement" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_form_btn_text" class="form-label">Submit Button Text</label>
+                    <input type="text" id="contact_form_btn_text" class="form-input" value="Submit Requirement" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                  <label for="contact_form_subtext" class="form-label">Form Subtext</label>
+                  <input type="text" id="contact_form_subtext" class="form-input" value="Fill in your details below for a customized quotation and engineering consultation." required>
+                </div>
+              </div>
+
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">2. Forest Green Info Box (Right Column)</h3>
+                    <p class="form-card-subtitle">Office address, phone lines, email, hours, and social profiles (syncs across site)</p>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="contact_info_address" class="form-label">Full Factory &amp; Office Address <span class="badge-hint">(HTML allowed, e.g. &lt;strong&gt;, &lt;br&gt;)</span></label>
+                  <textarea id="contact_info_address" class="form-textarea" rows="3" required>&lt;strong&gt;Kisaan Fencing Solutions&lt;/strong&gt;&lt;br&gt;
+Paposa – Bawanikhera Road, Paposa,&lt;br&gt;
+District – Bhiwani . Haryana-127035</textarea>
+                </div>
+
+                <div class="form-grid-3" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="contact_info_phone1" class="form-label">Primary Telephone</label>
+                    <input type="text" id="contact_info_phone1" class="form-input" value="+91 9996825393" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_info_phone2" class="form-label">Secondary Telephone</label>
+                    <input type="text" id="contact_info_phone2" class="form-input" value="+91 9991312539" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_info_email" class="form-label">Official E-mail</label>
+                    <input type="email" id="contact_info_email" class="form-input" value="Kisaansolutions1@gmail.com" required>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="contact_info_hours_main" class="form-label">Operating Hours</label>
+                    <input type="text" id="contact_info_hours_main" class="form-input" value="Mon – Sun 7 AM – 9 PM" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_info_hours_happy" class="form-label">Happy / Consultation Hours</label>
+                    <input type="text" id="contact_info_hours_happy" class="form-input" value="Happy hours 7 AM – 9 PM" required>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="contact_social_fb" class="form-label">Facebook URL</label>
+                    <input type="text" id="contact_social_fb" class="form-input" value="https://www.facebook.com/people/Kisaan-Solutions/100070904583696/" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_social_ig" class="form-label">Instagram URL</label>
+                    <input type="text" id="contact_social_ig" class="form-input" value="https://www.instagram.com/kissan_solutions?igsi=aW5yZnN3OHZjY3No&amp;utm_source=qr" required>
+                  </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-top: 12px;">
+                  <div class="form-group">
+                    <label for="contact_social_yt" class="form-label">YouTube Channel URL</label>
+                    <input type="text" id="contact_social_yt" class="form-input" value="https://www.youtube.com/@kissanfencingsolutions" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="contact_social_wa" class="form-label">WhatsApp Link (`https://wa.me/...`)</label>
+                    <input type="text" id="contact_social_wa" class="form-input" value="https://wa.me/919996825393" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetContactDetails" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Office Details</span>
+                </button>
+              </div>
+            </form>
+          </div> <!-- /#section-contact-page-details -->
+
+          <!-- Section 4: Received Contact Messages Inbox -->
+          <div class="home-section-block" id="section-contact-page-leads">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">📬 Received Customer Messages — Submitted via contact.html</h2>
+                  <span class="location-badge">📍 Stored locally in browser (`kfs_messages`)</span>
+                </div>
+                <p class="section-main-desc">
+                  Review inquiries submitted by farmers and commercial buyers from the Contact Us form.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <button type="button" id="btnRefreshContactLeads" class="dash-btn btn-outline">
+                  <span>↻ Refresh Inbox</span>
+                </button>
+                <button type="button" id="btnClearContactLeads" class="dash-btn btn-ghost" style="color:#dc2626;">
+                  <span>Clear All Messages</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div id="contactLeadsList" class="steps-grid-container">
+                <!-- Populated dynamically by dashboard.js -->
+              </div>
+            </div>
+          </div> <!-- /#section-contact-page-leads -->
+
+        </div> <!-- /#page-contact -->
+
       </div>
     </main>
 
@@ -3497,6 +3977,6 @@
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="dashToast" class="dash-toast" style="display: none;"></div>
 
-  <script src="dashboard.js?v=2.4"></script>
+  <script src="dashboard.js?v=2.5"></script>
 </body>
 </html>

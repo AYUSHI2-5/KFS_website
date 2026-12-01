@@ -3557,6 +3557,411 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('✓ All 4 sections of Products Page saved & synced to products.html!');
   });
 
+  // ==========================================================================
+  // PAGE 4: CONTACT US PAGE (contact.html) - ALL 4 SECTIONS
+  // ==========================================================================
+  const defaultContactPageHero = {
+    heroTitle: 'Contact Kisaan Fencing Solutions',
+    heroSubtitle: 'Direct connection to our Haryana manufacturing factory, engineering consultants, and Pan-India turnkey erection team.',
+    qc1Title: 'Phone Helpline',
+    qc1Desc: 'Mon – Sun: 7 AM – 9 PM',
+    qc1Val: '+91 99968 25393',
+    qc1Link: 'tel:+919996825393',
+    qc2Title: 'WhatsApp Chat',
+    qc2Desc: 'Instant Cost & Photos',
+    qc2Val: '+91 99968 25393',
+    qc2Link: 'https://wa.me/919996825393',
+    qc3Title: 'Factory & Works',
+    qc3Desc: 'Paposa, Bhiwani, HR',
+    qc3Val: 'Visit Our Plant',
+    qc3Link: 'https://maps.google.com/?q=Kisaan+fencing+solutions+Paposa+Haryana',
+    qc4Title: 'Official Email',
+    qc4Desc: 'Response within 2 hrs',
+    qc4Val: 'Kisaansolutions1',
+    qc4Link: 'mailto:Kisaansolutions1@gmail.com'
+  };
+
+  const defaultContactPageMap = {
+    embedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14002.046944061803!2d76.1085025!3d28.8475986!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391264c785bf2967%3A0xe5426176eeab8668!2sKisaan%20fencing%20solutions!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin',
+    pinTitle: 'Kisaan Fencing solutions',
+    pinSub: 'Paposa, Haryana 127035, India',
+    ratingVal: '4.9',
+    ratingCount: '(47)',
+    openUrl: 'https://maps.google.com/?q=Kisaan+fencing+solutions+Paposa+Haryana'
+  };
+
+  const defaultContactPageDetails = {
+    formHeading: 'Send Your Boundary Requirement',
+    formSubtext: 'Fill in your details below for a customized quotation and engineering consultation.',
+    formBtnText: 'Submit Requirement',
+    addressHtml: '<strong>Kisaan Fencing Solutions</strong><br>\nPaposa – Bawanikhera Road, Paposa,<br>\nDistrict – Bhiwani . Haryana-127035',
+    phone1: '+91 9996825393',
+    phone2: '+91 9991312539',
+    email: 'Kisaansolutions1@gmail.com',
+    hoursMain: 'Mon – Sun 7 AM – 9 PM',
+    hoursHappy: 'Happy hours 7 AM – 9 PM',
+    fb: 'https://www.facebook.com/people/Kisaan-Solutions/100070904583696/',
+    ig: 'https://www.instagram.com/kissan_solutions?igsi=aW5yZnN3OHZjY3No&utm_source=qr',
+    yt: 'https://www.youtube.com/@kissanfencingsolutions',
+    wa: 'https://wa.me/919996825393'
+  };
+
+  // Section 1 Inputs
+  const inpCpHeroTitle = document.getElementById('contact_page_hero_title');
+  const inpCpHeroSubtitle = document.getElementById('contact_page_hero_subtitle');
+  const inpCpQc1Title = document.getElementById('contact_qc1_title');
+  const inpCpQc1Desc = document.getElementById('contact_qc1_desc');
+  const inpCpQc1Val = document.getElementById('contact_qc1_val');
+  const inpCpQc1Link = document.getElementById('contact_qc1_link');
+  const inpCpQc2Title = document.getElementById('contact_qc2_title');
+  const inpCpQc2Desc = document.getElementById('contact_qc2_desc');
+  const inpCpQc2Val = document.getElementById('contact_qc2_val');
+  const inpCpQc2Link = document.getElementById('contact_qc2_link');
+  const inpCpQc3Title = document.getElementById('contact_qc3_title');
+  const inpCpQc3Desc = document.getElementById('contact_qc3_desc');
+  const inpCpQc3Val = document.getElementById('contact_qc3_val');
+  const inpCpQc3Link = document.getElementById('contact_qc3_link');
+  const inpCpQc4Title = document.getElementById('contact_qc4_title');
+  const inpCpQc4Desc = document.getElementById('contact_qc4_desc');
+  const inpCpQc4Val = document.getElementById('contact_qc4_val');
+  const inpCpQc4Link = document.getElementById('contact_qc4_link');
+
+  // Section 2 Inputs
+  const inpCpMapEmbed = document.getElementById('contact_map_embed');
+  const inpCpMapPinTitle = document.getElementById('contact_map_pin_title');
+  const inpCpMapPinSub = document.getElementById('contact_map_pin_sub');
+  const inpCpMapRatingVal = document.getElementById('contact_map_rating_val');
+  const inpCpMapRatingCount = document.getElementById('contact_map_rating_count');
+  const inpCpMapOpenUrl = document.getElementById('contact_map_open_url');
+
+  // Section 3 Inputs
+  const inpCpFormHeading = document.getElementById('contact_form_heading');
+  const inpCpFormSubtext = document.getElementById('contact_form_subtext');
+  const inpCpFormBtnText = document.getElementById('contact_form_btn_text');
+  const inpCpAddress = document.getElementById('contact_info_address');
+  const inpCpPhone1 = document.getElementById('contact_info_phone1');
+  const inpCpPhone2 = document.getElementById('contact_info_phone2');
+  const inpCpEmail = document.getElementById('contact_info_email');
+  const inpCpHoursMain = document.getElementById('contact_info_hours_main');
+  const inpCpHoursHappy = document.getElementById('contact_info_hours_happy');
+  const inpCpFb = document.getElementById('contact_social_fb');
+  const inpCpIg = document.getElementById('contact_social_ig');
+  const inpCpYt = document.getElementById('contact_social_yt');
+  const inpCpWa = document.getElementById('contact_social_wa');
+
+  function loadContactPageHeroData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let h = { ...defaultContactPageHero };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.contactPageHero) h = { ...h, ...parsed.contactPageHero };
+      }
+      if (inpCpHeroTitle) inpCpHeroTitle.value = h.heroTitle || '';
+      if (inpCpHeroSubtitle) inpCpHeroSubtitle.value = h.heroSubtitle || '';
+      if (inpCpQc1Title) inpCpQc1Title.value = h.qc1Title || '';
+      if (inpCpQc1Desc) inpCpQc1Desc.value = h.qc1Desc || '';
+      if (inpCpQc1Val) inpCpQc1Val.value = h.qc1Val || '';
+      if (inpCpQc1Link) inpCpQc1Link.value = h.qc1Link || '';
+      if (inpCpQc2Title) inpCpQc2Title.value = h.qc2Title || '';
+      if (inpCpQc2Desc) inpCpQc2Desc.value = h.qc2Desc || '';
+      if (inpCpQc2Val) inpCpQc2Val.value = h.qc2Val || '';
+      if (inpCpQc2Link) inpCpQc2Link.value = h.qc2Link || '';
+      if (inpCpQc3Title) inpCpQc3Title.value = h.qc3Title || '';
+      if (inpCpQc3Desc) inpCpQc3Desc.value = h.qc3Desc || '';
+      if (inpCpQc3Val) inpCpQc3Val.value = h.qc3Val || '';
+      if (inpCpQc3Link) inpCpQc3Link.value = h.qc3Link || '';
+      if (inpCpQc4Title) inpCpQc4Title.value = h.qc4Title || '';
+      if (inpCpQc4Desc) inpCpQc4Desc.value = h.qc4Desc || '';
+      if (inpCpQc4Val) inpCpQc4Val.value = h.qc4Val || '';
+      if (inpCpQc4Link) inpCpQc4Link.value = h.qc4Link || '';
+    } catch (e) {
+      console.error('Error loading contact hero:', e);
+    }
+  }
+
+  function saveContactPageHeroData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+      siteData.contactPageHero = {
+        heroTitle: inpCpHeroTitle ? inpCpHeroTitle.value.trim() : defaultContactPageHero.heroTitle,
+        heroSubtitle: inpCpHeroSubtitle ? inpCpHeroSubtitle.value.trim() : defaultContactPageHero.heroSubtitle,
+        qc1Title: inpCpQc1Title ? inpCpQc1Title.value.trim() : defaultContactPageHero.qc1Title,
+        qc1Desc: inpCpQc1Desc ? inpCpQc1Desc.value.trim() : defaultContactPageHero.qc1Desc,
+        qc1Val: inpCpQc1Val ? inpCpQc1Val.value.trim() : defaultContactPageHero.qc1Val,
+        qc1Link: inpCpQc1Link ? inpCpQc1Link.value.trim() : defaultContactPageHero.qc1Link,
+        qc2Title: inpCpQc2Title ? inpCpQc2Title.value.trim() : defaultContactPageHero.qc2Title,
+        qc2Desc: inpCpQc2Desc ? inpCpQc2Desc.value.trim() : defaultContactPageHero.qc2Desc,
+        qc2Val: inpCpQc2Val ? inpCpQc2Val.value.trim() : defaultContactPageHero.qc2Val,
+        qc2Link: inpCpQc2Link ? inpCpQc2Link.value.trim() : defaultContactPageHero.qc2Link,
+        qc3Title: inpCpQc3Title ? inpCpQc3Title.value.trim() : defaultContactPageHero.qc3Title,
+        qc3Desc: inpCpQc3Desc ? inpCpQc3Desc.value.trim() : defaultContactPageHero.qc3Desc,
+        qc3Val: inpCpQc3Val ? inpCpQc3Val.value.trim() : defaultContactPageHero.qc3Val,
+        qc3Link: inpCpQc3Link ? inpCpQc3Link.value.trim() : defaultContactPageHero.qc3Link,
+        qc4Title: inpCpQc4Title ? inpCpQc4Title.value.trim() : defaultContactPageHero.qc4Title,
+        qc4Desc: inpCpQc4Desc ? inpCpQc4Desc.value.trim() : defaultContactPageHero.qc4Desc,
+        qc4Val: inpCpQc4Val ? inpCpQc4Val.value.trim() : defaultContactPageHero.qc4Val,
+        qc4Link: inpCpQc4Link ? inpCpQc4Link.value.trim() : defaultContactPageHero.qc4Link
+      };
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Contact Hero & Quick Cards saved! Live on contact.html.');
+    } catch (e) {
+      console.error('Error saving contact hero:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetContactPageHeroDefaults() {
+    if (confirm('Reset Contact Page Hero & Quick Cards back to defaults?')) {
+      if (inpCpHeroTitle) inpCpHeroTitle.value = defaultContactPageHero.heroTitle;
+      if (inpCpHeroSubtitle) inpCpHeroSubtitle.value = defaultContactPageHero.heroSubtitle;
+      if (inpCpQc1Title) inpCpQc1Title.value = defaultContactPageHero.qc1Title;
+      if (inpCpQc1Desc) inpCpQc1Desc.value = defaultContactPageHero.qc1Desc;
+      if (inpCpQc1Val) inpCpQc1Val.value = defaultContactPageHero.qc1Val;
+      if (inpCpQc1Link) inpCpQc1Link.value = defaultContactPageHero.qc1Link;
+      if (inpCpQc2Title) inpCpQc2Title.value = defaultContactPageHero.qc2Title;
+      if (inpCpQc2Desc) inpCpQc2Desc.value = defaultContactPageHero.qc2Desc;
+      if (inpCpQc2Val) inpCpQc2Val.value = defaultContactPageHero.qc2Val;
+      if (inpCpQc2Link) inpCpQc2Link.value = defaultContactPageHero.qc2Link;
+      if (inpCpQc3Title) inpCpQc3Title.value = defaultContactPageHero.qc3Title;
+      if (inpCpQc3Desc) inpCpQc3Desc.value = defaultContactPageHero.qc3Desc;
+      if (inpCpQc3Val) inpCpQc3Val.value = defaultContactPageHero.qc3Val;
+      if (inpCpQc3Link) inpCpQc3Link.value = defaultContactPageHero.qc3Link;
+      if (inpCpQc4Title) inpCpQc4Title.value = defaultContactPageHero.qc4Title;
+      if (inpCpQc4Desc) inpCpQc4Desc.value = defaultContactPageHero.qc4Desc;
+      if (inpCpQc4Val) inpCpQc4Val.value = defaultContactPageHero.qc4Val;
+      if (inpCpQc4Link) inpCpQc4Link.value = defaultContactPageHero.qc4Link;
+      saveContactPageHeroData();
+      showToast('↺ Contact Hero & Quick Cards reset to defaults.');
+    }
+  }
+
+  function loadContactPageMapData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let m = { ...defaultContactPageMap };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.contactPageMap) m = { ...m, ...parsed.contactPageMap };
+      }
+      if (inpCpMapEmbed) inpCpMapEmbed.value = m.embedUrl || '';
+      if (inpCpMapPinTitle) inpCpMapPinTitle.value = m.pinTitle || '';
+      if (inpCpMapPinSub) inpCpMapPinSub.value = m.pinSub || '';
+      if (inpCpMapRatingVal) inpCpMapRatingVal.value = m.ratingVal || '';
+      if (inpCpMapRatingCount) inpCpMapRatingCount.value = m.ratingCount || '';
+      if (inpCpMapOpenUrl) inpCpMapOpenUrl.value = m.openUrl || '';
+    } catch (e) {
+      console.error('Error loading contact map:', e);
+    }
+  }
+
+  function saveContactPageMapData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+      siteData.contactPageMap = {
+        embedUrl: inpCpMapEmbed ? inpCpMapEmbed.value.trim() : defaultContactPageMap.embedUrl,
+        pinTitle: inpCpMapPinTitle ? inpCpMapPinTitle.value.trim() : defaultContactPageMap.pinTitle,
+        pinSub: inpCpMapPinSub ? inpCpMapPinSub.value.trim() : defaultContactPageMap.pinSub,
+        ratingVal: inpCpMapRatingVal ? inpCpMapRatingVal.value.trim() : defaultContactPageMap.ratingVal,
+        ratingCount: inpCpMapRatingCount ? inpCpMapRatingCount.value.trim() : defaultContactPageMap.ratingCount,
+        openUrl: inpCpMapOpenUrl ? inpCpMapOpenUrl.value.trim() : defaultContactPageMap.openUrl
+      };
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Contact Map & Pin settings saved! Live on contact.html.');
+    } catch (e) {
+      console.error('Error saving contact map:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetContactPageMapDefaults() {
+    if (confirm('Reset Factory Map & Pin back to defaults?')) {
+      if (inpCpMapEmbed) inpCpMapEmbed.value = defaultContactPageMap.embedUrl;
+      if (inpCpMapPinTitle) inpCpMapPinTitle.value = defaultContactPageMap.pinTitle;
+      if (inpCpMapPinSub) inpCpMapPinSub.value = defaultContactPageMap.pinSub;
+      if (inpCpMapRatingVal) inpCpMapRatingVal.value = defaultContactPageMap.ratingVal;
+      if (inpCpMapRatingCount) inpCpMapRatingCount.value = defaultContactPageMap.ratingCount;
+      if (inpCpMapOpenUrl) inpCpMapOpenUrl.value = defaultContactPageMap.openUrl;
+      saveContactPageMapData();
+      showToast('↺ Factory Map & Pin reset to defaults.');
+    }
+  }
+
+  function loadContactPageDetailsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let d = { ...defaultContactPageDetails };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.contactPageDetails) d = { ...d, ...parsed.contactPageDetails };
+      }
+      if (inpCpFormHeading) inpCpFormHeading.value = d.formHeading || '';
+      if (inpCpFormSubtext) inpCpFormSubtext.value = d.formSubtext || '';
+      if (inpCpFormBtnText) inpCpFormBtnText.value = d.formBtnText || '';
+      if (inpCpAddress) inpCpAddress.value = d.addressHtml || '';
+      if (inpCpPhone1) inpCpPhone1.value = d.phone1 || '';
+      if (inpCpPhone2) inpCpPhone2.value = d.phone2 || '';
+      if (inpCpEmail) inpCpEmail.value = d.email || '';
+      if (inpCpHoursMain) inpCpHoursMain.value = d.hoursMain || '';
+      if (inpCpHoursHappy) inpCpHoursHappy.value = d.hoursHappy || '';
+      if (inpCpFb) inpCpFb.value = d.fb || '';
+      if (inpCpIg) inpCpIg.value = d.ig || '';
+      if (inpCpYt) inpCpYt.value = d.yt || '';
+      if (inpCpWa) inpCpWa.value = d.wa || '';
+    } catch (e) {
+      console.error('Error loading contact details:', e);
+    }
+  }
+
+  function saveContactPageDetailsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+      const details = {
+        formHeading: inpCpFormHeading ? inpCpFormHeading.value.trim() : defaultContactPageDetails.formHeading,
+        formSubtext: inpCpFormSubtext ? inpCpFormSubtext.value.trim() : defaultContactPageDetails.formSubtext,
+        formBtnText: inpCpFormBtnText ? inpCpFormBtnText.value.trim() : defaultContactPageDetails.formBtnText,
+        addressHtml: inpCpAddress ? inpCpAddress.value.trim() : defaultContactPageDetails.addressHtml,
+        phone1: inpCpPhone1 ? inpCpPhone1.value.trim() : defaultContactPageDetails.phone1,
+        phone2: inpCpPhone2 ? inpCpPhone2.value.trim() : defaultContactPageDetails.phone2,
+        email: inpCpEmail ? inpCpEmail.value.trim() : defaultContactPageDetails.email,
+        hoursMain: inpCpHoursMain ? inpCpHoursMain.value.trim() : defaultContactPageDetails.hoursMain,
+        hoursHappy: inpCpHoursHappy ? inpCpHoursHappy.value.trim() : defaultContactPageDetails.hoursHappy,
+        fb: inpCpFb ? inpCpFb.value.trim() : defaultContactPageDetails.fb,
+        ig: inpCpIg ? inpCpIg.value.trim() : defaultContactPageDetails.ig,
+        yt: inpCpYt ? inpCpYt.value.trim() : defaultContactPageDetails.yt,
+        wa: inpCpWa ? inpCpWa.value.trim() : defaultContactPageDetails.wa
+      };
+      siteData.contactPageDetails = details;
+
+      // Sync shared global contact info (phone1, email, whatsapp digits, socials)
+      const waDigits = (details.wa || '').replace(/[^\d]/g, '');
+      siteData.contact = {
+        ...(siteData.contact || {}),
+        phone1: details.phone1,
+        email: details.email,
+        whatsapp: waDigits || '919996825393',
+        facebook: details.fb,
+        instagram: details.ig,
+        youtube: details.yt
+      };
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Contact Details & Socials saved! Live across contact.html.');
+    } catch (e) {
+      console.error('Error saving contact details:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetContactPageDetailsDefaults() {
+    if (confirm('Reset Inquiry Box & Office Details back to defaults?')) {
+      if (inpCpFormHeading) inpCpFormHeading.value = defaultContactPageDetails.formHeading;
+      if (inpCpFormSubtext) inpCpFormSubtext.value = defaultContactPageDetails.formSubtext;
+      if (inpCpFormBtnText) inpCpFormBtnText.value = defaultContactPageDetails.formBtnText;
+      if (inpCpAddress) inpCpAddress.value = defaultContactPageDetails.addressHtml;
+      if (inpCpPhone1) inpCpPhone1.value = defaultContactPageDetails.phone1;
+      if (inpCpPhone2) inpCpPhone2.value = defaultContactPageDetails.phone2;
+      if (inpCpEmail) inpCpEmail.value = defaultContactPageDetails.email;
+      if (inpCpHoursMain) inpCpHoursMain.value = defaultContactPageDetails.hoursMain;
+      if (inpCpHoursHappy) inpCpHoursHappy.value = defaultContactPageDetails.hoursHappy;
+      if (inpCpFb) inpCpFb.value = defaultContactPageDetails.fb;
+      if (inpCpIg) inpCpIg.value = defaultContactPageDetails.ig;
+      if (inpCpYt) inpCpYt.value = defaultContactPageDetails.yt;
+      if (inpCpWa) inpCpWa.value = defaultContactPageDetails.wa;
+      saveContactPageDetailsData();
+      showToast('↺ Inquiry Box & Office Details reset to defaults.');
+    }
+  }
+
+  function loadContactLeads() {
+    const container = document.getElementById('contactLeadsList');
+    if (!container) return;
+    try {
+      const messages = JSON.parse(localStorage.getItem('kfs_messages') || '[]');
+      if (!Array.isArray(messages) || messages.length === 0) {
+        container.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 28px; color: #64748b; background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1;">No customer inquiries submitted yet via contact.html. New submissions will appear here automatically.</div>`;
+        return;
+      }
+
+      container.innerHTML = messages.slice().reverse().map((msg, revIdx) => {
+        const origIdx = messages.length - 1 - revIdx;
+        return `
+          <div class="form-sub-card step-card-item">
+            <div class="step-card-header">
+              <span class="step-badge-pill">${escapeHtml(msg.id || 'INQUIRY')}</span>
+              <button type="button" class="btn-remove-member btn-delete-lead" data-index="${origIdx}" title="Delete this message">
+                <span>Delete</span>
+              </button>
+            </div>
+            <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">${escapeHtml(msg.name || 'Customer')}</div>
+            <div style="font-size: 12.5px; color: #475569; margin-bottom: 8px;">
+              📞 ${escapeHtml(msg.phone || '-')} &bull; ✉️ ${escapeHtml(msg.email || '-')}
+            </div>
+            <p style="font-size: 13px; color: #1e293b; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 6px;">${escapeHtml(msg.message || '')}</p>
+            <div style="font-size: 11px; color: #94a3b8;">Received: ${escapeHtml(msg.date || '')}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.btn-delete-lead').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.index, 10);
+          const list = JSON.parse(localStorage.getItem('kfs_messages') || '[]');
+          list.splice(idx, 1);
+          localStorage.setItem('kfs_messages', JSON.stringify(list));
+          loadContactLeads();
+          showToast('✓ Inquiry removed from inbox.');
+        });
+      });
+    } catch (e) {
+      console.error('Error loading contact messages:', e);
+    }
+  }
+
+  // Event Listeners for Contact Page
+  const contactHeroForm = document.getElementById('contactPageHeroForm');
+  if (contactHeroForm) contactHeroForm.addEventListener('submit', (e) => { e.preventDefault(); saveContactPageHeroData(); });
+  const btnSaveContactHeroTop = document.getElementById('btnSaveContactHeroTop');
+  if (btnSaveContactHeroTop) btnSaveContactHeroTop.addEventListener('click', saveContactPageHeroData);
+  const btnResetContactHero = document.getElementById('btnResetContactHero');
+  if (btnResetContactHero) btnResetContactHero.addEventListener('click', resetContactPageHeroDefaults);
+
+  const contactMapForm = document.getElementById('contactPageMapForm');
+  if (contactMapForm) contactMapForm.addEventListener('submit', (e) => { e.preventDefault(); saveContactPageMapData(); });
+  const btnSaveContactMapTop = document.getElementById('btnSaveContactMapTop');
+  if (btnSaveContactMapTop) btnSaveContactMapTop.addEventListener('click', saveContactPageMapData);
+  const btnResetContactMap = document.getElementById('btnResetContactMap');
+  if (btnResetContactMap) btnResetContactMap.addEventListener('click', resetContactPageMapDefaults);
+
+  const contactDetailsForm = document.getElementById('contactPageDetailsForm');
+  if (contactDetailsForm) contactDetailsForm.addEventListener('submit', (e) => { e.preventDefault(); saveContactPageDetailsData(); });
+  const btnSaveContactDetailsTop = document.getElementById('btnSaveContactDetailsTop');
+  if (btnSaveContactDetailsTop) btnSaveContactDetailsTop.addEventListener('click', saveContactPageDetailsData);
+  const btnResetContactDetails = document.getElementById('btnResetContactDetails');
+  if (btnResetContactDetails) btnResetContactDetails.addEventListener('click', resetContactPageDetailsDefaults);
+
+  const btnRefreshContactLeads = document.getElementById('btnRefreshContactLeads');
+  if (btnRefreshContactLeads) btnRefreshContactLeads.addEventListener('click', () => { loadContactLeads(); showToast('↻ Contact inbox refreshed.'); });
+  const btnClearContactLeads = document.getElementById('btnClearContactLeads');
+  if (btnClearContactLeads) btnClearContactLeads.addEventListener('click', () => {
+    if (confirm('Clear all saved contact inquiries from inbox?')) {
+      localStorage.setItem('kfs_messages', '[]');
+      loadContactLeads();
+      showToast('✓ Contact inbox cleared.');
+    }
+  });
+
+  const btnSaveContactPageTop = document.getElementById('btnSaveContactPageTop');
+  if (btnSaveContactPageTop) btnSaveContactPageTop.addEventListener('click', () => {
+    saveContactPageHeroData();
+    saveContactPageMapData();
+    saveContactPageDetailsData();
+    showToast('✓ All Contact Us Page settings saved & synced to contact.html!');
+  });
+
   // Initial Load of all sections
   initStaticImageUploadWidgets();
   loadHeroData();
@@ -3576,5 +3981,9 @@ document.addEventListener('DOMContentLoaded', () => {
   loadProdPageCatalogData();
   loadProdPageStandardsData();
   loadProdPageCtaData();
+  loadContactPageHeroData();
+  loadContactPageMapData();
+  loadContactPageDetailsData();
+  loadContactLeads();
   isDashboardInitialized = true;
 });
