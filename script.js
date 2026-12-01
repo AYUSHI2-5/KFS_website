@@ -1355,4 +1355,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Execute sync on page load
   applyKfsDynamicContent();
+
+  // Real-time cross-tab sync when Admin Dashboard saves changes
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'kfs_site_data') {
+      applyKfsDynamicContent();
+    }
+  });
 });

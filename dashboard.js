@@ -38,8 +38,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // Sidebar Tab Switching
   const navItems = document.querySelectorAll('.nav-section-item');
   const sections = document.querySelectorAll('.editor-section');
+  let isDashboardInitialized = false;
 
   function switchTab(targetId) {
+    if (isDashboardInitialized) {
+      if (typeof collectCurrentTeamInputs === 'function') {
+        collectCurrentTeamInputs();
+      }
+      if (typeof collectAboutOfferInputs === 'function') {
+        collectAboutOfferInputs();
+      }
+    }
+
     navItems.forEach(n => {
       if (n.getAttribute('data-target') === targetId) {
         n.classList.add('active');
@@ -56,11 +66,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    if (typeof renderTeamCards === 'function') {
-      renderTeamCards();
-    }
-    if (typeof renderAboutOfferCards === 'function') {
-      renderAboutOfferCards();
+    if (isDashboardInitialized) {
+      if (typeof renderTeamCards === 'function') {
+        renderTeamCards();
+      }
+      if (typeof renderAboutOfferCards === 'function') {
+        renderAboutOfferCards();
+      }
     }
   }
 
@@ -2664,4 +2676,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadMissionVisionData();
   loadTestingLabData();
   loadAboutOfferData();
+  isDashboardInitialized = true;
 });
