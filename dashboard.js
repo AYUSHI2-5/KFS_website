@@ -187,6 +187,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof renderAboutOfferCards === 'function') {
         renderAboutOfferCards();
       }
+      if (window && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   }
 
@@ -205,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     switchTab(navItems[0].getAttribute('data-target'));
   }
 
-  // Quick-Jump Section Pills Smooth Scrolling & Active State
+  // Quick-Jump Section Pills Smooth Scrolling & Active State (scoped per page)
   const secPills = document.querySelectorAll('.sec-pill');
   secPills.forEach(pill => {
     pill.addEventListener('click', (e) => {
@@ -213,21 +216,25 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetHash = pill.getAttribute('href');
       const targetEl = document.querySelector(targetHash);
       if (targetEl) {
-        secPills.forEach(p => p.classList.remove('active'));
+        const group = pill.closest('.page-section-pills');
+        const siblingPills = group ? group.querySelectorAll('.sec-pill') : secPills;
+        siblingPills.forEach(p => p.classList.remove('active'));
         pill.classList.add('active');
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   });
 
-  // Auto-highlight the active quick-jump pill on scroll
+  // Auto-highlight the active quick-jump pill on scroll (scoped per page)
   if ('IntersectionObserver' in window) {
     const sectionBlocks = document.querySelectorAll('.home-section-block');
     const pillObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const id = entry.target.id;
-          secPills.forEach(pill => {
+          const parentPage = entry.target.closest('.editor-section');
+          const scopedPills = parentPage ? parentPage.querySelectorAll('.sec-pill') : secPills;
+          scopedPills.forEach(pill => {
             if (pill.getAttribute('href') === `#${id}`) {
               pill.classList.add('active');
             } else {
@@ -1870,7 +1877,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- 3 Research Metrics Strip -->
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:4px;">
           <span style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:8px;">📊 3 Research Highlight Metrics:</span>
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+          <div class="art-stats-grid">
             <div class="form-group">
               <label class="form-label" style="font-size:11px;">Stat 1 Num</label>
               <input type="text" class="form-input art-s1-num" value="${escapeHtml(art.stat1_num || '')}" placeholder="12.66%">
@@ -2674,7 +2681,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="text" class="form-input offer-spec" value="${escapeHtml(card.spec || '')}" placeholder="e.g. 3D V-Bend Ribs" required>
           </div>
         </div>
-        <div class="form-grid-3" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 12px;">
+        <div class="form-grid-3" style="margin-top: 12px;">
           <div class="form-group">
             <label class="form-label">Link Button Text</label>
             <input type="text" class="form-input offer-link-text" value="${escapeHtml(card.linkText || 'View Details')}" placeholder="View Details" required>

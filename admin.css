@@ -348,9 +348,11 @@ body.login-body::before {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
   gap: 6px;
   margin-top: 22px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   background: var(--gray-50);
   border: 1px dashed var(--gray-300);
   border-radius: var(--radius-sm);
