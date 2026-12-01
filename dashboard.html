@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css?v=2.0">
+  <link rel="stylesheet" href="dashboard.css?v=2.3">
 </head>
 <body class="dashboard-body">
 
@@ -2150,6 +2150,60 @@
                     <input type="text" id="about_founder_title" class="form-input" value="Founder and CEO" required>
                   </div>
                 </div>
+
+                <!-- Upload Photos for Visual Mosaic & Founder Badge -->
+                <div class="form-grid-3" style="margin-top: 16px;">
+                  <!-- Top Photo Upload -->
+                  <div class="form-group">
+                    <label class="form-label">Top Showcase Photo</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="about_img_primary" data-default-src="assets/images/about/y-pole-boundary.jpg?v=3">
+                      <img src="assets/images/about/y-pole-boundary.jpg?v=3" alt="Top Showcase Preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="about_img_primary" value="assets/images/about/y-pole-boundary.jpg?v=3">
+                        <input type="file" id="about_img_primary_file" class="image-file-input-hidden" accept="image/*">
+                        <div class="image-upload-actions">
+                          <label for="about_img_primary_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                        </div>
+                        <span class="image-upload-status">Default: y-pole-boundary.jpg</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bottom Photo Upload -->
+                  <div class="form-group">
+                    <label class="form-label">Bottom Showcase Photo</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="about_img_secondary" data-default-src="assets/images/about/weld-mesh-kfs.jpg?v=3">
+                      <img src="assets/images/about/weld-mesh-kfs.jpg?v=3" alt="Bottom Showcase Preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="about_img_secondary" value="assets/images/about/weld-mesh-kfs.jpg?v=3">
+                        <input type="file" id="about_img_secondary_file" class="image-file-input-hidden" accept="image/*">
+                        <div class="image-upload-actions">
+                          <label for="about_img_secondary_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                        </div>
+                        <span class="image-upload-status">Default: weld-mesh-kfs.jpg</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Founder Avatar Photo Upload -->
+                  <div class="form-group">
+                    <label class="form-label">Founder Badge Photo</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="about_founder_img" data-default-src="assets/images/team/kp-sihag.jpg">
+                      <img src="assets/images/team/kp-sihag.jpg" alt="Founder Avatar Preview" class="image-upload-preview avatar-round">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="about_founder_img" value="assets/images/team/kp-sihag.jpg">
+                        <input type="file" id="about_founder_img_file" class="image-file-input-hidden" accept="image/*">
+                        <div class="image-upload-actions">
+                          <label for="about_founder_img_file" class="btn-upload-photo">📁 Upload Photo</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                        </div>
+                        <span class="image-upload-status">Default: kp-sihag.jpg</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <!-- Card 4: 3 Key Highlight Perks -->
@@ -2547,6 +2601,22 @@
                       <span class="step-icon-tag">Hardness Testing</span>
                     </div>
 
+                    <div class="form-group">
+                      <label class="form-label">Facility 01 Image</label>
+                      <div class="image-upload-box" data-upload-widget data-target-input="lab_c1_img" data-default-src="assets/images/lab/hardness-testing.jpg?v=2">
+                        <img src="assets/images/lab/hardness-testing.jpg?v=2" alt="Facility 01 Preview" class="image-upload-preview">
+                        <div class="image-upload-meta">
+                          <input type="hidden" id="lab_c1_img" value="assets/images/lab/hardness-testing.jpg?v=2">
+                          <input type="file" id="lab_c1_img_file" class="image-file-input-hidden" accept="image/*">
+                          <div class="image-upload-actions">
+                            <label for="lab_c1_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                            <button type="button" class="btn-reset-photo">Reset</button>
+                          </div>
+                          <span class="image-upload-status">Default: hardness-testing.jpg</span>
+                        </div>
+                      </div>
+                    </div>
+
                     <div class="form-grid-2">
                       <div class="form-group">
                         <label for="lab_c1_tag" class="form-label">Photo Badge Tag</label>
@@ -2586,6 +2656,22 @@
                       <span class="step-icon-tag">UTM Tensile Testing</span>
                     </div>
 
+                    <div class="form-group">
+                      <label class="form-label">Facility 02 Image</label>
+                      <div class="image-upload-box" data-upload-widget data-target-input="lab_c2_img" data-default-src="assets/images/lab/tensile-testing.jpg?v=2">
+                        <img src="assets/images/lab/tensile-testing.jpg?v=2" alt="Facility 02 Preview" class="image-upload-preview">
+                        <div class="image-upload-meta">
+                          <input type="hidden" id="lab_c2_img" value="assets/images/lab/tensile-testing.jpg?v=2">
+                          <input type="file" id="lab_c2_img_file" class="image-file-input-hidden" accept="image/*">
+                          <div class="image-upload-actions">
+                            <label for="lab_c2_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                            <button type="button" class="btn-reset-photo">Reset</button>
+                          </div>
+                          <span class="image-upload-status">Default: tensile-testing.jpg</span>
+                        </div>
+                      </div>
+                    </div>
+
                     <div class="form-grid-2">
                       <div class="form-group">
                         <label for="lab_c2_tag" class="form-label">Photo Badge Tag</label>
@@ -2623,6 +2709,22 @@
                     <div class="step-card-header">
                       <span class="step-badge-pill">Facility 03</span>
                       <span class="step-icon-tag">Salt Spray Testing</span>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label">Facility 03 Image</label>
+                      <div class="image-upload-box" data-upload-widget data-target-input="lab_c3_img" data-default-src="assets/images/lab/salt-spray-testing.jpg?v=2">
+                        <img src="assets/images/lab/salt-spray-testing.jpg?v=2" alt="Facility 03 Preview" class="image-upload-preview">
+                        <div class="image-upload-meta">
+                          <input type="hidden" id="lab_c3_img" value="assets/images/lab/salt-spray-testing.jpg?v=2">
+                          <input type="file" id="lab_c3_img_file" class="image-file-input-hidden" accept="image/*">
+                          <div class="image-upload-actions">
+                            <label for="lab_c3_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                            <button type="button" class="btn-reset-photo">Reset</button>
+                          </div>
+                          <span class="image-upload-status">Default: salt-spray-testing.jpg</span>
+                        </div>
+                      </div>
                     </div>
 
                     <div class="form-grid-2">
@@ -2947,6 +3049,6 @@
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="dashToast" class="dash-toast" style="display: none;"></div>
 
-  <script src="dashboard.js?v=2.2"></script>
+  <script src="dashboard.js?v=2.3"></script>
 </body>
 </html>

@@ -1114,7 +1114,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const heroSub = document.getElementById('aboutPageHeroSubtitle');
         if (heroSub && ap.heroSubtitle) heroSub.textContent = ap.heroSubtitle;
 
-        // Visual Showcase Tags & Stamp
+        // Visual Showcase Tags, Photos & Stamp
+        const imgPrim = document.getElementById('aboutImgPrimary');
+        if (imgPrim && ap.imgPrimary) imgPrim.src = ap.imgPrimary;
+        const imgSec = document.getElementById('aboutImgSecondary');
+        if (imgSec && ap.imgSecondary) imgSec.src = ap.imgSecondary;
+        const fImg = document.getElementById('aboutFounderImg');
+        if (fImg && ap.founderImg) fImg.src = ap.founderImg;
         const tag1 = document.getElementById('aboutImgTag1');
         if (tag1 && ap.imgTag1) tag1.textContent = ap.imgTag1;
         const tag2 = document.getElementById('aboutImgTag2');
@@ -1240,6 +1246,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (lSub && lab.subtitle) lSub.textContent = lab.subtitle;
 
         // Card 1
+        const c1Img = document.getElementById('labCard1Img');
+        if (c1Img && lab.c1Img) c1Img.src = lab.c1Img;
         const c1Tag = document.getElementById('labCard1Tag');
         if (c1Tag && lab.c1Tag) c1Tag.textContent = lab.c1Tag;
         const c1Cap = document.getElementById('labCard1Caption');
@@ -1254,6 +1262,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (c1Cert && lab.c1Cert) c1Cert.textContent = lab.c1Cert;
 
         // Card 2
+        const c2Img = document.getElementById('labCard2Img');
+        if (c2Img && lab.c2Img) c2Img.src = lab.c2Img;
         const c2Tag = document.getElementById('labCard2Tag');
         if (c2Tag && lab.c2Tag) c2Tag.textContent = lab.c2Tag;
         const c2Cap = document.getElementById('labCard2Caption');
@@ -1268,6 +1278,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (c2Cert && lab.c2Cert) c2Cert.textContent = lab.c2Cert;
 
         // Card 3
+        const c3Img = document.getElementById('labCard3Img');
+        if (c3Img && lab.c3Img) c3Img.src = lab.c3Img;
         const c3Tag = document.getElementById('labCard3Tag');
         if (c3Tag && lab.c3Tag) c3Tag.textContent = lab.c3Tag;
         const c3Cap = document.getElementById('labCard3Caption');

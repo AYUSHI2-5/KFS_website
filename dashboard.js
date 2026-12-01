@@ -35,6 +35,120 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3200);
   }
 
+  // Shared client-side image compression & upload helper (fits comfortably inside localStorage)
+  function compressAndReadImageFile(file, onComplete, maxDim = 900, quality = 0.82) {
+    if (!file || !file.type || !file.type.startsWith('image/')) {
+      showToast('Please select a valid image file (JPG, PNG, or WebP).', false);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const rawDataUrl = ev.target.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+          if (!ctx) {
+            onComplete(rawDataUrl);
+            return;
+          }
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          ctx.drawImage(img, 0, 0, width, height);
+          const outputMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          let compressed = canvas.toDataURL(outputMime, quality);
+          if (outputMime === 'image/png' && compressed.length > 260000) {
+            compressed = canvas.toDataURL('image/jpeg', quality);
+          }
+          onComplete(compressed);
+        } catch (err) {
+          onComplete(rawDataUrl);
+        }
+      };
+      img.onerror = () => onComplete(rawDataUrl);
+      img.src = rawDataUrl;
+    };
+    reader.onerror = () => {
+      showToast('Failed to read the selected image file.', false);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateUploadBoxDisplay(box, srcValue, fallbackSrc) {
+    if (!box) return;
+    const prev = box.querySelector('.image-upload-preview');
+    const status = box.querySelector('.image-upload-status');
+    const defSrc = fallbackSrc || box.getAttribute('data-default-src') || '';
+    const finalSrc = srcValue || defSrc;
+
+    if (prev && finalSrc) {
+      prev.src = finalSrc;
+    }
+    if (status) {
+      if (finalSrc && finalSrc.startsWith('data:image')) {
+        status.textContent = '✓ Custom uploaded photo ready (click Save to apply)';
+      } else {
+        const cleanName = (finalSrc || 'default.jpg').split('/').pop().split('?')[0];
+        status.textContent = `Default: ${cleanName}`;
+      }
+    }
+  }
+
+  function setStaticUploadInput(inputId, srcValue) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    inp.value = srcValue || '';
+    const box = inp.closest('[data-upload-widget]');
+    if (box) {
+      updateUploadBoxDisplay(box, inp.value);
+    }
+  }
+
+  function initStaticImageUploadWidgets() {
+    const widgets = document.querySelectorAll('[data-upload-widget]');
+    widgets.forEach(box => {
+      const targetId = box.getAttribute('data-target-input');
+      const defSrc = box.getAttribute('data-default-src') || '';
+      const hiddenInp = targetId ? document.getElementById(targetId) : null;
+      const fileInp = box.querySelector('input[type="file"]');
+      const resetBtn = box.querySelector('.btn-reset-photo');
+
+      if (fileInp && hiddenInp) {
+        fileInp.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          compressAndReadImageFile(file, (dataUrl) => {
+            hiddenInp.value = dataUrl;
+            updateUploadBoxDisplay(box, dataUrl, defSrc);
+            showToast(`✓ Image "${file.name}" uploaded! Click Save to update live site.`);
+          });
+        });
+      }
+
+      if (resetBtn && hiddenInp) {
+        resetBtn.addEventListener('click', () => {
+          hiddenInp.value = defSrc;
+          if (fileInp) fileInp.value = '';
+          updateUploadBoxDisplay(box, defSrc, defSrc);
+          showToast('↺ Image restored to default. Click Save to apply.');
+        });
+      }
+    });
+  }
+
   // Sidebar Tab Switching
   const navItems = document.querySelectorAll('.nav-section-item');
   const sections = document.querySelectorAll('.editor-section');
@@ -1133,6 +1247,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const photoSrc = resolveMemberPhoto(member.name, member.img);
 
+        const containerPrefix = container.id || 'team';
+        const fileId = `upload_${containerPrefix}_${index}`;
+        const isCustomUpload = photoSrc && photoSrc.startsWith('data:image');
+        const photoLabel = isCustomUpload ? '✓ Custom uploaded photo' : `Default: ${photoSrc.split('/').pop().split('?')[0]}`;
+
         card.innerHTML = `
           <div class="step-card-header">
             <span class="step-badge-pill">Leader #${String(index + 1).padStart(2, '0')}</span>
@@ -1155,20 +1274,51 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Photo Image URL or Local Path</label>
-            <div style="display:flex; align-items:center; gap:12px;">
-              <img src="${escapeHtml(photoSrc)}" alt="Photo preview" class="member-img-preview" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0; background:#f1f5f9;" onerror="this.src='assets/images/team/team-kfs.jpg?v=4'">
-              <input type="text" class="form-input member-img" value="${escapeHtml(photoSrc)}" placeholder="assets/images/team/name.jpg or https://..." required style="flex:1;">
+            <label class="form-label">Leader Photo</label>
+            <div class="image-upload-box">
+              <img src="${escapeHtml(photoSrc)}" alt="Photo preview" class="image-upload-preview member-img-preview" onerror="this.src='assets/images/team/team-kfs.jpg?v=4'">
+              <div class="image-upload-meta">
+                <input type="hidden" class="member-img" value="${escapeHtml(photoSrc)}">
+                <input type="file" id="${fileId}" class="image-file-input-hidden member-img-file" accept="image/*">
+                <div class="image-upload-actions">
+                  <label for="${fileId}" class="btn-upload-photo">📁 Upload Photo</label>
+                  <button type="button" class="btn-reset-photo member-img-reset">Reset Default</button>
+                </div>
+                <span class="image-upload-status member-img-status">${escapeHtml(photoLabel)}</span>
+              </div>
             </div>
-            <span class="form-hint">Image path or URL shown on official website card</span>
           </div>
         `;
 
         const imgInput = card.querySelector('.member-img');
         const imgPrev = card.querySelector('.member-img-preview');
-        if (imgInput && imgPrev) {
-          imgInput.addEventListener('input', () => {
-            imgPrev.src = imgInput.value.trim() || 'assets/images/team/team-kfs.jpg?v=4';
+        const imgFile = card.querySelector('.member-img-file');
+        const imgReset = card.querySelector('.member-img-reset');
+        const imgStatus = card.querySelector('.member-img-status');
+
+        if (imgFile && imgInput && imgPrev) {
+          imgFile.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressAndReadImageFile(file, (dataUrl) => {
+              imgInput.value = dataUrl;
+              imgPrev.src = dataUrl;
+              if (imgStatus) imgStatus.textContent = `✓ Uploaded: ${file.name}`;
+              showToast(`✓ Photo uploaded for "${member.name || 'Leader'}"! Click Save Team Members to apply.`);
+            });
+          });
+        }
+
+        if (imgReset && imgInput && imgPrev) {
+          imgReset.addEventListener('click', () => {
+            const nameInput = card.querySelector('.member-name');
+            const nameVal = nameInput ? nameInput.value : member.name;
+            const defaultSrc = defaultTeamPhotos[(nameVal || '').trim().toLowerCase()] || 'assets/images/team/team-kfs.jpg?v=4';
+            imgInput.value = defaultSrc;
+            imgPrev.src = defaultSrc;
+            if (imgFile) imgFile.value = '';
+            if (imgStatus) imgStatus.textContent = `Default: ${defaultSrc.split('/').pop().split('?')[0]}`;
+            showToast('↺ Photo restored to default. Click Save Team Members to apply.');
           });
         }
 
@@ -1935,6 +2085,9 @@ document.addEventListener('DOMContentLoaded', () => {
     body: 'Further KFS extended its services in Pan - India for Farmhouse and Industrial boundary / perimeter protection with complete focus on Quality and Service. We strive hard to provide best solutions in perimeter security (products like Chain link Fence, Barbed wire fence, 3D weld mesh fence, Electric fence etc) for Agriculture land, Farmhouse, Industry etc. and demarcation of property.',
     imgTag1: 'Turnkey Agro Fence',
     imgTag2: 'Industrial 3D Mesh',
+    imgPrimary: 'assets/images/about/y-pole-boundary.jpg?v=3',
+    imgSecondary: 'assets/images/about/weld-mesh-kfs.jpg?v=3',
+    founderImg: 'assets/images/team/kp-sihag.jpg',
     trustNum: '14+',
     trustLbl: 'States Covered',
     founderName: 'KP Sihag',
@@ -1971,6 +2124,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const inpAboutBtn1Text = document.getElementById('about_btn1_text');
   const inpAboutBtn2Text = document.getElementById('about_btn2_text');
   const inpAboutPhoneText = document.getElementById('about_phone_text');
+  const inpAboutImgPrimary = document.getElementById('about_img_primary');
+  const inpAboutImgSecondary = document.getElementById('about_img_secondary');
+  const inpAboutFounderImg = document.getElementById('about_founder_img');
 
   function loadAboutPageData() {
     try {
@@ -2004,6 +2160,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpAboutBtn1Text) inpAboutBtn1Text.value = ap.btn1Text || '';
       if (inpAboutBtn2Text) inpAboutBtn2Text.value = ap.btn2Text || '';
       if (inpAboutPhoneText) inpAboutPhoneText.value = ap.phone || '';
+      setStaticUploadInput('about_img_primary', ap.imgPrimary || defaultAboutPage.imgPrimary);
+      setStaticUploadInput('about_img_secondary', ap.imgSecondary || defaultAboutPage.imgSecondary);
+      setStaticUploadInput('about_founder_img', ap.founderImg || defaultAboutPage.founderImg);
     } catch (e) {
       console.error('Error loading about page data:', e);
     }
@@ -2023,6 +2182,9 @@ document.addEventListener('DOMContentLoaded', () => {
         body: inpAboutBodyText ? inpAboutBodyText.value.trim() : defaultAboutPage.body,
         imgTag1: inpAboutImgTag1 ? inpAboutImgTag1.value.trim() : defaultAboutPage.imgTag1,
         imgTag2: inpAboutImgTag2 ? inpAboutImgTag2.value.trim() : defaultAboutPage.imgTag2,
+        imgPrimary: (inpAboutImgPrimary && inpAboutImgPrimary.value.trim()) ? inpAboutImgPrimary.value.trim() : defaultAboutPage.imgPrimary,
+        imgSecondary: (inpAboutImgSecondary && inpAboutImgSecondary.value.trim()) ? inpAboutImgSecondary.value.trim() : defaultAboutPage.imgSecondary,
+        founderImg: (inpAboutFounderImg && inpAboutFounderImg.value.trim()) ? inpAboutFounderImg.value.trim() : defaultAboutPage.founderImg,
         trustNum: inpAboutTrustNum ? inpAboutTrustNum.value.trim() : defaultAboutPage.trustNum,
         trustLbl: inpAboutTrustLbl ? inpAboutTrustLbl.value.trim() : defaultAboutPage.trustLbl,
         founderName: inpAboutFounderName ? inpAboutFounderName.value.trim() : defaultAboutPage.founderName,
@@ -2056,6 +2218,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpAboutBodyText) inpAboutBodyText.value = defaultAboutPage.body;
       if (inpAboutImgTag1) inpAboutImgTag1.value = defaultAboutPage.imgTag1;
       if (inpAboutImgTag2) inpAboutImgTag2.value = defaultAboutPage.imgTag2;
+      setStaticUploadInput('about_img_primary', defaultAboutPage.imgPrimary);
+      setStaticUploadInput('about_img_secondary', defaultAboutPage.imgSecondary);
+      setStaticUploadInput('about_founder_img', defaultAboutPage.founderImg);
       if (inpAboutTrustNum) inpAboutTrustNum.value = defaultAboutPage.trustNum;
       if (inpAboutTrustLbl) inpAboutTrustLbl.value = defaultAboutPage.trustLbl;
       if (inpAboutFounderName) inpAboutFounderName.value = defaultAboutPage.founderName;
@@ -2251,18 +2416,21 @@ document.addEventListener('DOMContentLoaded', () => {
     title: 'KFS World-Class <span class="kfs-text-forest">Testing Laboratory</span>',
     subtitle: 'Every coil of high-tensile wire, every galvanized post, and every security clamp undergoes rigorous metallurgical and tensile testing in our in-house lab before dispatch.',
     c1Tag: 'Lab Facility 01',
+    c1Img: 'assets/images/lab/hardness-testing.jpg?v=2',
     c1Caption: 'Hardness Testing at KFS Lab',
     c1Name: 'Material Hardness Testing:',
     c1Measure: 'Structural integrity, structural density, and resistance to deformation.',
     c1Benefit: 'Ensures KFS posts, gates, and couplers do not bend, crack, or warp under heavy tension or physical pressure.',
     c1Cert: '✓ BIS Standard Verified',
     c2Tag: 'Lab Facility 02',
+    c2Img: 'assets/images/lab/tensile-testing.jpg?v=2',
     c2Caption: 'Tensile Strenght Testing by UTM at KFS',
     c2Name: 'Tensile Strength Testing:',
     c2Measure: 'Ultimate load capacity, breaking points, and wire elasticity',
     c2Benefit: 'Ensures that our high-tensile wire absorbs impact from heavy cattle or intruders without sagging or snapping.',
     c2Cert: '✓ Heavy Cattle Impact Certified',
     c3Tag: 'Lab Facility 03',
+    c3Img: 'assets/images/lab/salt-spray-testing.jpg?v=2',
     c3Caption: 'KFS : Salt Spray Testing Facility',
     c3Name: 'Accelerated Salt Spray Testing:',
     c3Measure: 'Long-term corrosion resistance, zinc-coating lifespan, and rust proofing.',
@@ -2293,6 +2461,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const inpLabC3Benefit = document.getElementById('lab_c3_benefit');
   const inpLabC3Cert = document.getElementById('lab_c3_cert');
   const inpLabGuarantee = document.getElementById('lab_guarantee_text');
+  const inpLabC1Img = document.getElementById('lab_c1_img');
+  const inpLabC2Img = document.getElementById('lab_c2_img');
+  const inpLabC3Img = document.getElementById('lab_c3_img');
 
   function loadTestingLabData() {
     try {
@@ -2309,6 +2480,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpLabTitle) inpLabTitle.value = lab.title || '';
       if (inpLabSubtitle) inpLabSubtitle.value = lab.subtitle || '';
 
+      setStaticUploadInput('lab_c1_img', lab.c1Img || defaultTestingLab.c1Img);
       if (inpLabC1Tag) inpLabC1Tag.value = lab.c1Tag || '';
       if (inpLabC1Caption) inpLabC1Caption.value = lab.c1Caption || '';
       if (inpLabC1Name) inpLabC1Name.value = lab.c1Name || '';
@@ -2316,6 +2488,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpLabC1Benefit) inpLabC1Benefit.value = lab.c1Benefit || '';
       if (inpLabC1Cert) inpLabC1Cert.value = lab.c1Cert || '';
 
+      setStaticUploadInput('lab_c2_img', lab.c2Img || defaultTestingLab.c2Img);
       if (inpLabC2Tag) inpLabC2Tag.value = lab.c2Tag || '';
       if (inpLabC2Caption) inpLabC2Caption.value = lab.c2Caption || '';
       if (inpLabC2Name) inpLabC2Name.value = lab.c2Name || '';
@@ -2323,6 +2496,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpLabC2Benefit) inpLabC2Benefit.value = lab.c2Benefit || '';
       if (inpLabC2Cert) inpLabC2Cert.value = lab.c2Cert || '';
 
+      setStaticUploadInput('lab_c3_img', lab.c3Img || defaultTestingLab.c3Img);
       if (inpLabC3Tag) inpLabC3Tag.value = lab.c3Tag || '';
       if (inpLabC3Caption) inpLabC3Caption.value = lab.c3Caption || '';
       if (inpLabC3Name) inpLabC3Name.value = lab.c3Name || '';
@@ -2345,18 +2519,21 @@ document.addEventListener('DOMContentLoaded', () => {
         badge: inpLabBadge ? inpLabBadge.value.trim() : defaultTestingLab.badge,
         title: inpLabTitle ? inpLabTitle.value.trim() : defaultTestingLab.title,
         subtitle: inpLabSubtitle ? inpLabSubtitle.value.trim() : defaultTestingLab.subtitle,
+        c1Img: (inpLabC1Img && inpLabC1Img.value.trim()) ? inpLabC1Img.value.trim() : defaultTestingLab.c1Img,
         c1Tag: inpLabC1Tag ? inpLabC1Tag.value.trim() : defaultTestingLab.c1Tag,
         c1Caption: inpLabC1Caption ? inpLabC1Caption.value.trim() : defaultTestingLab.c1Caption,
         c1Name: inpLabC1Name ? inpLabC1Name.value.trim() : defaultTestingLab.c1Name,
         c1Measure: inpLabC1Measure ? inpLabC1Measure.value.trim() : defaultTestingLab.c1Measure,
         c1Benefit: inpLabC1Benefit ? inpLabC1Benefit.value.trim() : defaultTestingLab.c1Benefit,
         c1Cert: inpLabC1Cert ? inpLabC1Cert.value.trim() : defaultTestingLab.c1Cert,
+        c2Img: (inpLabC2Img && inpLabC2Img.value.trim()) ? inpLabC2Img.value.trim() : defaultTestingLab.c2Img,
         c2Tag: inpLabC2Tag ? inpLabC2Tag.value.trim() : defaultTestingLab.c2Tag,
         c2Caption: inpLabC2Caption ? inpLabC2Caption.value.trim() : defaultTestingLab.c2Caption,
         c2Name: inpLabC2Name ? inpLabC2Name.value.trim() : defaultTestingLab.c2Name,
         c2Measure: inpLabC2Measure ? inpLabC2Measure.value.trim() : defaultTestingLab.c2Measure,
         c2Benefit: inpLabC2Benefit ? inpLabC2Benefit.value.trim() : defaultTestingLab.c2Benefit,
         c2Cert: inpLabC2Cert ? inpLabC2Cert.value.trim() : defaultTestingLab.c2Cert,
+        c3Img: (inpLabC3Img && inpLabC3Img.value.trim()) ? inpLabC3Img.value.trim() : defaultTestingLab.c3Img,
         c3Tag: inpLabC3Tag ? inpLabC3Tag.value.trim() : defaultTestingLab.c3Tag,
         c3Caption: inpLabC3Caption ? inpLabC3Caption.value.trim() : defaultTestingLab.c3Caption,
         c3Name: inpLabC3Name ? inpLabC3Name.value.trim() : defaultTestingLab.c3Name,
@@ -2379,18 +2556,21 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpLabBadge) inpLabBadge.value = defaultTestingLab.badge;
       if (inpLabTitle) inpLabTitle.value = defaultTestingLab.title;
       if (inpLabSubtitle) inpLabSubtitle.value = defaultTestingLab.subtitle;
+      setStaticUploadInput('lab_c1_img', defaultTestingLab.c1Img);
       if (inpLabC1Tag) inpLabC1Tag.value = defaultTestingLab.c1Tag;
       if (inpLabC1Caption) inpLabC1Caption.value = defaultTestingLab.c1Caption;
       if (inpLabC1Name) inpLabC1Name.value = defaultTestingLab.c1Name;
       if (inpLabC1Measure) inpLabC1Measure.value = defaultTestingLab.c1Measure;
       if (inpLabC1Benefit) inpLabC1Benefit.value = defaultTestingLab.c1Benefit;
       if (inpLabC1Cert) inpLabC1Cert.value = defaultTestingLab.c1Cert;
+      setStaticUploadInput('lab_c2_img', defaultTestingLab.c2Img);
       if (inpLabC2Tag) inpLabC2Tag.value = defaultTestingLab.c2Tag;
       if (inpLabC2Caption) inpLabC2Caption.value = defaultTestingLab.c2Caption;
       if (inpLabC2Name) inpLabC2Name.value = defaultTestingLab.c2Name;
       if (inpLabC2Measure) inpLabC2Measure.value = defaultTestingLab.c2Measure;
       if (inpLabC2Benefit) inpLabC2Benefit.value = defaultTestingLab.c2Benefit;
       if (inpLabC2Cert) inpLabC2Cert.value = defaultTestingLab.c2Cert;
+      setStaticUploadInput('lab_c3_img', defaultTestingLab.c3Img);
       if (inpLabC3Tag) inpLabC3Tag.value = defaultTestingLab.c3Tag;
       if (inpLabC3Caption) inpLabC3Caption.value = defaultTestingLab.c3Caption;
       if (inpLabC3Name) inpLabC3Name.value = defaultTestingLab.c3Name;
@@ -2663,6 +2843,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnAboutAddNewOfferBottom) btnAboutAddNewOfferBottom.addEventListener('click', addAboutOfferCard);
 
   // Initial Load of all sections
+  initStaticImageUploadWidgets();
   loadHeroData();
   loadAboutData();
   loadProcessData();
