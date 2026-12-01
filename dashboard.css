@@ -979,3 +979,45 @@ body.dashboard-body {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+.cat-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.cat-checkbox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-700);
+  background: #f8fafc;
+  border: 1px solid var(--gray-200);
+  border-radius: 9999px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.cat-checkbox-pill:has(input:checked) {
+  background: #dcfce7;
+  border-color: var(--primary);
+  color: #14532d;
+}
+
+.spec-pair-row {
+  display: grid;
+  grid-template-columns: 0.42fr 0.58fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 640px) {
+  .spec-pair-row {
+    grid-template-columns: 1fr;
+  }
+}

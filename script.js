@@ -187,29 +187,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 5. Interactive Product Filter Tabs on products.html
   const filterButtons = document.querySelectorAll('.kfs-filter-btn');
-  const productCards = document.querySelectorAll('.kfs-showcase-card');
+  const kfsProductsGridEl = document.getElementById('kfsProductsGrid');
 
-  if (filterButtons.length > 0 && productCards.length > 0) {
-    function applyProductFilter(filterValue) {
-      filterButtons.forEach(b => {
-        const bVal = b.getAttribute('data-filter') || '';
-        b.classList.toggle('active', bVal === filterValue);
-      });
+  function applyProductFilter(filterValue) {
+    const currentFilterBtns = document.querySelectorAll('.kfs-filter-btn');
+    const currentCards = document.querySelectorAll('.kfs-showcase-card');
+    currentFilterBtns.forEach(b => {
+      const bVal = b.getAttribute('data-filter') || '';
+      b.classList.toggle('active', bVal === filterValue);
+    });
 
-      productCards.forEach(card => {
-        if (filterValue === 'all') {
+    currentCards.forEach(card => {
+      if (filterValue === 'all') {
+        card.classList.remove('hidden');
+      } else {
+        const categories = (card.getAttribute('data-category') || '').toLowerCase().split(/\s+/);
+        if (categories.includes(filterValue.toLowerCase())) {
           card.classList.remove('hidden');
         } else {
-          const categories = (card.getAttribute('data-category') || '').toLowerCase().split(' ');
-          if (categories.includes(filterValue.toLowerCase())) {
-            card.classList.remove('hidden');
-          } else {
-            card.classList.add('hidden');
-          }
+          card.classList.add('hidden');
         }
-      });
-    }
+      }
+    });
+  }
 
+  if (filterButtons.length > 0 && kfsProductsGridEl) {
     filterButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const filterValue = btn.getAttribute('data-filter') || 'all';
@@ -765,8 +767,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      // Products section header & 9 featured products
-      if (data.productsHeader) {
+      // Products section header & 9 featured products (Homepage only - avoid overwriting products.html showcase header)
+      if (data.productsHeader && !document.getElementById('kfsProductsGrid')) {
         const prh = data.productsHeader;
         const pBadge = document.querySelector('.kfs-products-badge span');
         if (pBadge && prh.badge) pBadge.textContent = prh.badge;
@@ -1346,6 +1348,129 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
             </div>`;
           }).join('');
+        }
+      }
+
+      // Products Page (products.html) Dynamic Content
+      if (data.productsPageHero) {
+        const pph = data.productsPageHero;
+        const heroT = document.getElementById('prodPageHeroTitle');
+        if (heroT && pph.heroTitle) heroT.textContent = pph.heroTitle;
+        const heroS = document.getElementById('prodPageHeroSubtitle');
+        if (heroS && pph.heroSubtitle) heroS.textContent = pph.heroSubtitle;
+        const catB = document.getElementById('prodCatalogBadge');
+        if (catB && pph.catBadge) catB.textContent = pph.catBadge;
+        const catT = document.getElementById('prodCatalogTitle');
+        if (catT && pph.catTitle) catT.innerHTML = pph.catTitle;
+        const catD = document.getElementById('prodCatalogDesc');
+        if (catD && pph.catDesc) catD.textContent = pph.catDesc;
+      }
+
+      if (data.productsCatalog && Array.isArray(data.productsCatalog)) {
+        const pGrid = document.getElementById('kfsProductsGrid');
+        if (pGrid && data.productsCatalog.length > 0) {
+          pGrid.innerHTML = data.productsCatalog.map(item => {
+            const catsStr = Array.isArray(item.categories) ? item.categories.join(' ') : 'farm';
+            const specs = Array.isArray(item.specs) ? item.specs : [];
+            const specsHtml = specs.filter(s => s && (s.lbl || s.val)).map(s => `
+                <div class="kfs-spec-row">
+                  <span class="kfs-spec-lbl">${s.lbl || ''}</span>
+                  <span class="kfs-spec-val">${s.val || ''}</span>
+                </div>`).join('');
+
+            return `
+          <article class="kfs-showcase-card" data-category="${catsStr}">
+            <div class="kfs-showcase-img-wrap">
+              <span class="kfs-showcase-tag">${item.tag || ''}</span>
+              <span class="kfs-showcase-badge-pill">${item.pill || ''}</span>
+              <img src="${item.img || 'assets/images/about/weld-mesh-kfs.jpg?v=3'}" alt="${item.title || 'KFS Product'}" class="kfs-showcase-img" loading="lazy">
+            </div>
+            <div class="kfs-showcase-body">
+              <span class="kfs-showcase-cat">${item.catLabel || ''}</span>
+              <h3 class="kfs-showcase-title">${item.title || ''}</h3>
+              <p class="kfs-showcase-desc">
+                ${item.desc || ''}
+              </p>
+              <div class="kfs-showcase-specs">
+                ${specsHtml}
+              </div>
+              <div class="kfs-showcase-actions">
+                <a href="${item.quoteUrl || 'quote.html'}" class="kfs-action-quote-btn">
+                  <span>Get Fencing Quote</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </a>
+                <a href="tel:+919996825393" class="kfs-action-call-btn" title="Call Helpline for ${item.pill || 'Product'}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>`;
+          }).join('');
+
+          // Update filter pill counts dynamically
+          const filterBar = document.getElementById('kfsFilterBar');
+          if (filterBar) {
+            const counts = { all: data.productsCatalog.length, farm: 0, solar: 0, mesh: 0, gates: 0 };
+            data.productsCatalog.forEach(item => {
+              const cs = Array.isArray(item.categories) ? item.categories : [];
+              ['farm', 'solar', 'mesh', 'gates'].forEach(k => {
+                if (cs.includes(k)) counts[k] += 1;
+              });
+            });
+            filterBar.querySelectorAll('.kfs-filter-btn').forEach(btn => {
+              const f = btn.getAttribute('data-filter');
+              const cntEl = btn.querySelector('.filter-count');
+              if (cntEl && typeof counts[f] === 'number') {
+                cntEl.textContent = String(counts[f]);
+              }
+            });
+            const activeBtn = filterBar.querySelector('.kfs-filter-btn.active');
+            const activeFilter = activeBtn ? activeBtn.getAttribute('data-filter') : 'all';
+            applyProductFilter(activeFilter || 'all');
+          }
+        }
+      }
+
+      if (data.productsStandards) {
+        const st = data.productsStandards;
+        const sB = document.getElementById('prodStandardsBadge');
+        if (sB && st.badge) sB.textContent = st.badge;
+        const sT = document.getElementById('prodStandardsTitle');
+        if (sT && st.title) sT.textContent = st.title;
+        const sD = document.getElementById('prodStandardsDesc');
+        if (sD && st.desc) sD.textContent = st.desc;
+
+        [1, 2, 3, 4].forEach(num => {
+          const tEl = document.getElementById(`prodStd${num}Title`);
+          const dEl = document.getElementById(`prodStd${num}Desc`);
+          if (tEl && st[`p${num}Title`]) tEl.textContent = st[`p${num}Title`];
+          if (dEl && st[`p${num}Desc`]) dEl.textContent = st[`p${num}Desc`];
+        });
+      }
+
+      if (data.productsCta) {
+        const pc = data.productsCta;
+        const cB = document.getElementById('prodCustomBadge');
+        if (cB && pc.badge) cB.textContent = pc.badge;
+        const cT = document.getElementById('prodCustomTitle');
+        if (cT && pc.title) cT.textContent = pc.title;
+        const cD = document.getElementById('prodCustomDesc');
+        if (cD && pc.desc) cD.textContent = pc.desc;
+        const btn1 = document.getElementById('prodCustomBtn1');
+        if (btn1) {
+          const s1 = btn1.querySelector('span');
+          if (s1 && pc.btn1Text) s1.textContent = pc.btn1Text;
+          if (pc.btn1Link) btn1.href = pc.btn1Link;
+        }
+        const btn2 = document.getElementById('prodCustomBtn2');
+        if (btn2) {
+          const s2 = btn2.querySelector('span');
+          if (s2 && pc.btn2Text) s2.textContent = pc.btn2Text;
+          if (pc.btn2Link) btn2.href = pc.btn2Link;
         }
       }
 

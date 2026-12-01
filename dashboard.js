@@ -2842,6 +2842,721 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAboutAddNewOfferBottom = document.getElementById('btnAboutAddNewOfferBottom');
   if (btnAboutAddNewOfferBottom) btnAboutAddNewOfferBottom.addEventListener('click', addAboutOfferCard);
 
+  // ==========================================================================
+  // PAGE 3: PRODUCTS PAGE (products.html) - ALL 4 SECTIONS
+  // ==========================================================================
+  const defaultProductsPageHero = {
+    heroTitle: 'KFS Fencing Solutions & Perimeter Products',
+    heroSubtitle: 'High-tensile hot-dip galvanized steel, zero-sag mechanical tensioning, and Pan-India turnkey boundary installation for farms, solar parks, farmhouses, and industrial campuses.',
+    catBadge: 'ENGINEERED PERIMETER PROTECTION',
+    catTitle: 'Products <span class="kfs-text-gradient">KFS Offers</span>',
+    catDesc: 'Direct factory manufacturing with laboratory-certified zinc coatings, multi-decade corrosion immunity, and complete turnkey erection services across India.'
+  };
+
+  const defaultProductsCatalog = [
+    {
+      tag: '3D Rigid Panel',
+      pill: 'EstateShield™',
+      img: 'assets/images/about/weld-mesh-kfs.jpg?v=3',
+      catLabel: 'Farmhouse & Industrial',
+      categories: ['mesh', 'solar', 'farm'],
+      title: 'KFS EstateShield™ 3D Welded Security Mesh',
+      desc: 'Architectural boundary panels with longitudinal V-bends delivering high lateral rigidity and anti-climb security. Half the cost of brick walls with 20+ years rust immunity.',
+      specs: [
+        { lbl: 'Wire Gauge:', val: '4.0mm – 5.0mm High Tensile' },
+        { lbl: 'Mesh Aperture:', val: '50 × 200 mm with 3D V-Ribs' },
+        { lbl: 'Coating:', val: '275 GSM Hot-Dip Galv + Polyester' },
+        { lbl: 'Height Options:', val: '4ft, 5ft, 6ft, 7ft, 8ft, 10ft' }
+      ],
+      quoteUrl: 'quote.html?product=estateshield'
+    },
+    {
+      tag: 'Turnkey Flagship',
+      pill: 'Closed Frame',
+      img: 'assets/images/about/y-pole-boundary.jpg',
+      catLabel: 'Agricultural Boundary',
+      categories: ['farm', 'solar'],
+      title: 'Closed Frame 9-Foot High Boundary Fence',
+      desc: 'All-in-one boundary system with heavy welded structural frame, zero-sag galvanized chainlink infill, and top anti-intrusion strands. Full turnkey civil foundation & erection included.',
+      specs: [
+        { lbl: 'Enclosure Height:', val: '9 Feet Full Perimeter Security' },
+        { lbl: 'Structural Frame:', val: 'Reinforced Concrete / Box Section' },
+        { lbl: 'Infill Fabric:', val: 'Hot-Dip Galv Heavy Chainlink' },
+        { lbl: 'Top Protection:', val: '3 Strands High-Tensile Barbed Wire' }
+      ],
+      quoteUrl: 'quote.html?product=closed-frame-9ft'
+    },
+    {
+      tag: 'MNRE Compliant',
+      pill: 'Solar Utility',
+      img: 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=700&q=80',
+      catLabel: 'Solar & Renewable',
+      categories: ['solar'],
+      title: 'Solar Power Plant Hybrid Security Fence',
+      desc: 'Engineered specifically for utility-scale solar parks, substations, and wind farms. Prevents cattle and unauthorized human intrusion while withstanding heavy winds and open terrain.',
+      specs: [
+        { lbl: 'Standards:', val: 'MNRE & DISCOM Guidelines' },
+        { lbl: 'Posts:', val: 'Pre-Stressed Concrete (PCC) Poles' },
+        { lbl: 'Mesh:', val: '10-Gauge High-Zinc Chainlink Fabric' },
+        { lbl: 'Top Guard:', val: 'Y-Arm with 3 Barbed Wire Lines' }
+      ],
+      quoteUrl: 'quote.html?product=solar-hybrid'
+    },
+    {
+      tag: 'Anti-Climb Crank',
+      pill: 'L-Shape Fence',
+      img: 'assets/images/about-fencing.jpg',
+      catLabel: 'Intrusion Prevention',
+      categories: ['farm', 'solar'],
+      title: '10-Foot L-Shape Boundary Fence',
+      desc: 'Features an angled 45-degree cranked overhang arm carrying razor concertina coil or 3-tier barbed wire strands, making unauthorized ladder climbing and trespassing physically impossible.',
+      specs: [
+        { lbl: 'Total Height:', val: '10ft (8ft Vertical + 2ft Cranked)' },
+        { lbl: 'Post Profile:', val: 'Reinforced L-Cranked Concrete' },
+        { lbl: 'Overhang Guard:', val: 'Razor Concertina / 3-Tier Barbed' },
+        { lbl: 'Fastening:', val: 'Stainless Steel Tensioning Wire' }
+      ],
+      quoteUrl: 'quote.html?product=l-shape-10ft'
+    },
+    {
+      tag: 'Polymer Coated',
+      pill: 'Zero Rusting',
+      img: 'https://images.unsplash.com/photo-1692647674670-8f5403faab6e?auto=format&fit=crop&w=700&q=80',
+      catLabel: 'Extreme Climate Proof',
+      categories: ['mesh', 'farm'],
+      title: 'PVC Coated Weatherproof Chainlink Fence',
+      desc: 'Hot-dip galvanized steel wire core extruded with a virgin LLDPE / PVC polymer jacket. Ideal for regions with saline groundwater, heavy monsoons, and agricultural fertilizer contact.',
+      specs: [
+        { lbl: 'Core Wire:', val: 'High-Tensile Galvanized Steel' },
+        { lbl: 'Jacket:', val: 'Virgin UV-Stabilized Green PVC' },
+        { lbl: 'Mesh Aperture:', val: '50 × 50mm to 75 × 75mm Diamonds' },
+        { lbl: 'Durability:', val: '15 - 20 Years Rust-Free Lifespan' }
+      ],
+      quoteUrl: 'quote.html?product=pvc-chainlink'
+    },
+    {
+      tag: 'Heavy Impact',
+      pill: '4-Point Barb',
+      img: 'https://images.unsplash.com/photo-1543455088-0bb678c9dcd7?auto=format&fit=crop&w=700&q=80',
+      catLabel: 'Boundary Demarcation',
+      categories: ['mesh', 'farm'],
+      title: 'High-Tensile 4-Point Barbed Wire & Razor Coil',
+      desc: 'Continuous double-twisted high-tensile wire with sharp 4-point barbs arranged at uniform intervals. Absorbs violent cattle and wild boar impacts without stretching, sagging, or snapping.',
+      specs: [
+        { lbl: 'Wire Standard:', val: '12×12 or 12×14 SWG High Tensile' },
+        { lbl: 'Zinc Coating:', val: '240+ GSM Heavy Hot-Dip Galv' },
+        { lbl: 'Barb Pitch:', val: '75mm – 100mm (3–4 Inch) Uniform' },
+        { lbl: 'Breaking Load:', val: 'Exceeds 450 kgf Breaking Strength' }
+      ],
+      quoteUrl: 'quote.html?product=barbed-wire'
+    },
+    {
+      tag: 'Anti-Sag Hinges',
+      pill: 'Tractor Access',
+      img: 'https://images.unsplash.com/photo-1567278678253-aa086bdd5419?auto=format&fit=crop&w=700&q=80',
+      catLabel: 'Gates & Entryways',
+      categories: ['gates'],
+      title: 'Fabricated Farm & Industrial Swing Gates',
+      desc: 'Engineered steel frame swing gates built for heavy passage of tractors, harvesters, and commercial cargo trucks. Fitted with anti-sag ball bearing hinges and heavy lock receptacles.',
+      specs: [
+        { lbl: 'Framework:', val: 'Heavy Steel Box Pipe (SHS / RHS)' },
+        { lbl: 'Protection:', val: 'Red Oxide Zinc Primer + Dual Enamel' },
+        { lbl: 'Width Range:', val: '10ft to 24ft Double Leaf Spans' },
+        { lbl: 'Locking:', val: 'Deep Ground Drop Bolts & Padlock Latch' }
+      ],
+      quoteUrl: 'quote.html?product=swing-gates'
+    },
+    {
+      tag: 'Trackless Glide',
+      pill: 'Cantilever Gate',
+      img: 'https://images.unsplash.com/photo-1674064030307-17089301fa6f?auto=format&fit=crop&w=700&q=80',
+      catLabel: 'Industrial Automation',
+      categories: ['gates', 'solar'],
+      title: 'Trackless Cantilever Sliding Security Gates',
+      desc: 'Suspended sliding gate with no bottom ground track, making it immune to mud, gravel, and unpaved farmland roads. Compatible with automated heavy-duty electric gate motors.',
+      specs: [
+        { lbl: 'Drive System:', val: 'Counter-Balanced Roller Carriage' },
+        { lbl: 'Clear Span:', val: 'Up to 30 Feet Clear Opening' },
+        { lbl: 'Maintenance:', val: 'Zero Track Cleaning or Mud Jams' },
+        { lbl: 'Automation:', val: 'Compatible with Remote Motors' }
+      ],
+      quoteUrl: 'quote.html?product=cantilever-gates'
+    },
+    {
+      tag: 'Safe Energizer',
+      pill: 'Crop Guard',
+      img: 'https://images.unsplash.com/photo-1561114073-e034c2f14db9?auto=format&fit=crop&w=700&q=80',
+      catLabel: 'Active Crop Protection',
+      categories: ['gates', 'farm'],
+      title: 'Solar Powered Electric Energizer Fence',
+      desc: 'Delivers brief, safe 8,000V–10,000V micro-pulse shocks that deter wild boars, nilgai, and crop-damaging wildlife without injury. Operates 24/7 on dedicated solar PV and battery.',
+      specs: [
+        { lbl: 'Energizer Pulse:', val: '8,000V – 10,000V Micro-Pulse' },
+        { lbl: 'Animal Safety:', val: 'Safe & Non-Lethal (BIS Approved)' },
+        { lbl: 'Power:', val: 'Solar PV Module + 12V Battery' },
+        { lbl: 'Alarm Siren:', val: 'Integrated Cut-Wire Siren Alert' }
+      ],
+      quoteUrl: 'quote.html?product=electric-fence'
+    }
+  ];
+
+  const defaultProductsStandards = {
+    badge: 'KFS Engineering Quality Guarantee',
+    title: 'Why KFS Perimeter Products Outlast Alternatives',
+    desc: 'Every batch of wire and mesh manufactured in our Haryana factory undergoes rigorous in-house laboratory testing before dispatch.',
+    p1Title: '240+ GSM Heavy Zinc',
+    p1Desc: 'Tested via accelerated salt spray chamber to ensure rust resistance under continuous monsoon humidity and farm chemical spray.',
+    p2Title: 'High-Tensile Core Steel',
+    p2Desc: 'UTM tested for high breaking strength so wire boundaries absorb heavy cattle impacts without snapping or stretching out of shape.',
+    p3Title: 'Zero-Sag Tensioning',
+    p3Desc: 'Reinforced concrete posts and specialized tension couplers ensure tight, unbendable alignment for decades without manual re-tightening.',
+    p4Title: 'Pan-India Turnkey',
+    p4Desc: 'From initial boundary survey and foundation digging to final mesh erection, our trained civil squads deliver complete turnkey projects.'
+  };
+
+  const defaultProductsCta = {
+    badge: 'Direct Factory Customization',
+    title: 'Need Custom Height, Mesh Aperture, or Turnkey Erection?',
+    desc: 'We fabricate custom fencing panels, double-leaf swing gates, and turnkey hybrid perimeters to meet your property’s exact slope, soil type, and budget requirements.',
+    btn1Text: 'Calculate Instant Cost',
+    btn1Link: 'quote.html',
+    btn2Text: 'Talk to Engineer (+91 99968 25393)',
+    btn2Link: 'tel:+919996825393'
+  };
+
+  let currentProductsCatalog = [];
+
+  // Section 1 Inputs
+  const inpProdPageHeroTitle = document.getElementById('prod_page_hero_title');
+  const inpProdPageHeroSubtitle = document.getElementById('prod_page_hero_subtitle');
+  const inpProdPageCatBadge = document.getElementById('prod_page_cat_badge');
+  const inpProdPageCatTitle = document.getElementById('prod_page_cat_title');
+  const inpProdPageCatDesc = document.getElementById('prod_page_cat_desc');
+
+  // Section 2 Container
+  const prodCatalogContainer = document.getElementById('prodCatalogCardsList');
+
+  // Section 3 Inputs
+  const inpProdStdBadge = document.getElementById('prod_std_badge');
+  const inpProdStdTitle = document.getElementById('prod_std_title');
+  const inpProdStdDesc = document.getElementById('prod_std_desc');
+  const inpProdStd1Title = document.getElementById('prod_std_1_title');
+  const inpProdStd1Desc = document.getElementById('prod_std_1_desc');
+  const inpProdStd2Title = document.getElementById('prod_std_2_title');
+  const inpProdStd2Desc = document.getElementById('prod_std_2_desc');
+  const inpProdStd3Title = document.getElementById('prod_std_3_title');
+  const inpProdStd3Desc = document.getElementById('prod_std_3_desc');
+  const inpProdStd4Title = document.getElementById('prod_std_4_title');
+  const inpProdStd4Desc = document.getElementById('prod_std_4_desc');
+
+  // Section 4 Inputs
+  const inpProdCustomBadge = document.getElementById('prod_custom_badge');
+  const inpProdCustomTitle = document.getElementById('prod_custom_title');
+  const inpProdCustomDesc = document.getElementById('prod_custom_desc');
+  const inpProdCustomBtn1Text = document.getElementById('prod_custom_btn1_text');
+  const inpProdCustomBtn1Link = document.getElementById('prod_custom_btn1_link');
+  const inpProdCustomBtn2Text = document.getElementById('prod_custom_btn2_text');
+  const inpProdCustomBtn2Link = document.getElementById('prod_custom_btn2_link');
+
+  function loadProdPageHeroData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let hero = { ...defaultProductsPageHero };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.productsPageHero) hero = { ...hero, ...parsed.productsPageHero };
+      }
+      if (inpProdPageHeroTitle) inpProdPageHeroTitle.value = hero.heroTitle || '';
+      if (inpProdPageHeroSubtitle) inpProdPageHeroSubtitle.value = hero.heroSubtitle || '';
+      if (inpProdPageCatBadge) inpProdPageCatBadge.value = hero.catBadge || '';
+      if (inpProdPageCatTitle) inpProdPageCatTitle.value = hero.catTitle || '';
+      if (inpProdPageCatDesc) inpProdPageCatDesc.value = hero.catDesc || '';
+    } catch (e) {
+      console.error('Error loading products page hero:', e);
+    }
+  }
+
+  function saveProdPageHeroData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+      siteData.productsPageHero = {
+        heroTitle: inpProdPageHeroTitle ? inpProdPageHeroTitle.value.trim() : defaultProductsPageHero.heroTitle,
+        heroSubtitle: inpProdPageHeroSubtitle ? inpProdPageHeroSubtitle.value.trim() : defaultProductsPageHero.heroSubtitle,
+        catBadge: inpProdPageCatBadge ? inpProdPageCatBadge.value.trim() : defaultProductsPageHero.catBadge,
+        catTitle: inpProdPageCatTitle ? inpProdPageCatTitle.value.trim() : defaultProductsPageHero.catTitle,
+        catDesc: inpProdPageCatDesc ? inpProdPageCatDesc.value.trim() : defaultProductsPageHero.catDesc
+      };
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Products Hero & Header saved! Live on products.html.');
+    } catch (e) {
+      console.error('Error saving products page hero:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetProdPageHeroDefaults() {
+    if (confirm('Reset Products Page Hero & Header back to defaults?')) {
+      if (inpProdPageHeroTitle) inpProdPageHeroTitle.value = defaultProductsPageHero.heroTitle;
+      if (inpProdPageHeroSubtitle) inpProdPageHeroSubtitle.value = defaultProductsPageHero.heroSubtitle;
+      if (inpProdPageCatBadge) inpProdPageCatBadge.value = defaultProductsPageHero.catBadge;
+      if (inpProdPageCatTitle) inpProdPageCatTitle.value = defaultProductsPageHero.catTitle;
+      if (inpProdPageCatDesc) inpProdPageCatDesc.value = defaultProductsPageHero.catDesc;
+      saveProdPageHeroData();
+      showToast('↺ Products Page Hero & Header reset to defaults.');
+    }
+  }
+
+  function renderProdCatalogCards() {
+    if (!prodCatalogContainer) return;
+    prodCatalogContainer.innerHTML = '';
+
+    currentProductsCatalog.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'form-sub-card step-card-item prodcat-card-item';
+      card.dataset.index = index;
+
+      const cats = Array.isArray(item.categories) ? item.categories : ['farm'];
+      const specs = Array.isArray(item.specs) ? item.specs : [
+        { lbl: 'Specification 1:', val: '' },
+        { lbl: 'Specification 2:', val: '' },
+        { lbl: 'Specification 3:', val: '' },
+        { lbl: 'Specification 4:', val: '' }
+      ];
+      while (specs.length < 4) specs.push({ lbl: `Spec ${specs.length + 1}:`, val: '' });
+
+      const imgSrc = item.img || 'assets/images/about/weld-mesh-kfs.jpg?v=3';
+      const defaultRef = (defaultProductsCatalog[index] && defaultProductsCatalog[index].img) || 'assets/images/about/weld-mesh-kfs.jpg?v=3';
+      const isUploaded = imgSrc.startsWith('data:image');
+      const imgStatus = isUploaded ? '✓ Custom uploaded product photo' : `Default: ${imgSrc.split('/').pop().split('?')[0]}`;
+      const fileId = `prodcat_upload_${index}`;
+
+      card.innerHTML = `
+        <div class="step-card-header">
+          <span class="step-badge-pill">Product #${String(index + 1).padStart(2, '0')}</span>
+          <button type="button" class="btn-remove-member btn-remove-prodcat" data-index="${index}" title="Remove this product">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Remove</span>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Product Showcase Photo</label>
+          <div class="image-upload-box">
+            <img src="${escapeHtml(imgSrc)}" alt="Product preview" class="image-upload-preview prodcat-img-preview" onerror="this.src='assets/images/about/weld-mesh-kfs.jpg?v=3'">
+            <div class="image-upload-meta">
+              <input type="hidden" class="prodcat-img" value="${escapeHtml(imgSrc)}" data-default-src="${escapeHtml(defaultRef)}">
+              <input type="file" id="${fileId}" class="image-file-input-hidden prodcat-img-file" accept="image/*">
+              <div class="image-upload-actions">
+                <label for="${fileId}" class="btn-upload-photo">📁 Upload Image</label>
+                <button type="button" class="btn-reset-photo prodcat-img-reset">Reset Default</button>
+              </div>
+              <span class="image-upload-status prodcat-img-status">${escapeHtml(imgStatus)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-top: 10px;">
+          <div class="form-group">
+            <label class="form-label">Product Full Title</label>
+            <input type="text" class="form-input prodcat-title" value="${escapeHtml(item.title || '')}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category Sub-Label</label>
+            <input type="text" class="form-input prodcat-catlabel" value="${escapeHtml(item.catLabel || '')}" placeholder="e.g. Agricultural Boundary" required>
+          </div>
+        </div>
+
+        <div class="form-grid-3" style="margin-top: 10px;">
+          <div class="form-group">
+            <label class="form-label">Top-Left Tag</label>
+            <input type="text" class="form-input prodcat-tag" value="${escapeHtml(item.tag || '')}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Top-Right Badge Pill</label>
+            <input type="text" class="form-input prodcat-pill" value="${escapeHtml(item.pill || '')}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quote Button URL</label>
+            <input type="text" class="form-input prodcat-quoteurl" value="${escapeHtml(item.quoteUrl || 'quote.html')}" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label">Filter Tabs Membership</label>
+          <div class="cat-checkbox-group">
+            <label class="cat-checkbox-pill"><input type="checkbox" class="prodcat-filter-cb" value="farm" ${cats.includes('farm') ? 'checked' : ''}> 🌾 Farm &amp; Agriculture</label>
+            <label class="cat-checkbox-pill"><input type="checkbox" class="prodcat-filter-cb" value="solar" ${cats.includes('solar') ? 'checked' : ''}> ☀️ Solar &amp; Commercial</label>
+            <label class="cat-checkbox-pill"><input type="checkbox" class="prodcat-filter-cb" value="mesh" ${cats.includes('mesh') ? 'checked' : ''}> 🛡️ 3D Weld Mesh &amp; Wire</label>
+            <label class="cat-checkbox-pill"><input type="checkbox" class="prodcat-filter-cb" value="gates" ${cats.includes('gates') ? 'checked' : ''}> 🚪 Heavy Gates &amp; Systems</label>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label">Product Description</label>
+          <textarea class="form-textarea prodcat-desc" rows="2" required>${escapeHtml(item.desc || '')}</textarea>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label">Technical Specifications (4 Rows)</label>
+          <div class="spec-pair-row">
+            <input type="text" class="form-input prodcat-s1-lbl" value="${escapeHtml(specs[0].lbl || '')}" placeholder="Spec 1 Label">
+            <input type="text" class="form-input prodcat-s1-val" value="${escapeHtml(specs[0].val || '')}" placeholder="Spec 1 Value">
+          </div>
+          <div class="spec-pair-row">
+            <input type="text" class="form-input prodcat-s2-lbl" value="${escapeHtml(specs[1].lbl || '')}" placeholder="Spec 2 Label">
+            <input type="text" class="form-input prodcat-s2-val" value="${escapeHtml(specs[1].val || '')}" placeholder="Spec 2 Value">
+          </div>
+          <div class="spec-pair-row">
+            <input type="text" class="form-input prodcat-s3-lbl" value="${escapeHtml(specs[2].lbl || '')}" placeholder="Spec 3 Label">
+            <input type="text" class="form-input prodcat-s3-val" value="${escapeHtml(specs[2].val || '')}" placeholder="Spec 3 Value">
+          </div>
+          <div class="spec-pair-row" style="margin-bottom: 0;">
+            <input type="text" class="form-input prodcat-s4-lbl" value="${escapeHtml(specs[3].lbl || '')}" placeholder="Spec 4 Label">
+            <input type="text" class="form-input prodcat-s4-val" value="${escapeHtml(specs[3].val || '')}" placeholder="Spec 4 Value">
+          </div>
+        </div>
+      `;
+
+      const imgInp = card.querySelector('.prodcat-img');
+      const imgPrev = card.querySelector('.prodcat-img-preview');
+      const fileInp = card.querySelector('.prodcat-img-file');
+      const resetBtn = card.querySelector('.prodcat-img-reset');
+      const statusEl = card.querySelector('.prodcat-img-status');
+
+      if (fileInp && imgInp && imgPrev) {
+        fileInp.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          compressAndReadImageFile(file, (dataUrl) => {
+            imgInp.value = dataUrl;
+            imgPrev.src = dataUrl;
+            if (statusEl) statusEl.textContent = `✓ Uploaded: ${file.name}`;
+            showToast(`✓ Photo uploaded for "${item.title || 'Product'}"! Click Save Product Catalog.`);
+          });
+        });
+      }
+
+      if (resetBtn && imgInp && imgPrev) {
+        resetBtn.addEventListener('click', () => {
+          const def = imgInp.getAttribute('data-default-src') || 'assets/images/about/weld-mesh-kfs.jpg?v=3';
+          imgInp.value = def;
+          imgPrev.src = def;
+          if (fileInp) fileInp.value = '';
+          if (statusEl) statusEl.textContent = `Default: ${def.split('/').pop().split('?')[0]}`;
+          showToast('↺ Product photo restored to default. Click Save Product Catalog.');
+        });
+      }
+
+      prodCatalogContainer.appendChild(card);
+    });
+
+    prodCatalogContainer.querySelectorAll('.btn-remove-prodcat').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        removeProdCatalogCard(idx);
+      });
+    });
+  }
+
+  function collectProdCatalogInputs() {
+    if (!prodCatalogContainer) return;
+    const cards = prodCatalogContainer.querySelectorAll('.prodcat-card-item');
+    if (cards.length === 0) return;
+
+    const updated = [];
+    cards.forEach(card => {
+      const checkedCats = [];
+      card.querySelectorAll('.prodcat-filter-cb:checked').forEach(cb => checkedCats.push(cb.value));
+
+      updated.push({
+        img: (card.querySelector('.prodcat-img') && card.querySelector('.prodcat-img').value.trim()) || 'assets/images/about/weld-mesh-kfs.jpg?v=3',
+        title: card.querySelector('.prodcat-title') ? card.querySelector('.prodcat-title').value.trim() : '',
+        catLabel: card.querySelector('.prodcat-catlabel') ? card.querySelector('.prodcat-catlabel').value.trim() : '',
+        tag: card.querySelector('.prodcat-tag') ? card.querySelector('.prodcat-tag').value.trim() : '',
+        pill: card.querySelector('.prodcat-pill') ? card.querySelector('.prodcat-pill').value.trim() : '',
+        quoteUrl: card.querySelector('.prodcat-quoteurl') ? card.querySelector('.prodcat-quoteurl').value.trim() : 'quote.html',
+        categories: checkedCats.length > 0 ? checkedCats : ['farm'],
+        desc: card.querySelector('.prodcat-desc') ? card.querySelector('.prodcat-desc').value.trim() : '',
+        specs: [
+          {
+            lbl: card.querySelector('.prodcat-s1-lbl') ? card.querySelector('.prodcat-s1-lbl').value.trim() : '',
+            val: card.querySelector('.prodcat-s1-val') ? card.querySelector('.prodcat-s1-val').value.trim() : ''
+          },
+          {
+            lbl: card.querySelector('.prodcat-s2-lbl') ? card.querySelector('.prodcat-s2-lbl').value.trim() : '',
+            val: card.querySelector('.prodcat-s2-val') ? card.querySelector('.prodcat-s2-val').value.trim() : ''
+          },
+          {
+            lbl: card.querySelector('.prodcat-s3-lbl') ? card.querySelector('.prodcat-s3-lbl').value.trim() : '',
+            val: card.querySelector('.prodcat-s3-val') ? card.querySelector('.prodcat-s3-val').value.trim() : ''
+          },
+          {
+            lbl: card.querySelector('.prodcat-s4-lbl') ? card.querySelector('.prodcat-s4-lbl').value.trim() : '',
+            val: card.querySelector('.prodcat-s4-val') ? card.querySelector('.prodcat-s4-val').value.trim() : ''
+          }
+        ]
+      });
+    });
+
+    currentProductsCatalog = updated;
+  }
+
+  function addProdCatalogCard() {
+    collectProdCatalogInputs();
+    currentProductsCatalog.push({
+      tag: 'Turnkey Solution',
+      pill: 'New KFS Fence',
+      img: 'assets/images/about/weld-mesh-kfs.jpg?v=3',
+      catLabel: 'Perimeter Fencing',
+      categories: ['farm', 'mesh'],
+      title: 'New KFS Perimeter Fencing System',
+      desc: 'Heavy-duty galvanized boundary protection engineered for long-term farmland, industrial, and solar security across India.',
+      specs: [
+        { lbl: 'Wire Standard:', val: 'High-Tensile Hot-Dip Galv' },
+        { lbl: 'Coating:', val: '240+ GSM Zinc Protection' },
+        { lbl: 'Height Options:', val: '5ft, 6ft, 8ft, 10ft' },
+        { lbl: 'Installation:', val: 'Pan-India Turnkey Civil Erection' }
+      ],
+      quoteUrl: 'quote.html'
+    });
+    renderProdCatalogCards();
+    showToast('+ New Product added! Upload an image and fill details, then click Save.');
+
+    if (prodCatalogContainer && prodCatalogContainer.lastElementChild) {
+      prodCatalogContainer.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const titleInput = prodCatalogContainer.lastElementChild.querySelector('.prodcat-title');
+      if (titleInput) { titleInput.focus(); titleInput.select(); }
+    }
+  }
+
+  function removeProdCatalogCard(index) {
+    collectProdCatalogInputs();
+    const title = currentProductsCatalog[index]?.title || 'this product';
+    if (confirm(`Remove "${title}" from Products Catalog?`)) {
+      currentProductsCatalog.splice(index, 1);
+      renderProdCatalogCards();
+      showToast('✓ Product removed. Remember to click "Save Product Catalog".');
+    }
+  }
+
+  function loadProdPageCatalogData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let list = defaultProductsCatalog.map(p => ({ ...p, categories: [...p.categories], specs: p.specs.map(s => ({ ...s })) }));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.productsCatalog) && parsed.productsCatalog.length > 0) {
+          list = parsed.productsCatalog.map(p => ({
+            ...p,
+            categories: Array.isArray(p.categories) ? [...p.categories] : ['farm'],
+            specs: Array.isArray(p.specs) ? p.specs.map(s => ({ ...s })) : []
+          }));
+        }
+      }
+      currentProductsCatalog = list;
+      renderProdCatalogCards();
+    } catch (e) {
+      console.error('Error loading products catalog:', e);
+    }
+  }
+
+  function saveProdPageCatalogData() {
+    try {
+      collectProdCatalogInputs();
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+      siteData.productsCatalog = currentProductsCatalog;
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast(`✓ ${currentProductsCatalog.length} Products saved! Changes are live on products.html.`);
+    } catch (e) {
+      console.error('Error saving products catalog:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetProdPageCatalogDefaults() {
+    if (confirm('Reset Product Catalog back to original 9 website defaults?')) {
+      currentProductsCatalog = defaultProductsCatalog.map(p => ({
+        ...p,
+        categories: [...p.categories],
+        specs: p.specs.map(s => ({ ...s }))
+      }));
+      renderProdCatalogCards();
+      saveProdPageCatalogData();
+      showToast('↺ Product Catalog reset to original 9 defaults.');
+    }
+  }
+
+  function loadProdPageStandardsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let std = { ...defaultProductsStandards };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.productsStandards) std = { ...std, ...parsed.productsStandards };
+      }
+      if (inpProdStdBadge) inpProdStdBadge.value = std.badge || '';
+      if (inpProdStdTitle) inpProdStdTitle.value = std.title || '';
+      if (inpProdStdDesc) inpProdStdDesc.value = std.desc || '';
+      if (inpProdStd1Title) inpProdStd1Title.value = std.p1Title || '';
+      if (inpProdStd1Desc) inpProdStd1Desc.value = std.p1Desc || '';
+      if (inpProdStd2Title) inpProdStd2Title.value = std.p2Title || '';
+      if (inpProdStd2Desc) inpProdStd2Desc.value = std.p2Desc || '';
+      if (inpProdStd3Title) inpProdStd3Title.value = std.p3Title || '';
+      if (inpProdStd3Desc) inpProdStd3Desc.value = std.p3Desc || '';
+      if (inpProdStd4Title) inpProdStd4Title.value = std.p4Title || '';
+      if (inpProdStd4Desc) inpProdStd4Desc.value = std.p4Desc || '';
+    } catch (e) {
+      console.error('Error loading products standards:', e);
+    }
+  }
+
+  function saveProdPageStandardsData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+      siteData.productsStandards = {
+        badge: inpProdStdBadge ? inpProdStdBadge.value.trim() : defaultProductsStandards.badge,
+        title: inpProdStdTitle ? inpProdStdTitle.value.trim() : defaultProductsStandards.title,
+        desc: inpProdStdDesc ? inpProdStdDesc.value.trim() : defaultProductsStandards.desc,
+        p1Title: inpProdStd1Title ? inpProdStd1Title.value.trim() : defaultProductsStandards.p1Title,
+        p1Desc: inpProdStd1Desc ? inpProdStd1Desc.value.trim() : defaultProductsStandards.p1Desc,
+        p2Title: inpProdStd2Title ? inpProdStd2Title.value.trim() : defaultProductsStandards.p2Title,
+        p2Desc: inpProdStd2Desc ? inpProdStd2Desc.value.trim() : defaultProductsStandards.p2Desc,
+        p3Title: inpProdStd3Title ? inpProdStd3Title.value.trim() : defaultProductsStandards.p3Title,
+        p3Desc: inpProdStd3Desc ? inpProdStd3Desc.value.trim() : defaultProductsStandards.p3Desc,
+        p4Title: inpProdStd4Title ? inpProdStd4Title.value.trim() : defaultProductsStandards.p4Title,
+        p4Desc: inpProdStd4Desc ? inpProdStd4Desc.value.trim() : defaultProductsStandards.p4Desc
+      };
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Engineering Quality Standards saved! Live on products.html.');
+    } catch (e) {
+      console.error('Error saving products standards:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetProdPageStandardsDefaults() {
+    if (confirm('Reset Quality Standards back to defaults?')) {
+      if (inpProdStdBadge) inpProdStdBadge.value = defaultProductsStandards.badge;
+      if (inpProdStdTitle) inpProdStdTitle.value = defaultProductsStandards.title;
+      if (inpProdStdDesc) inpProdStdDesc.value = defaultProductsStandards.desc;
+      if (inpProdStd1Title) inpProdStd1Title.value = defaultProductsStandards.p1Title;
+      if (inpProdStd1Desc) inpProdStd1Desc.value = defaultProductsStandards.p1Desc;
+      if (inpProdStd2Title) inpProdStd2Title.value = defaultProductsStandards.p2Title;
+      if (inpProdStd2Desc) inpProdStd2Desc.value = defaultProductsStandards.p2Desc;
+      if (inpProdStd3Title) inpProdStd3Title.value = defaultProductsStandards.p3Title;
+      if (inpProdStd3Desc) inpProdStd3Desc.value = defaultProductsStandards.p3Desc;
+      if (inpProdStd4Title) inpProdStd4Title.value = defaultProductsStandards.p4Title;
+      if (inpProdStd4Desc) inpProdStd4Desc.value = defaultProductsStandards.p4Desc;
+      saveProdPageStandardsData();
+      showToast('↺ Quality Standards reset to defaults.');
+    }
+  }
+
+  function loadProdPageCtaData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let c = { ...defaultProductsCta };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.productsCta) c = { ...c, ...parsed.productsCta };
+      }
+      if (inpProdCustomBadge) inpProdCustomBadge.value = c.badge || '';
+      if (inpProdCustomTitle) inpProdCustomTitle.value = c.title || '';
+      if (inpProdCustomDesc) inpProdCustomDesc.value = c.desc || '';
+      if (inpProdCustomBtn1Text) inpProdCustomBtn1Text.value = c.btn1Text || '';
+      if (inpProdCustomBtn1Link) inpProdCustomBtn1Link.value = c.btn1Link || '';
+      if (inpProdCustomBtn2Text) inpProdCustomBtn2Text.value = c.btn2Text || '';
+      if (inpProdCustomBtn2Link) inpProdCustomBtn2Link.value = c.btn2Link || '';
+    } catch (e) {
+      console.error('Error loading products CTA:', e);
+    }
+  }
+
+  function saveProdPageCtaData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+      siteData.productsCta = {
+        badge: inpProdCustomBadge ? inpProdCustomBadge.value.trim() : defaultProductsCta.badge,
+        title: inpProdCustomTitle ? inpProdCustomTitle.value.trim() : defaultProductsCta.title,
+        desc: inpProdCustomDesc ? inpProdCustomDesc.value.trim() : defaultProductsCta.desc,
+        btn1Text: inpProdCustomBtn1Text ? inpProdCustomBtn1Text.value.trim() : defaultProductsCta.btn1Text,
+        btn1Link: inpProdCustomBtn1Link ? inpProdCustomBtn1Link.value.trim() : defaultProductsCta.btn1Link,
+        btn2Text: inpProdCustomBtn2Text ? inpProdCustomBtn2Text.value.trim() : defaultProductsCta.btn2Text,
+        btn2Link: inpProdCustomBtn2Link ? inpProdCustomBtn2Link.value.trim() : defaultProductsCta.btn2Link
+      };
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast('✓ Fabrication CTA saved! Live on products.html.');
+    } catch (e) {
+      console.error('Error saving products CTA:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetProdPageCtaDefaults() {
+    if (confirm('Reset Custom Fabrication CTA back to defaults?')) {
+      if (inpProdCustomBadge) inpProdCustomBadge.value = defaultProductsCta.badge;
+      if (inpProdCustomTitle) inpProdCustomTitle.value = defaultProductsCta.title;
+      if (inpProdCustomDesc) inpProdCustomDesc.value = defaultProductsCta.desc;
+      if (inpProdCustomBtn1Text) inpProdCustomBtn1Text.value = defaultProductsCta.btn1Text;
+      if (inpProdCustomBtn1Link) inpProdCustomBtn1Link.value = defaultProductsCta.btn1Link;
+      if (inpProdCustomBtn2Text) inpProdCustomBtn2Text.value = defaultProductsCta.btn2Text;
+      if (inpProdCustomBtn2Link) inpProdCustomBtn2Link.value = defaultProductsCta.btn2Link;
+      saveProdPageCtaData();
+      showToast('↺ Custom Fabrication CTA reset to defaults.');
+    }
+  }
+
+  // Event Listeners for Products Page
+  const prodPageHeroForm = document.getElementById('prodPageHeroForm');
+  if (prodPageHeroForm) prodPageHeroForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageHeroData(); });
+  const btnSaveProdPageHeroTop = document.getElementById('btnSaveProdPageHeroTop');
+  if (btnSaveProdPageHeroTop) btnSaveProdPageHeroTop.addEventListener('click', saveProdPageHeroData);
+  const btnResetProdPageHero = document.getElementById('btnResetProdPageHero');
+  if (btnResetProdPageHero) btnResetProdPageHero.addEventListener('click', resetProdPageHeroDefaults);
+
+  const prodPageCatalogForm = document.getElementById('prodPageCatalogForm');
+  if (prodPageCatalogForm) prodPageCatalogForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageCatalogData(); });
+  const btnSaveProdPageCatalogTop = document.getElementById('btnSaveProdPageCatalogTop');
+  if (btnSaveProdPageCatalogTop) btnSaveProdPageCatalogTop.addEventListener('click', saveProdPageCatalogData);
+  const btnResetProdPageCatalog = document.getElementById('btnResetProdPageCatalog');
+  if (btnResetProdPageCatalog) btnResetProdPageCatalog.addEventListener('click', resetProdPageCatalogDefaults);
+  const btnProdPageAddNew = document.getElementById('btnProdPageAddNew');
+  if (btnProdPageAddNew) btnProdPageAddNew.addEventListener('click', addProdCatalogCard);
+  const btnProdPageAddNewTop = document.getElementById('btnProdPageAddNewTop');
+  if (btnProdPageAddNewTop) btnProdPageAddNewTop.addEventListener('click', addProdCatalogCard);
+  const btnProdPageAddNewBottom = document.getElementById('btnProdPageAddNewBottom');
+  if (btnProdPageAddNewBottom) btnProdPageAddNewBottom.addEventListener('click', addProdCatalogCard);
+
+  const prodPageStandardsForm = document.getElementById('prodPageStandardsForm');
+  if (prodPageStandardsForm) prodPageStandardsForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageStandardsData(); });
+  const btnSaveProdPageStandardsTop = document.getElementById('btnSaveProdPageStandardsTop');
+  if (btnSaveProdPageStandardsTop) btnSaveProdPageStandardsTop.addEventListener('click', saveProdPageStandardsData);
+  const btnResetProdPageStandards = document.getElementById('btnResetProdPageStandards');
+  if (btnResetProdPageStandards) btnResetProdPageStandards.addEventListener('click', resetProdPageStandardsDefaults);
+
+  const prodPageCtaForm = document.getElementById('prodPageCtaForm');
+  if (prodPageCtaForm) prodPageCtaForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageCtaData(); });
+  const btnSaveProdPageCtaTop = document.getElementById('btnSaveProdPageCtaTop');
+  if (btnSaveProdPageCtaTop) btnSaveProdPageCtaTop.addEventListener('click', saveProdPageCtaData);
+  const btnResetProdPageCta = document.getElementById('btnResetProdPageCta');
+  if (btnResetProdPageCta) btnResetProdPageCta.addEventListener('click', resetProdPageCtaDefaults);
+
+  const btnSaveProductsPageTop = document.getElementById('btnSaveProductsPageTop');
+  if (btnSaveProductsPageTop) btnSaveProductsPageTop.addEventListener('click', () => {
+    saveProdPageHeroData();
+    saveProdPageCatalogData();
+    saveProdPageStandardsData();
+    saveProdPageCtaData();
+    showToast('✓ All 4 sections of Products Page saved & synced to products.html!');
+  });
+
   // Initial Load of all sections
   initStaticImageUploadWidgets();
   loadHeroData();
@@ -2857,5 +3572,9 @@ document.addEventListener('DOMContentLoaded', () => {
   loadMissionVisionData();
   loadTestingLabData();
   loadAboutOfferData();
+  loadProdPageHeroData();
+  loadProdPageCatalogData();
+  loadProdPageStandardsData();
+  loadProdPageCtaData();
   isDashboardInitialized = true;
 });

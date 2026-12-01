@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css?v=2.3">
+  <link rel="stylesheet" href="dashboard.css?v=2.4">
 </head>
 <body class="dashboard-body">
 
@@ -95,12 +95,22 @@
             </div>
             <span class="active-dot"></span>
           </button>
+
+          <!-- Page 3: Products Page (products.html) -->
+          <button type="button" class="nav-section-item" data-target="page-products">
+            <span class="section-num">📦</span>
+            <div class="section-info">
+              <span class="section-name">Products Page</span>
+              <span class="section-tag">products.html &bull; 4 Sections Active</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
         </div>
 
         <!-- Add Next Page Placeholder -->
         <div class="nav-add-placeholder" title="Next page will be added here" style="cursor: default;">
           <span class="add-icon">📄</span>
-          <span>Next Page: products.html</span>
+          <span>Next Page: quote.html</span>
         </div>
       </nav>
 
@@ -3041,6 +3051,444 @@
 
         </div> <!-- /#page-about -->
 
+        <!-- ================= PAGE 3: PRODUCTS PAGE (products.html) ================= -->
+        <div id="page-products" class="editor-section" style="display: none; flex-direction: column; gap: 36px;">
+
+          <!-- Page Main Header Banner -->
+          <div class="page-main-header-banner">
+            <div class="page-title-row">
+              <div class="page-icon-badge">📦</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                  <h1 class="page-title">Products Page (products.html)</h1>
+                  <span class="page-sections-count-pill">4 Sections Active</span>
+                </div>
+                <p class="page-subtitle">
+                  Manage the Products showcase page hero banner, filterable fencing catalog with technical spec tables &amp; photo uploads, engineering quality standards, and custom fabrication CTA.
+                </p>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap: wrap;">
+              <a href="products.html" target="_blank" class="dash-btn btn-outline" style="white-space:nowrap; gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                <span>View Products Page</span>
+              </a>
+              <button type="button" id="btnSaveProductsPageTop" class="dash-btn btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save Products Page</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sticky Quick Jump Bar for Products Page -->
+          <nav class="page-top-nav-bar" aria-label="Products Page Section Jump">
+            <span class="page-top-nav-title">Jump to Section:</span>
+            <div class="page-section-pills">
+              <a href="#section-products-page-hero" class="sec-pill active">1. Hero &amp; Showcase Header</a>
+              <a href="#section-products-page-catalog" class="sec-pill">2. Product Catalog Cards</a>
+              <a href="#section-products-page-standards" class="sec-pill">3. Quality Standards</a>
+              <a href="#section-products-page-cta" class="sec-pill">4. Custom Fabrication CTA</a>
+            </div>
+          </nav>
+
+          <!-- Section 1: Page Hero Banner & Catalog Header -->
+          <div class="home-section-block" id="section-products-page-hero">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🏔️ Hero Banner &amp; Catalog Header — First Section of Products Page</h2>
+                  <span class="location-badge">📍 Matches Website: products.html → Dark Green Hero &amp; Showcase Title</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the dark green page header and the Products Showcase intro badge, headline, and subtitle above the filter bar.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="products.html" target="_blank" class="dash-btn btn-outline">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveProdPageHeroTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Hero &amp; Header</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="prodPageHeroForm" class="editor-form">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Top Dark Green Page Hero</h3>
+                    <p class="form-card-subtitle">Shown at the top of products.html beneath the breadcrumb</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="prod_page_hero_title" class="form-label">Page Main Heading</label>
+                    <input type="text" id="prod_page_hero_title" class="form-input" value="KFS Fencing Solutions &amp; Perimeter Products" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod_page_hero_subtitle" class="form-label">Page Subtitle</label>
+                    <input type="text" id="prod_page_hero_subtitle" class="form-input" value="High-tensile hot-dip galvanized steel, zero-sag mechanical tensioning, and Pan-India turnkey boundary installation for farms, solar parks, farmhouses, and industrial campuses." required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">2. Catalog Showcase Banner</h3>
+                    <p class="form-card-subtitle">Badge pill, main headline, and intro narrative above the category filter bar</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="prod_page_cat_badge" class="form-label">Showcase Eyebrow Badge</label>
+                    <input type="text" id="prod_page_cat_badge" class="form-input" value="ENGINEERED PERIMETER PROTECTION" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod_page_cat_title" class="form-label">
+                      <span>Showcase Heading</span>
+                      <span class="badge-hint">(HTML allowed, e.g. &lt;span class="kfs-text-gradient"&gt;)</span>
+                    </label>
+                    <input type="text" id="prod_page_cat_title" class="form-input" value="Products &lt;span class=&quot;kfs-text-gradient&quot;&gt;KFS Offers&lt;/span&gt;" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                  <label for="prod_page_cat_desc" class="form-label">Showcase Lead Description</label>
+                  <textarea id="prod_page_cat_desc" class="form-textarea" rows="2" required>Direct factory manufacturing with laboratory-certified zinc coatings, multi-decade corrosion immunity, and complete turnkey erection services across India.</textarea>
+                </div>
+              </div>
+
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetProdPageHero" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Hero &amp; Header</span>
+                </button>
+              </div>
+            </form>
+          </div> <!-- /#section-products-page-hero -->
+
+          <!-- Section 2: Dynamic Product Catalog Grid & Technical Specs -->
+          <div class="home-section-block" id="section-products-page-catalog">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🛡️ Product Showcase Catalog — Second Section of Products Page</h2>
+                  <span class="location-badge">📍 Matches Website: products.html → Filterable Product Cards &amp; Spec Tables</span>
+                </div>
+                <p class="section-main-desc">
+                  Upload product photos, configure category filters (Farm, Solar, Mesh, Gates), edit 4 technical specification rows per product, add new products dynamically, or remove items. Filter bar counts update automatically.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="products.html#products" target="_blank" class="dash-btn btn-outline">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnProdPageAddNewTop" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add Product</span>
+                </button>
+                <button type="button" id="btnSaveProdPageCatalogTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Product Catalog</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="prodPageCatalogForm" class="editor-form">
+              <div class="form-card">
+                <div class="form-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                  <div>
+                    <h3 class="form-card-title">All Products &amp; Technical Specifications</h3>
+                    <p class="form-card-subtitle">Each card controls its photo upload, badges, filter categories, description, and 4 technical specification rows.</p>
+                  </div>
+                  <button type="button" id="btnProdPageAddNew" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);white-space:nowrap;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>+ Add New Product</span>
+                  </button>
+                </div>
+
+                <!-- Dynamic Catalog Cards Container -->
+                <div id="prodCatalogCardsList" class="steps-grid-container">
+                  <!-- Rendered dynamically by dashboard.js -->
+                </div>
+              </div>
+
+              <div class="form-bottom-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <button type="button" id="btnProdPageAddNewBottom" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add Another Product</span>
+                </button>
+
+                <div style="display:flex; gap:12px;">
+                  <button type="button" id="btnResetProdPageCatalog" class="dash-btn btn-ghost">Reset to Defaults</button>
+                  <button type="submit" class="dash-btn btn-primary btn-lg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                      <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                      <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    <span>Save Product Catalog</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div> <!-- /#section-products-page-catalog -->
+
+          <!-- Section 3: Engineering Standards -->
+          <div class="home-section-block" id="section-products-page-standards">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🏅 Engineering Quality Standards — Third Section of Products Page</h2>
+                  <span class="location-badge">📍 Matches Website: products.html → Quality Guarantee 4-Card Grid</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the section badge, title, description, and all 4 engineering quality pillars shown below the product catalog.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="products.html#engineering-standards" target="_blank" class="dash-btn btn-outline">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveProdPageStandardsTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Quality Standards</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="prodPageStandardsForm" class="editor-form">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Quality Guarantee Header</h3>
+                    <p class="form-card-subtitle">Eyebrow badge, section title, and explanatory paragraph</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="prod_std_badge" class="form-label">Section Badge</label>
+                    <input type="text" id="prod_std_badge" class="form-input" value="KFS Engineering Quality Guarantee" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod_std_title" class="form-label">Section Title</label>
+                    <input type="text" id="prod_std_title" class="form-input" value="Why KFS Perimeter Products Outlast Alternatives" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                  <label for="prod_std_desc" class="form-label">Section Description</label>
+                  <textarea id="prod_std_desc" class="form-textarea" rows="2" required>Every batch of wire and mesh manufactured in our Haryana factory undergoes rigorous in-house laboratory testing before dispatch.</textarea>
+                </div>
+              </div>
+
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">2. All 4 Engineering Pillars</h3>
+                    <p class="form-card-subtitle">Edit title and technical summary for each standard card</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Pillar 01</span>
+                    <div class="form-group">
+                      <label for="prod_std_1_title" class="form-label">Title</label>
+                      <input type="text" id="prod_std_1_title" class="form-input" value="240+ GSM Heavy Zinc" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod_std_1_desc" class="form-label">Description</label>
+                      <textarea id="prod_std_1_desc" class="form-textarea" rows="2" required>Tested via accelerated salt spray chamber to ensure rust resistance under continuous monsoon humidity and farm chemical spray.</textarea>
+                    </div>
+                  </div>
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Pillar 02</span>
+                    <div class="form-group">
+                      <label for="prod_std_2_title" class="form-label">Title</label>
+                      <input type="text" id="prod_std_2_title" class="form-input" value="High-Tensile Core Steel" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod_std_2_desc" class="form-label">Description</label>
+                      <textarea id="prod_std_2_desc" class="form-textarea" rows="2" required>UTM tested for high breaking strength so wire boundaries absorb heavy cattle impacts without snapping or stretching out of shape.</textarea>
+                    </div>
+                  </div>
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Pillar 03</span>
+                    <div class="form-group">
+                      <label for="prod_std_3_title" class="form-label">Title</label>
+                      <input type="text" id="prod_std_3_title" class="form-input" value="Zero-Sag Tensioning" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod_std_3_desc" class="form-label">Description</label>
+                      <textarea id="prod_std_3_desc" class="form-textarea" rows="2" required>Reinforced concrete posts and specialized tension couplers ensure tight, unbendable alignment for decades without manual re-tightening.</textarea>
+                    </div>
+                  </div>
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Pillar 04</span>
+                    <div class="form-group">
+                      <label for="prod_std_4_title" class="form-label">Title</label>
+                      <input type="text" id="prod_std_4_title" class="form-input" value="Pan-India Turnkey" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod_std_4_desc" class="form-label">Description</label>
+                      <textarea id="prod_std_4_desc" class="form-textarea" rows="2" required>From initial boundary survey and foundation digging to final mesh erection, our trained civil squads deliver complete turnkey projects.</textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetProdPageStandards" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Quality Standards</span>
+                </button>
+              </div>
+            </form>
+          </div> <!-- /#section-products-page-standards -->
+
+          <!-- Section 4: Customized Fabrication CTA -->
+          <div class="home-section-block" id="section-products-page-cta">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">🏭 Customized Fabrication CTA — Fourth Section of Products Page</h2>
+                  <span class="location-badge">📍 Matches Website: products.html → Dark Green Bottom Call-To-Action Strip</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the custom fabrication banner headline, descriptive text, and both action buttons at the bottom of the Products page.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="products.html#custom-fabrication" target="_blank" class="dash-btn btn-outline">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnSaveProdPageCtaTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Fabrication CTA</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="prodPageCtaForm" class="editor-form">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Banner Content &amp; Buttons</h3>
+                    <p class="form-card-subtitle">Text and button links displayed in the bottom banner</p>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="prod_custom_badge" class="form-label">Badge Tag</label>
+                    <input type="text" id="prod_custom_badge" class="form-input" value="Direct Factory Customization" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="prod_custom_title" class="form-label">Banner Heading</label>
+                    <input type="text" id="prod_custom_title" class="form-input" value="Need Custom Height, Mesh Aperture, or Turnkey Erection?" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                  <label for="prod_custom_desc" class="form-label">Banner Description</label>
+                  <textarea id="prod_custom_desc" class="form-textarea" rows="2" required>We fabricate custom fencing panels, double-leaf swing gates, and turnkey hybrid perimeters to meet your property’s exact slope, soil type, and budget requirements.</textarea>
+                </div>
+                <div class="form-grid-2" style="margin-top: 14px;">
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">Gold Primary Button</span>
+                    <div class="form-group">
+                      <label for="prod_custom_btn1_text" class="form-label">Button Text</label>
+                      <input type="text" id="prod_custom_btn1_text" class="form-input" value="Calculate Instant Cost" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod_custom_btn1_link" class="form-label">Target URL</label>
+                      <input type="text" id="prod_custom_btn1_link" class="form-input" value="quote.html" required>
+                    </div>
+                  </div>
+                  <div class="form-sub-card">
+                    <span class="sub-card-title">White Outline Phone Button</span>
+                    <div class="form-group">
+                      <label for="prod_custom_btn2_text" class="form-label">Button Text</label>
+                      <input type="text" id="prod_custom_btn2_text" class="form-input" value="Talk to Engineer (+91 99968 25393)" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="prod_custom_btn2_link" class="form-label">Phone Link (`tel:...`)</label>
+                      <input type="text" id="prod_custom_btn2_link" class="form-input" value="tel:+919996825393" required>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-bottom-bar">
+                <button type="button" id="btnResetProdPageCta" class="dash-btn btn-ghost">Reset to Defaults</button>
+                <button type="submit" class="dash-btn btn-primary btn-lg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Fabrication CTA</span>
+                </button>
+              </div>
+            </form>
+          </div> <!-- /#section-products-page-cta -->
+
+        </div> <!-- /#page-products -->
+
       </div>
     </main>
 
@@ -3049,6 +3497,6 @@
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="dashToast" class="dash-toast" style="display: none;"></div>
 
-  <script src="dashboard.js?v=2.3"></script>
+  <script src="dashboard.js?v=2.4"></script>
 </body>
 </html>
