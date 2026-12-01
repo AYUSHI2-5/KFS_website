@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css?v=2.7">
+  <link rel="stylesheet" href="dashboard.css?v=2.8">
 </head>
 <body class="dashboard-body">
 
@@ -117,10 +117,14 @@
           </button>
         </div>
 
-        <!-- Add Next Page Placeholder -->
-        <div class="nav-add-placeholder" title="Next page will be added here" style="cursor: default;">
-          <span class="add-icon">📄</span>
-          <span>Next Page: quote.html</span>
+        <!-- Active Page Sections Quick Jump -->
+        <div class="sidebar-sections-panel" id="sidebarSectionsPanel">
+          <div class="nav-group-title">
+            <span>JUMP TO SECTION</span>
+          </div>
+          <div id="sidebarSectionJumpList" class="sidebar-section-list">
+            <!-- Dynamically populated by dashboard.js for active page -->
+          </div>
         </div>
       </nav>
 
@@ -3977,6 +3981,6 @@ District – Bhiwani . Haryana-127035</textarea>
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="dashToast" class="dash-toast" style="display: none;"></div>
 
-  <script src="dashboard.js?v=2.6"></script>
+  <script src="dashboard.js?v=2.8"></script>
 </body>
 </html>

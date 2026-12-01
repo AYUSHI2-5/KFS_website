@@ -180,6 +180,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    if (typeof populateSidebarSections === 'function') {
+      populateSidebarSections(targetId);
+    }
+
     if (isDashboardInitialized) {
       if (typeof renderTeamCards === 'function') {
         renderTeamCards();
@@ -192,6 +196,60 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
+
+  function populateSidebarSections(pageId) {
+    const jumpList = document.getElementById('sidebarSectionJumpList');
+    const pageEl = pageId ? document.getElementById(pageId) : null;
+    if (!jumpList || !pageEl) return;
+
+    const pills = pageEl.querySelectorAll('.sec-pill');
+    jumpList.innerHTML = '';
+    pills.forEach(pill => {
+      const href = pill.getAttribute('href');
+      const link = document.createElement('a');
+      link.href = href || '#';
+      link.className = 'sidebar-section-link' + (pill.classList.contains('active') ? ' active' : '');
+      link.textContent = pill.textContent;
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetEl = href ? document.querySelector(href) : null;
+        if (targetEl) {
+          syncActiveSectionHighlight(pageEl, href);
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      jumpList.appendChild(link);
+    });
+  }
+
+  function syncActiveSectionHighlight(pageEl, hashHref) {
+    if (pageEl) {
+      pageEl.querySelectorAll('.sec-pill').forEach(p => {
+        p.classList.toggle('active', p.getAttribute('href') === hashHref);
+      });
+    }
+    const jumpList = document.getElementById('sidebarSectionJumpList');
+    if (jumpList) {
+      jumpList.querySelectorAll('.sidebar-section-link').forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === hashHref);
+      });
+    }
+  }
+
+  // Add compact "↑ Top" button cleanly to every sticky section jump bar
+  document.querySelectorAll('.page-top-nav-bar').forEach(bar => {
+    const topBtn = document.createElement('button');
+    topBtn.type = 'button';
+    topBtn.className = 'sec-pill-top';
+    topBtn.textContent = '↑ Top';
+    topBtn.title = 'Scroll back to top of page';
+    topBtn.addEventListener('click', () => {
+      if (window && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    bar.appendChild(topBtn);
+  });
 
   navItems.forEach(item => {
     item.addEventListener('click', () => {
@@ -216,16 +274,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetHash = pill.getAttribute('href');
       const targetEl = document.querySelector(targetHash);
       if (targetEl) {
-        const group = pill.closest('.page-section-pills');
-        const siblingPills = group ? group.querySelectorAll('.sec-pill') : secPills;
-        siblingPills.forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
+        const parentPage = pill.closest('.editor-section');
+        syncActiveSectionHighlight(parentPage, targetHash);
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   });
 
-  // Auto-highlight the active quick-jump pill on scroll (scoped per page)
+  // Auto-highlight the active quick-jump pill & sidebar link on scroll (scoped per page)
   if ('IntersectionObserver' in window) {
     const sectionBlocks = document.querySelectorAll('.home-section-block');
     const pillObserver = new IntersectionObserver((entries) => {
@@ -233,19 +289,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (entry.isIntersecting) {
           const id = entry.target.id;
           const parentPage = entry.target.closest('.editor-section');
-          const scopedPills = parentPage ? parentPage.querySelectorAll('.sec-pill') : secPills;
-          scopedPills.forEach(pill => {
-            if (pill.getAttribute('href') === `#${id}`) {
-              pill.classList.add('active');
-            } else {
-              pill.classList.remove('active');
-            }
-          });
+          if (parentPage && parentPage.style.display !== 'none') {
+            syncActiveSectionHighlight(parentPage, `#${id}`);
+          }
         }
       });
     }, {
       root: null,
-      rootMargin: '-15% 0px -70% 0px',
+      rootMargin: '-18% 0px -68% 0px',
       threshold: 0
     });
 
