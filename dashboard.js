@@ -59,6 +59,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof renderTeamCards === 'function') {
       renderTeamCards();
     }
+    if (typeof renderAboutOfferCards === 'function') {
+      renderAboutOfferCards();
+    }
   }
 
   navItems.forEach(item => {
@@ -2063,7 +2066,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const aboutPageForm = document.getElementById('aboutPageForm');
   if (aboutPageForm) aboutPageForm.addEventListener('submit', (e) => { e.preventDefault(); saveAboutPageData(); });
   const btnSaveAboutPageTop = document.getElementById('btnSaveAboutPageTop');
-  if (btnSaveAboutPageTop) btnSaveAboutPageTop.addEventListener('click', saveAboutPageData);
+  if (btnSaveAboutPageTop) btnSaveAboutPageTop.addEventListener('click', () => {
+    saveAboutPageData();
+    if (typeof saveMissionVisionData === 'function') saveMissionVisionData();
+    if (typeof saveTestingLabData === 'function') saveTestingLabData();
+    if (typeof saveTeamData === 'function') saveTeamData('about');
+    if (typeof saveAboutOfferData === 'function') saveAboutOfferData();
+    showToast('✓ All 5 sections of About Us Page saved & synced to about.html!');
+  });
   const btnResetAboutPage = document.getElementById('btnResetAboutPage');
   if (btnResetAboutPage) btnResetAboutPage.addEventListener('click', resetAboutPageDefaults);
 
@@ -2389,6 +2399,257 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnResetLab = document.getElementById('btnResetLab');
   if (btnResetLab) btnResetLab.addEventListener('click', resetTestingLabDefaults);
 
+  // ==========================================================================
+  // ABOUT PAGE SECTION 5: PRODUCTS WE'RE OFFERING (DYNAMIC PRODUCT CARDS)
+  // ==========================================================================
+  const defaultAboutOfferHeader = {
+    badge: 'What We Offer',
+    title: 'Products <span class="kfs-text-forest">We\'re offering</span>',
+    subtitle: 'Engineered boundary solutions designed for extreme perimeter protection, durability, and economical turnkey execution.'
+  };
+
+  const defaultAboutOfferCards = [
+    {
+      title: 'Welded Mesh',
+      desc: 'Weld Mesh, also known as Mesh Fencing primarily used for farmhouses, industrial parks, solar power plants, and high-security borders.',
+      spec: '3D V-Bend Ribs',
+      linkText: 'View Details',
+      linkUrl: 'products.html',
+      iconType: 'mesh'
+    },
+    {
+      title: 'Chain Link Fence',
+      desc: 'A chain-link is a type of woven fence usually made from galvanized or LLDPE-coated steel wire, delivering durable boundary security.',
+      spec: 'Galvanized & PVC',
+      linkText: 'View Details',
+      linkUrl: 'products.html',
+      iconType: 'chainlink'
+    },
+    {
+      title: 'Barbed Wire...',
+      desc: 'Barbed wire, also known as barb wire, is constructed with sharp edges or points arranged at intervals along strands for maximum deterrence.',
+      spec: '4-Point High-Tensile',
+      linkText: 'View Details',
+      linkUrl: 'products.html',
+      iconType: 'barbed'
+    },
+    {
+      title: 'Hybrid Fencing',
+      desc: 'This is the technique where more than one fencing system is combined—such as concrete poles, chainlink, and top barbed wire tiers.',
+      spec: 'Dual-Layer Protection',
+      linkText: 'View Details',
+      linkUrl: 'products.html',
+      iconType: 'hybrid'
+    }
+  ];
+
+  let currentAboutOfferCards = [];
+
+  const inpAboutOfferBadge = document.getElementById('about_offer_badge');
+  const inpAboutOfferTitle = document.getElementById('about_offer_title');
+  const inpAboutOfferSubtitle = document.getElementById('about_offer_subtitle');
+  const aboutOfferContainer = document.getElementById('aboutOfferCardsList');
+
+  function renderAboutOfferCards() {
+    if (!aboutOfferContainer) return;
+    aboutOfferContainer.innerHTML = '';
+
+    currentAboutOfferCards.forEach((card, index) => {
+      const cardEl = document.createElement('div');
+      cardEl.className = 'form-sub-card step-card-item offer-card-item';
+      cardEl.dataset.index = index;
+
+      const selectedIcon = card.iconType || 'mesh';
+
+      cardEl.innerHTML = `
+        <div class="step-card-header">
+          <span class="step-badge-pill">Product #${String(index + 1).padStart(2, '0')}</span>
+          <button type="button" class="btn-remove-member btn-remove-offer" data-index="${index}" title="Remove this product offer">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Remove</span>
+          </button>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Product Name / Title</label>
+            <input type="text" class="form-input offer-title" value="${escapeHtml(card.title || '')}" placeholder="e.g. Welded Mesh" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Feature Badge / Spec Pill</label>
+            <input type="text" class="form-input offer-spec" value="${escapeHtml(card.spec || '')}" placeholder="e.g. 3D V-Bend Ribs" required>
+          </div>
+        </div>
+        <div class="form-grid-3" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 12px;">
+          <div class="form-group">
+            <label class="form-label">Link Button Text</label>
+            <input type="text" class="form-input offer-link-text" value="${escapeHtml(card.linkText || 'View Details')}" placeholder="View Details" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Target Page URL</label>
+            <input type="text" class="form-input offer-link-url" value="${escapeHtml(card.linkUrl || 'products.html')}" placeholder="products.html or quote.html" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Card Icon Style</label>
+            <select class="form-input offer-icon-type">
+              <option value="mesh" ${selectedIcon === 'mesh' ? 'selected' : ''}>Grid Mesh Icon</option>
+              <option value="chainlink" ${selectedIcon === 'chainlink' ? 'selected' : ''}>Diamond Chainlink Icon</option>
+              <option value="barbed" ${selectedIcon === 'barbed' ? 'selected' : ''}>Barbed Wire Icon</option>
+              <option value="hybrid" ${selectedIcon === 'hybrid' ? 'selected' : ''}>Layered Hybrid Icon</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 12px;">
+          <label class="form-label">Product Description</label>
+          <textarea class="form-textarea offer-desc" rows="3" placeholder="Brief technical summary and typical use-cases for this fencing product." required>${escapeHtml(card.desc || '')}</textarea>
+        </div>
+      `;
+
+      aboutOfferContainer.appendChild(cardEl);
+    });
+
+    // Wire remove buttons
+    const removeBtns = aboutOfferContainer.querySelectorAll('.btn-remove-offer');
+    removeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        removeAboutOfferCard(idx);
+      });
+    });
+  }
+
+  function collectAboutOfferInputs() {
+    if (!aboutOfferContainer) return;
+    const cards = aboutOfferContainer.querySelectorAll('.offer-card-item');
+    const updated = [];
+    cards.forEach(card => {
+      const titleInp = card.querySelector('.offer-title');
+      const specInp = card.querySelector('.offer-spec');
+      const linkTextInp = card.querySelector('.offer-link-text');
+      const linkUrlInp = card.querySelector('.offer-link-url');
+      const iconSelect = card.querySelector('.offer-icon-type');
+      const descInp = card.querySelector('.offer-desc');
+
+      updated.push({
+        title: titleInp ? titleInp.value.trim() : '',
+        spec: specInp ? specInp.value.trim() : '',
+        linkText: linkTextInp ? linkTextInp.value.trim() : 'View Details',
+        linkUrl: linkUrlInp ? linkUrlInp.value.trim() : 'products.html',
+        iconType: iconSelect ? iconSelect.value : 'mesh',
+        desc: descInp ? descInp.value.trim() : ''
+      });
+    });
+    if (updated.length > 0) currentAboutOfferCards = updated;
+  }
+
+  function addAboutOfferCard() {
+    collectAboutOfferInputs();
+    currentAboutOfferCards.push({
+      title: 'New Fencing Product',
+      spec: 'Turnkey Solution',
+      linkText: 'View Details',
+      linkUrl: 'products.html',
+      iconType: 'mesh',
+      desc: 'High-durability perimeter security engineered for farmlands, commercial properties, and industrial boundaries across India.'
+    });
+    renderAboutOfferCards();
+    showToast('+ New Product Offer added! Fill in the specifications and click Save.');
+
+    if (aboutOfferContainer && aboutOfferContainer.lastElementChild) {
+      aboutOfferContainer.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const titleInput = aboutOfferContainer.lastElementChild.querySelector('.offer-title');
+      if (titleInput) { titleInput.focus(); titleInput.select(); }
+    }
+  }
+
+  function removeAboutOfferCard(index) {
+    collectAboutOfferInputs();
+    const title = currentAboutOfferCards[index]?.title || 'this product';
+    if (confirm(`Remove "${title}" from Products We\'re Offering?`)) {
+      currentAboutOfferCards.splice(index, 1);
+      renderAboutOfferCards();
+      showToast('✓ Product offer removed. Remember to click "Save Product Offers".');
+    }
+  }
+
+  function loadAboutOfferData() {
+    try {
+      const raw = localStorage.getItem('kfs_site_data');
+      let header = { ...defaultAboutOfferHeader };
+      let cards = defaultAboutOfferCards.map(c => ({ ...c }));
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.aboutOfferHeader) header = { ...header, ...parsed.aboutOfferHeader };
+          if (Array.isArray(parsed.aboutOfferCards) && parsed.aboutOfferCards.length > 0) {
+            cards = parsed.aboutOfferCards.map(c => ({ ...c }));
+          }
+        }
+      }
+
+      if (inpAboutOfferBadge) inpAboutOfferBadge.value = header.badge || '';
+      if (inpAboutOfferTitle) inpAboutOfferTitle.value = header.title || '';
+      if (inpAboutOfferSubtitle) inpAboutOfferSubtitle.value = header.subtitle || '';
+
+      currentAboutOfferCards = cards;
+      renderAboutOfferCards();
+    } catch (e) {
+      console.error('Error loading about offer data:', e);
+    }
+  }
+
+  function saveAboutOfferData() {
+    try {
+      collectAboutOfferInputs();
+      const raw = localStorage.getItem('kfs_site_data');
+      const siteData = raw ? JSON.parse(raw) : {};
+
+      siteData.aboutOfferHeader = {
+        badge: inpAboutOfferBadge ? inpAboutOfferBadge.value.trim() : defaultAboutOfferHeader.badge,
+        title: inpAboutOfferTitle ? inpAboutOfferTitle.value.trim() : defaultAboutOfferHeader.title,
+        subtitle: inpAboutOfferSubtitle ? inpAboutOfferSubtitle.value.trim() : defaultAboutOfferHeader.subtitle
+      };
+
+      siteData.aboutOfferCards = currentAboutOfferCards;
+
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      showToast(`✓ ${currentAboutOfferCards.length} Product Offers saved! Changes are immediately live on about.html.`);
+    } catch (e) {
+      console.error('Error saving about offer data:', e);
+      showToast('Failed to save data. Please check browser storage.', false);
+    }
+  }
+
+  function resetAboutOfferDefaults() {
+    if (confirm('Reset Section 5 (Products We\'re Offering) back to original website defaults?')) {
+      if (inpAboutOfferBadge) inpAboutOfferBadge.value = defaultAboutOfferHeader.badge;
+      if (inpAboutOfferTitle) inpAboutOfferTitle.value = defaultAboutOfferHeader.title;
+      if (inpAboutOfferSubtitle) inpAboutOfferSubtitle.value = defaultAboutOfferHeader.subtitle;
+
+      currentAboutOfferCards = defaultAboutOfferCards.map(c => ({ ...c }));
+      renderAboutOfferCards();
+      saveAboutOfferData();
+      showToast('↺ Section 5 reset to original website defaults.');
+    }
+  }
+
+  const offerForm = document.getElementById('aboutOfferEditorForm');
+  if (offerForm) offerForm.addEventListener('submit', (e) => { e.preventDefault(); saveAboutOfferData(); });
+  const btnSaveAboutOfferTop = document.getElementById('btnSaveAboutOfferTop');
+  if (btnSaveAboutOfferTop) btnSaveAboutOfferTop.addEventListener('click', saveAboutOfferData);
+  const btnResetAboutOffer = document.getElementById('btnResetAboutOffer');
+  if (btnResetAboutOffer) btnResetAboutOffer.addEventListener('click', resetAboutOfferDefaults);
+
+  const btnAboutAddNewOffer = document.getElementById('btnAboutAddNewOffer');
+  if (btnAboutAddNewOffer) btnAboutAddNewOffer.addEventListener('click', addAboutOfferCard);
+  const btnAboutAddNewOfferTop = document.getElementById('btnAboutAddNewOfferTop');
+  if (btnAboutAddNewOfferTop) btnAboutAddNewOfferTop.addEventListener('click', addAboutOfferCard);
+  const btnAboutAddNewOfferBottom = document.getElementById('btnAboutAddNewOfferBottom');
+  if (btnAboutAddNewOfferBottom) btnAboutAddNewOfferBottom.addEventListener('click', addAboutOfferCard);
+
   // Initial Load of all sections
   loadHeroData();
   loadAboutData();
@@ -2402,4 +2663,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAboutPageData();
   loadMissionVisionData();
   loadTestingLabData();
+  loadAboutOfferData();
 });

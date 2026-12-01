@@ -1286,6 +1286,57 @@ document.addEventListener('DOMContentLoaded', () => {
         if (guar && lab.guarantee) guar.textContent = lab.guarantee;
       }
 
+      // Products We're Offering Section (about.html)
+      if (data.aboutOfferHeader) {
+        const oh = data.aboutOfferHeader;
+        const b = document.getElementById('aboutOfferBadge') || document.querySelector('.kfs-offer-badge span:not(.kfs-offer-badge-dot)');
+        if (b && oh.badge) b.textContent = oh.badge;
+        const t = document.getElementById('aboutOfferTitle') || document.querySelector('.kfs-offer-title');
+        if (t && oh.title) t.innerHTML = oh.title;
+        const s = document.getElementById('aboutOfferSubtitle') || document.querySelector('.kfs-offer-subtitle');
+        if (s && oh.subtitle) s.textContent = oh.subtitle;
+      }
+
+      if (data.aboutOfferCards && Array.isArray(data.aboutOfferCards)) {
+        const offerGrid = document.getElementById('aboutOfferGrid') || document.querySelector('.kfs-offer-grid');
+        if (offerGrid && data.aboutOfferCards.length > 0) {
+          const offerIcons = {
+            mesh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="kfs-offer-svg"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>`,
+            chainlink: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="kfs-offer-svg"><polygon points="12 2 22 12 12 22 2 12"></polygon><polygon points="12 6 18 12 12 18 6 12"></polygon></svg>`,
+            barbed: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="kfs-offer-svg"><line x1="2" y1="12" x2="22" y2="12"></line><path d="M7 8l3 4-3 4"></path><path d="M14 8l3 4-3 4"></path><circle cx="10" cy="12" r="1.5"></circle><circle cx="17" cy="12" r="1.5"></circle></svg>`,
+            hybrid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="kfs-offer-svg"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>`
+          };
+
+          offerGrid.innerHTML = data.aboutOfferCards.map(c => {
+            const iconSvg = offerIcons[c.iconType] || offerIcons.mesh;
+            const linkText = c.linkText || 'View Details';
+            const linkUrl = c.linkUrl || 'products.html';
+            return `
+            <div class="kfs-offer-card">
+              <div class="kfs-offer-icon-wrapper">
+                <div class="kfs-offer-icon-circle">
+                  ${iconSvg}
+                </div>
+              </div>
+              <h3 class="kfs-offer-card-title">${c.title || ''}</h3>
+              <p class="kfs-offer-card-desc">
+                ${c.desc || ''}
+              </p>
+              <div class="kfs-offer-card-footer">
+                <span class="kfs-offer-spec-pill">${c.spec || ''}</span>
+                <a href="${linkUrl}" class="kfs-offer-link">
+                  <span>${linkText}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </a>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
       // Footer
       if (data.footer) {
         const f = data.footer;

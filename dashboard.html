@@ -91,7 +91,7 @@
             <span class="section-num">🛡️</span>
             <div class="section-info">
               <span class="section-name">About Us Page</span>
-              <span class="section-tag">about.html &bull; 4 Sections Active</span>
+              <span class="section-tag">about.html &bull; 5 Sections Active</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -1995,10 +1995,10 @@
               <div>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                   <h1 class="page-title">About Us Page (about.html)</h1>
-                  <span class="page-sections-count-pill">4 Sections Active</span>
+                  <span class="page-sections-count-pill">5 Sections Active</span>
                 </div>
                 <p class="page-subtitle">
-                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, Mission &amp; Vision roadmap, testing lab facilities, and group leadership members.
+                  Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, Mission &amp; Vision roadmap, testing lab facilities, group leadership members, and product offerings.
                 </p>
               </div>
             </div>
@@ -2026,6 +2026,7 @@
               <a href="#section-about-page-mv" class="sec-pill">2. Mission &amp; Vision</a>
               <a href="#section-about-page-lab" class="sec-pill">3. Testing Laboratory</a>
               <a href="#section-about-page-team" class="sec-pill">4. Group Members</a>
+              <a href="#section-about-page-offer" class="sec-pill">5. Products We're Offering</a>
             </div>
           </nav>
 
@@ -2813,6 +2814,128 @@
             </form>
 
           </div> <!-- /#section-about-page-team -->
+
+          <!-- Section 5 Container: Products We're Offering -->
+          <div class="home-section-block" id="section-about-page-offer">
+            
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">📦 Products We're Offering — Fifth Section of About Page</h2>
+                  <span class="location-badge">📍 Matches Website: about.html → "What We Offer" Products Grid</span>
+                </div>
+                <p class="section-main-desc">
+                  Edit the section badge tag, title, and descriptive subtitle. Manage the product offering cards, edit technical specifications, customize links, or add new product offering cards dynamically.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <a href="about.html#what-we-offer" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>View on Live Site</span>
+                </a>
+                <button type="button" id="btnAboutAddNewOfferTop" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add Product Offer</span>
+                </button>
+                <button type="button" id="btnSaveAboutOfferTop" class="dash-btn btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                  </svg>
+                  <span>Save Product Offers</span>
+                </button>
+              </div>
+            </div>
+
+            <form id="aboutOfferEditorForm" class="editor-form">
+
+              <!-- Card 1: Section Headings -->
+              <div class="form-card">
+                <div class="form-card-header">
+                  <div>
+                    <h3 class="form-card-title">1. Section Banner &amp; Headings</h3>
+                    <p class="form-card-subtitle">Badge tag, section headline, and introductory narrative shown above product cards</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="about_offer_badge" class="form-label">Section Badge / Tag</label>
+                    <input type="text" id="about_offer_badge" class="form-input" value="What We Offer" required>
+                    <span class="form-hint">Shown in the rounded pill with a green dot</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="about_offer_title" class="form-label">
+                      <span>Section Heading</span>
+                      <span class="badge-hint">(HTML allowed, e.g. &lt;span class="kfs-text-forest"&gt;)</span>
+                    </label>
+                    <input type="text" id="about_offer_title" class="form-input" value="Products &lt;span class=&quot;kfs-text-forest&quot;&gt;We're offering&lt;/span&gt;" required>
+                    <span class="form-hint">Wrapped words appear in forest green</span>
+                  </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                  <label for="about_offer_subtitle" class="form-label">Section Subtitle / Description</label>
+                  <textarea id="about_offer_subtitle" class="form-textarea" rows="2" required>Engineered boundary solutions designed for extreme perimeter protection, durability, and economical turnkey execution.</textarea>
+                </div>
+              </div>
+
+              <!-- Card 2: Product Offer Cards & Add Button -->
+              <div class="form-card">
+                <div class="form-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                  <div>
+                    <h3 class="form-card-title">2. Product Offering Cards &amp; Technical Highlights</h3>
+                    <p class="form-card-subtitle">Manage boundary solution cards, feature badges, and direct navigation links. Add new products dynamically.</p>
+                  </div>
+                  <button type="button" id="btnAboutAddNewOffer" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);white-space:nowrap;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>+ Add New Product Offer</span>
+                  </button>
+                </div>
+
+                <!-- Dynamic Product Cards Container -->
+                <div id="aboutOfferCardsList" class="steps-grid-container">
+                  <!-- Rendered dynamically by dashboard.js -->
+                </div>
+              </div>
+
+              <!-- Bottom Save Action Bar -->
+              <div class="form-bottom-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <button type="button" id="btnAboutAddNewOfferBottom" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>+ Add Another Product Offer</span>
+                </button>
+
+                <div style="display:flex; gap:12px;">
+                  <button type="button" id="btnResetAboutOffer" class="dash-btn btn-ghost">Reset to Defaults</button>
+                  <button type="submit" class="dash-btn btn-primary btn-lg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                      <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                      <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    <span>Save Product Offers</span>
+                  </button>
+                </div>
+              </div>
+
+            </form>
+
+          </div> <!-- /#section-about-page-offer -->
 
         </div> <!-- /#page-about -->
 
