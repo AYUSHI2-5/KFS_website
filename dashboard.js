@@ -4,20 +4,43 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Session handling
-  const userEmail = sessionStorage.getItem('kfs_admin_email') || 'kfs01@gmail.com';
+  // Client-side session guard (NOTE: Frontend-only auth is NOT production-grade security for sensitive data)
+  const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+  const authFlag = sessionStorage.getItem('kfs_admin_authenticated') === 'true';
+  const loginAt = Number(sessionStorage.getItem('kfs_admin_login_at') || 0);
+  const isExpired = loginAt > 0 && (Date.now() - loginAt) > SESSION_TTL_MS;
+
+  if (!authFlag || isExpired) {
+    sessionStorage.removeItem('kfs_admin_authenticated');
+    sessionStorage.removeItem('kfs_admin_email');
+    sessionStorage.removeItem('kfs_admin_login_at');
+    if (typeof window.location.replace === 'function') {
+      window.location.replace('admin.html');
+    } else {
+      window.location.href = 'admin.html';
+    }
+    return;
+  }
+
+  const userEmail = sessionStorage.getItem('kfs_admin_email') || 'Administrator';
   const userEmailDisplay = document.getElementById('userEmailDisplay');
   if (userEmailDisplay) {
     userEmailDisplay.textContent = userEmail;
   }
 
   // Logout handling
+  const dirtyForms = new Set();
   const btnLogout = document.getElementById('btnLogout');
   if (btnLogout) {
     btnLogout.addEventListener('click', () => {
-      if (confirm('Are you sure you want to log out of the KFS Admin Dashboard?')) {
+      const logoutMsg = dirtyForms.size > 0
+        ? 'You have unsaved changes. Are you sure you want to log out of the KFS Admin Dashboard?'
+        : 'Are you sure you want to log out of the KFS Admin Dashboard?';
+      if (confirm(logoutMsg)) {
+        dirtyForms.clear();
         sessionStorage.removeItem('kfs_admin_authenticated');
         sessionStorage.removeItem('kfs_admin_email');
+        sessionStorage.removeItem('kfs_admin_login_at');
         window.location.href = 'admin.html';
       }
     });
@@ -35,11 +58,330 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3200);
   }
 
+  // Shared Input Validation & Safe Storage / Dirty Tracking Helpers (Phase 3 & 6)
+  const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024;
+  const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']);
+
+  function markFormDirty(formOrEl) {
+    if (!isDashboardInitialized || !formOrEl) return;
+    const form = (formOrEl.tagName === 'FORM' ? formOrEl : (formOrEl.closest ? formOrEl.closest('form.editor-form') : null));
+    if (form && form.id) {
+      dirtyForms.add(form.id);
+    }
+  }
+
+  function clearFormDirty(formOrId) {
+    const id = typeof formOrId === 'string' ? formOrId : (formOrId && formOrId.id);
+    if (id) dirtyForms.delete(id);
+  }
+
+  function confirmResetWithDirtyCheck(formId, defaultMessage) {
+    const msg = dirtyForms.has(formId)
+      ? `You have unsaved changes in this section. ${defaultMessage}`
+      : defaultMessage;
+    return confirm(msg);
+  }
+
+  function isQuotaExceededError(err) {
+    if (!err) return false;
+    return (
+      err.name === 'QuotaExceededError' ||
+      err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+      err.code === 22 ||
+      err.code === 1014 ||
+      /quota/i.test(String(err.message || ''))
+    );
+  }
+
+  function writeSiteDataSafe(siteData) {
+    const rawBefore = localStorage.getItem('kfs_site_data');
+    try {
+      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
+      return true;
+    } catch (err) {
+      console.error('Error saving kfs_site_data:', err);
+      try {
+        if (rawBefore === null) {
+          localStorage.removeItem('kfs_site_data');
+        } else if (localStorage.getItem('kfs_site_data') !== rawBefore) {
+          localStorage.setItem('kfs_site_data', rawBefore);
+        }
+      } catch (e) {}
+      if (isQuotaExceededError(err)) {
+        showToast('Storage quota exceeded! Data not saved and existing settings are preserved. Please reduce image sizes before saving.', false);
+      } else {
+        showToast('Failed to save data due to browser storage error. Previous settings preserved.', false);
+      }
+      return false;
+    }
+  }
+
+  function applyFormMaxLengthConstraints(scopeRoot = document) {
+    if (!scopeRoot || !scopeRoot.querySelectorAll) return;
+    const forms = scopeRoot.matches && scopeRoot.matches('form.editor-form')
+      ? [scopeRoot]
+      : Array.from(scopeRoot.querySelectorAll('form.editor-form'));
+
+    forms.forEach(form => {
+      const fields = form.querySelectorAll('input, textarea');
+      fields.forEach(el => {
+        if (!el || (el.getAttribute && el.getAttribute('maxlength'))) return;
+        const tag = (el.tagName || '').toLowerCase();
+        const type = (el.getAttribute ? (el.getAttribute('type') || 'text') : 'text').toLowerCase();
+        if (tag === 'input' && (type === 'hidden' || type === 'file' || type === 'checkbox' || type === 'radio')) return;
+
+        const ident = `${el.id || ''} ${el.className || ''}`.toLowerCase();
+        let limit = 240;
+        if (tag === 'textarea') {
+          limit = 1500;
+        } else if (ident.includes('phone')) {
+          limit = 24;
+        } else if (type === 'email' || ident.includes('email')) {
+          limit = 120;
+        } else if (ident.includes('video_ids')) {
+          limit = 1000;
+        } else if (ident.includes('embed') || ident.includes('link') || ident.includes('url') || ident.includes('social_')) {
+          limit = 600;
+        } else if (ident.includes('badge') || ident.includes('tag') || ident.includes('pill') || ident.includes('stat') || ident.includes('spec') || ident.includes('read') || ident.includes('trust_num')) {
+          limit = 120;
+        }
+        if (typeof el.setAttribute === 'function') {
+          el.setAttribute('maxlength', String(limit));
+        }
+      });
+    });
+  }
+
+  function validatePhoneFieldValue(rawPhone, required = true) {
+    const val = (rawPhone || '').trim();
+    if (!val) return required ? 'Please enter a valid telephone number.' : null;
+    if (!/^[+\d\s().-]+$/.test(val)) {
+      return 'Phone number contains invalid characters. Use digits, +, spaces, dashes, or parentheses.';
+    }
+    const digits = val.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+      return 'Please enter a valid 10 to 15 digit phone number (e.g. +91 99968 25393).';
+    }
+    return null;
+  }
+
+  function validateUrlFieldValue(rawUrl, options = {}) {
+    const { required = true, mode = 'relative' } = options;
+    const val = (rawUrl || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+    if (!val) return required ? 'Please enter a valid URL or link.' : null;
+    if (/^(javascript|vbscript|file):/i.test(val)) {
+      return 'Unsafe URL protocol (javascript:/vbscript:/file:) is not allowed.';
+    }
+    if (mode === 'image') {
+      if (/^data:image\/(png|jpeg|jpg|webp|gif|avif|bmp|ico);base64,[A-Za-z0-9+/=\s]+$/i.test(val)) {
+        return null;
+      }
+      if (/^data:/i.test(val)) {
+        return 'Only raster image data URIs (PNG/JPG/WebP/GIF) are allowed.';
+      }
+      if (/\s/.test(val)) return 'Image path or URL must not contain spaces.';
+      if (val.startsWith('/') || val.startsWith('./') || val.startsWith('../') || /^[a-zA-Z0-9_-]+\//.test(val)) {
+        return null;
+      }
+      try {
+        const parsed = new URL(val);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return null;
+      } catch (e) {}
+      return 'Please enter a valid image URL (https://...) or asset path.';
+    }
+    if (/^data:/i.test(val)) {
+      return 'data: URLs are not allowed for links or buttons.';
+    }
+    if (mode === 'mapEmbed') {
+      try {
+        const parsed = new URL(val);
+        if (parsed.protocol !== 'https:') return 'Map embed URL must start with https://.';
+        const host = parsed.hostname.toLowerCase();
+        const allowedHosts = new Set(['www.google.com', 'maps.google.com', 'maps.google.co.in', 'www.openstreetmap.org']);
+        if (!allowedHosts.has(host) || (host === 'www.google.com' && !parsed.pathname.startsWith('/maps'))) {
+          return 'Map embed URL must be an official Google Maps (/maps/...) or OpenStreetMap https:// embed URL.';
+        }
+        return null;
+      } catch (e) {
+        return 'Please enter a valid Google Maps https:// embed URL.';
+      }
+    }
+    if (mode === 'http') {
+      if (/\s/.test(val)) return 'URL must not contain spaces.';
+      try {
+        const parsed = new URL(val);
+        if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname) {
+          return null;
+        }
+      } catch (e) {}
+      return 'Please enter a valid full URL starting with https:// or http://.';
+    }
+    // mode === 'relative': allow http(s), valid tel:, valid mailto:, #anchor, or clean relative path
+    if (/\s/.test(val)) return 'Link URL must not contain spaces.';
+    if (val.startsWith('tel:')) {
+      return validatePhoneFieldValue(val.slice(4), true);
+    }
+    if (val.startsWith('mailto:')) {
+      const emailPart = val.slice(7).split('?')[0].trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailPart) ? null : 'Please enter a valid mailto: email address.';
+    }
+    if (val.startsWith('#') || val.startsWith('/') || val.startsWith('./') || val.startsWith('../')) {
+      return null;
+    }
+    try {
+      const parsed = new URL(val, 'https://kfs.local');
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return null;
+      }
+    } catch (e) {}
+    return 'Please enter a valid URL (https://..., relative page like quote.html, #section, tel:, or mailto:).';
+  }
+
+  const KFS_CHANNEL_VIDEO_IDS = ['BuRAsuNkax8', 'gIL5VHYfMAQ', 'rLYg2Zh5vYA', 'GdhzlTfdKYI', 'f8j5Wp8esp0', '31TWBnHx5gw', 'AmBJi4CBSKg', 'x96rri6uQXQ', 'EAXM16ErRpM', 'RBrbAmAR5y0', 'hJAe_7YMeRg', 'kHMavriVy08'];
+
+  function isKfsChannelUrl(rawEntry) {
+    const val = (rawEntry || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+    if (!val) return false;
+    const candidate = /^(www\.|youtube\.com|m\.youtube\.com)/i.test(val) ? `https://${val}` : val;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+      const host = parsed.hostname.toLowerCase();
+      if (host !== 'youtube.com' && host !== 'www.youtube.com' && host !== 'm.youtube.com') return false;
+      return /^\/@kissanfencingsolutions(?:\/(?:videos|shorts|streams|featured)?)?\/?$/i.test(parsed.pathname);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function extractYouTubeVideoId(rawEntry) {
+    const val = (rawEntry || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+    if (!val) return null;
+    if (/^(javascript|vbscript|data|file):/i.test(val)) return null;
+    if (/^[a-zA-Z0-9_-]{6,20}$/.test(val)) return val;
+
+    const candidateUrl = /^(www\.|youtube\.com|m\.youtube\.com|music\.youtube\.com|youtu\.be|youtube-nocookie\.com)/i.test(val)
+      ? `https://${val}`
+      : val;
+    try {
+      const parsed = new URL(candidateUrl);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      const host = parsed.hostname.toLowerCase();
+      const allowedHosts = new Set([
+        'youtube.com', 'www.youtube.com', 'm.youtube.com',
+        'music.youtube.com', 'youtu.be', 'www.youtube-nocookie.com', 'youtube-nocookie.com'
+      ]);
+      if (!allowedHosts.has(host)) return null;
+
+      let vid = '';
+      if (host === 'youtu.be') {
+        vid = parsed.pathname.replace(/^\/+/, '').split('/')[0] || '';
+      } else if (parsed.searchParams && parsed.searchParams.get('v')) {
+        vid = parsed.searchParams.get('v');
+      } else {
+        const pathMatch = parsed.pathname.match(/^\/(?:embed|shorts|live|v)\/([a-zA-Z0-9_-]{6,20})/i);
+        if (pathMatch) vid = pathMatch[1];
+      }
+      return /^[a-zA-Z0-9_-]{6,20}$/.test(vid) ? vid : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function validateYouTubeVideoList(rawIds) {
+    const val = (rawIds || '').trim();
+    if (!val) return null;
+    const parts = val.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+    for (const item of parts) {
+      if (isKfsChannelUrl(item)) continue;
+      if (!extractYouTubeVideoId(item)) {
+        return `Invalid YouTube link or Video ID "${item}". Paste YouTube video links, https://www.youtube.com/@KissanFencingSolutions, or Video IDs separated by commas.`;
+      }
+    }
+    return null;
+  }
+
+  function validateEditorForm(formOrId, customChecks = []) {
+    const form = typeof formOrId === 'string' ? document.getElementById(formOrId) : formOrId;
+    if (!form) return true;
+
+    const controls = form.querySelectorAll ? form.querySelectorAll('input, textarea, select') : [];
+    controls.forEach(ctrl => {
+      if (typeof ctrl.setCustomValidity === 'function') ctrl.setCustomValidity('');
+    });
+
+    let firstErr = null;
+    customChecks.forEach(rule => {
+      if (!rule || !rule.el || typeof rule.check !== 'function') return;
+      const err = rule.check(rule.el.value || '');
+      if (typeof rule.el.setCustomValidity === 'function') {
+        rule.el.setCustomValidity(err || '');
+      }
+      if (err && !firstErr) {
+        firstErr = { el: rule.el, message: err };
+      }
+    });
+
+    if (typeof form.reportValidity === 'function') {
+      const isNativeValid = form.reportValidity();
+      if (!isNativeValid || firstErr) {
+        if (firstErr && firstErr.el && typeof firstErr.el.focus === 'function') {
+          try {
+            firstErr.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstErr.el.focus();
+          } catch (e) {}
+        }
+        showToast(firstErr ? firstErr.message : 'Please fix highlighted required or invalid fields before saving.', false);
+        return false;
+      }
+      return true;
+    }
+
+    // Fallback check when running inside headless test runtimes without form.reportValidity
+    if (firstErr) {
+      showToast(firstErr.message, false);
+      return false;
+    }
+    for (const ctrl of Array.from(controls)) {
+      if (ctrl.required && !(ctrl.value || '').trim()) {
+        showToast('Please fill in all required fields before saving.', false);
+        return false;
+      }
+      if (ctrl.type === 'email' && (ctrl.value || '').trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ctrl.value.trim())) {
+        showToast('Please enter a valid email address.', false);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  document.addEventListener('input', (e) => {
+    if (e.target && typeof e.target.setCustomValidity === 'function') {
+      e.target.setCustomValidity('');
+    }
+    if (e.target && e.target.closest && e.target.closest('form.editor-form') && (e.target.type || '').toLowerCase() !== 'file') {
+      markFormDirty(e.target);
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target && typeof e.target.setCustomValidity === 'function') {
+      e.target.setCustomValidity('');
+    }
+    if (e.target && e.target.closest && e.target.closest('form.editor-form') && (e.target.type || '').toLowerCase() !== 'file') {
+      markFormDirty(e.target);
+    }
+  });
+
   // Shared client-side image compression & upload helper (fits comfortably inside localStorage)
   function compressAndReadImageFile(file, onComplete, maxDim = 900, quality = 0.82) {
-    if (!file || !file.type || !file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (JPG, PNG, or WebP).', false);
-      return;
+    if (!file || !file.type || !ALLOWED_IMAGE_MIMES.has(String(file.type).toLowerCase())) {
+      showToast('Invalid image format. Please select a JPG, PNG, WebP, or GIF image.', false);
+      return false;
+    }
+
+    if (typeof file.size === 'number' && file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      showToast('Image file exceeds the 5 MB maximum upload limit. Please select a smaller image.', false);
+      return false;
     }
 
     const reader = new FileReader();
@@ -85,21 +427,29 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('Failed to read the selected image file.', false);
     };
     reader.readAsDataURL(file);
+    return true;
   }
 
   function updateUploadBoxDisplay(box, srcValue, fallbackSrc) {
     if (!box) return;
     const prev = box.querySelector('.image-upload-preview');
     const status = box.querySelector('.image-upload-status');
-    const defSrc = fallbackSrc || box.getAttribute('data-default-src') || '';
-    const finalSrc = srcValue || defSrc;
+    const defSrc = fallbackSrc !== undefined ? fallbackSrc : (box.getAttribute('data-default-src') || '');
+    const isExplicitlyRemoved = srcValue === '';
+    const finalSrc = isExplicitlyRemoved ? (defSrc || 'assets/images/kfs-logo.png') : (srcValue || defSrc);
 
-    if (prev && finalSrc) {
-      prev.src = finalSrc;
+    if (prev) {
+      if (finalSrc) prev.src = finalSrc;
+      prev.style.opacity = isExplicitlyRemoved ? '0.3' : '1';
     }
     if (status) {
-      if (finalSrc && finalSrc.startsWith('data:image')) {
+      if (isExplicitlyRemoved) {
+        status.textContent = 'Image removed (click Save to apply)';
+      } else if (srcValue && srcValue.startsWith('data:image')) {
         status.textContent = '✓ Custom uploaded photo ready (click Save to apply)';
+      } else if (srcValue && /^https?:\/\//i.test(srcValue)) {
+        const cleanUrlName = srcValue.split('/').pop().split('?')[0] || 'remote image';
+        status.textContent = `Linked image: ${cleanUrlName}`;
       } else {
         const cleanName = (finalSrc || 'default.jpg').split('/').pop().split('?')[0];
         status.textContent = `Default: ${cleanName}`;
@@ -110,10 +460,78 @@ document.addEventListener('DOMContentLoaded', () => {
   function setStaticUploadInput(inputId, srcValue) {
     const inp = document.getElementById(inputId);
     if (!inp) return;
-    inp.value = srcValue || '';
+    inp.value = srcValue !== undefined && srcValue !== null ? String(srcValue) : '';
+    if (inp.value === '') {
+      inp.dataset.removed = 'true';
+    } else {
+      delete inp.dataset.removed;
+    }
     const box = inp.closest('[data-upload-widget]');
     if (box) {
       updateUploadBoxDisplay(box, inp.value);
+    }
+  }
+
+  function wireImageUploadWidget(box, valueInput, opts = {}) {
+    if (!box || !valueInput) return;
+    const defSrc = opts.defaultSrc !== undefined ? opts.defaultSrc : (box.getAttribute('data-default-src') || '');
+    const fileInp = box.querySelector('input[type="file"]');
+    const actionsRow = box.querySelector('.image-upload-actions');
+    const resetBtn = box.querySelector('.btn-reset-photo');
+    let removeBtn = box.querySelector('.btn-remove-photo');
+
+    if (!removeBtn && actionsRow) {
+      removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn-remove-photo';
+      removeBtn.textContent = 'Remove';
+      actionsRow.appendChild(removeBtn);
+    }
+
+    if (fileInp && !fileInp.dataset.wired) {
+      fileInp.dataset.wired = 'true';
+      fileInp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const accepted = compressAndReadImageFile(file, (dataUrl) => {
+          delete valueInput.dataset.removed;
+          valueInput.value = dataUrl;
+          updateUploadBoxDisplay(box, dataUrl, defSrc);
+          markFormDirty(box);
+          if (typeof opts.onChange === 'function') opts.onChange(dataUrl);
+          showToast(opts.uploadToast || `✓ Image "${file.name}" uploaded! Click Save to update live site.`);
+        });
+        if (!accepted) {
+          fileInp.value = '';
+        }
+      });
+    }
+
+    if (resetBtn && !resetBtn.dataset.wired) {
+      resetBtn.dataset.wired = 'true';
+      resetBtn.addEventListener('click', () => {
+        const nextDefault = typeof opts.getDefaultSrc === 'function' ? opts.getDefaultSrc() : defSrc;
+        delete valueInput.dataset.removed;
+        valueInput.value = nextDefault;
+        if (fileInp) fileInp.value = '';
+        updateUploadBoxDisplay(box, nextDefault, nextDefault);
+        markFormDirty(box);
+        if (typeof opts.onChange === 'function') opts.onChange(nextDefault);
+        showToast(opts.resetToast || '↺ Image restored to default. Click Save to apply.');
+      });
+    }
+
+    if (removeBtn && !removeBtn.dataset.wired) {
+      removeBtn.dataset.wired = 'true';
+      removeBtn.addEventListener('click', () => {
+        valueInput.value = '';
+        valueInput.dataset.removed = 'true';
+        if (fileInp) fileInp.value = '';
+        updateUploadBoxDisplay(box, '', defSrc);
+        markFormDirty(box);
+        if (typeof opts.onChange === 'function') opts.onChange('');
+        showToast('✓ Image removed. Click Save to apply.');
+      });
     }
   }
 
@@ -123,39 +541,277 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetId = box.getAttribute('data-target-input');
       const defSrc = box.getAttribute('data-default-src') || '';
       const hiddenInp = targetId ? document.getElementById(targetId) : null;
-      const fileInp = box.querySelector('input[type="file"]');
-      const resetBtn = box.querySelector('.btn-reset-photo');
-
-      if (fileInp && hiddenInp) {
-        fileInp.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          compressAndReadImageFile(file, (dataUrl) => {
-            hiddenInp.value = dataUrl;
-            updateUploadBoxDisplay(box, dataUrl, defSrc);
-            showToast(`✓ Image "${file.name}" uploaded! Click Save to update live site.`);
-          });
-        });
-      }
-
-      if (resetBtn && hiddenInp) {
-        resetBtn.addEventListener('click', () => {
-          hiddenInp.value = defSrc;
-          if (fileInp) fileInp.value = '';
-          updateUploadBoxDisplay(box, defSrc, defSrc);
-          showToast('↺ Image restored to default. Click Save to apply.');
-        });
-      }
+      wireImageUploadWidget(box, hiddenInp, { defaultSrc: defSrc });
     });
   }
 
-  // Sidebar Tab Switching
+  // Sidebar Tab Switching & Single-Section Stepper Navigation
   const navItems = document.querySelectorAll('.nav-section-item');
   const sections = document.querySelectorAll('.editor-section');
   let isDashboardInitialized = false;
+  const activeSectionIndexByPage = new Map();
+  const PAGE_SEQUENCE = ['page-home', 'page-about', 'page-products', 'page-contact', 'page-quotes'];
+  const PAGE_DISPLAY_NAMES = {
+    'page-home': 'Home Page',
+    'page-about': 'About Us Page',
+    'page-products': 'Products Page',
+    'page-contact': 'Contact Us Page',
+    'page-quotes': 'Quote & Leads'
+  };
+
+  function hasPageUnsavedChanges(pageEl) {
+    if (!pageEl || dirtyForms.size === 0) return false;
+    const pageForms = pageEl.querySelectorAll ? pageEl.querySelectorAll('form.editor-form') : [];
+    for (const f of Array.from(pageForms)) {
+      if (f && f.id && dirtyForms.has(f.id)) return true;
+    }
+    return false;
+  }
+
+  function hasBlockUnsavedChanges(blockEl) {
+    if (!blockEl || dirtyForms.size === 0) return false;
+    const blockForms = blockEl.querySelectorAll ? blockEl.querySelectorAll('form.editor-form') : [];
+    for (const f of Array.from(blockForms)) {
+      if (f && f.id && dirtyForms.has(f.id)) return true;
+    }
+    return false;
+  }
+
+  function clearBlockDirtyForms(blockEl) {
+    if (!blockEl || !blockEl.querySelectorAll) return;
+    blockEl.querySelectorAll('form.editor-form').forEach(f => clearFormDirty(f));
+  }
+
+  function triggerBtnClickSafe(btn) {
+    if (!btn) return;
+    if (typeof btn.click === 'function') {
+      btn.click();
+    } else if (typeof btn.dispatchEvent === 'function') {
+      btn.dispatchEvent({ type: 'click', target: btn, preventDefault: () => {} });
+    }
+  }
+
+  function scrollWorkspaceTop() {
+    const dashMainEl = document.querySelector('.dash-main');
+    if (dashMainEl) {
+      if (typeof dashMainEl.scrollTo === 'function') dashMainEl.scrollTo({ top: 0, behavior: 'smooth' });
+      else dashMainEl.scrollTop = 0;
+    }
+    if (window && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function showSectionInPage(pageEl, targetIndexOrHash, opts = {}) {
+    if (!pageEl) return false;
+    const blocks = Array.from(pageEl.querySelectorAll('.home-section-block'));
+    if (blocks.length === 0) return true;
+
+    let targetIdx = 0;
+    if (typeof targetIndexOrHash === 'number' && Number.isFinite(targetIndexOrHash)) {
+      targetIdx = Math.max(0, Math.min(blocks.length - 1, targetIndexOrHash));
+    } else if (typeof targetIndexOrHash === 'string' && targetIndexOrHash) {
+      const cleanId = targetIndexOrHash.replace(/^#/, '');
+      const foundIdx = blocks.findIndex(b => b.id === cleanId);
+      if (foundIdx !== -1) targetIdx = foundIdx;
+    }
+
+    const prevIdx = activeSectionIndexByPage.has(pageEl.id) ? activeSectionIndexByPage.get(pageEl.id) : -1;
+    if (
+      isDashboardInitialized &&
+      opts.checkDirty !== false &&
+      blocks.length > 1 &&
+      prevIdx !== -1 &&
+      prevIdx !== targetIdx &&
+      blocks[prevIdx] &&
+      hasBlockUnsavedChanges(blocks[prevIdx])
+    ) {
+      if (!confirm('You have unsaved changes in this section. Leave this section without saving?')) {
+        return false;
+      }
+      clearBlockDirtyForms(blocks[prevIdx]);
+    }
+
+    blocks.forEach((block, idx) => {
+      if (blocks.length > 1) {
+        block.classList.toggle('stepper-section-hidden', idx !== targetIdx);
+      } else {
+        block.classList.remove('stepper-section-hidden');
+      }
+    });
+
+    activeSectionIndexByPage.set(pageEl.id, targetIdx);
+
+    const activeBlock = blocks[targetIdx];
+    const hashHref = activeBlock ? `#${activeBlock.id}` : '';
+    if (hashHref) {
+      syncActiveSectionHighlight(pageEl, hashHref);
+    }
+
+    // Update top stepper counter & Prev/Next buttons
+    const topNavBar = pageEl.querySelector('.page-top-nav-bar');
+    if (topNavBar && blocks.length > 1) {
+      const counter = topNavBar.querySelector('.stepper-counter');
+      const prevBtn = topNavBar.querySelector('.stepper-prev-btn');
+      const nextBtn = topNavBar.querySelector('.stepper-next-btn');
+      if (counter) counter.textContent = `Step ${targetIdx + 1} of ${blocks.length}`;
+      if (prevBtn) prevBtn.disabled = targetIdx === 0;
+      if (nextBtn) {
+        nextBtn.disabled = targetIdx >= blocks.length - 1;
+        nextBtn.textContent = 'Next Section →';
+      }
+    }
+
+    if (opts.scrollTop !== false && isDashboardInitialized) {
+      scrollWorkspaceTop();
+    }
+    return true;
+  }
+
+  function initPageSteppers() {
+    sections.forEach(pageEl => {
+      const blocks = Array.from(pageEl.querySelectorAll('.home-section-block'));
+      const topNavBar = pageEl.querySelector('.page-top-nav-bar');
+      if (blocks.length <= 1) {
+        blocks.forEach(b => b.classList.remove('stepper-section-hidden'));
+        return;
+      }
+
+      // Add compact Prev / Counter / Next controls in top nav bar
+      if (topNavBar && !topNavBar.querySelector('.stepper-controls')) {
+        const controls = document.createElement('div');
+        controls.className = 'stepper-controls';
+
+        const counter = document.createElement('span');
+        counter.className = 'stepper-counter';
+        counter.textContent = `Step 1 of ${blocks.length}`;
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'stepper-btn stepper-prev-btn';
+        prevBtn.textContent = '← Previous';
+        prevBtn.addEventListener('click', () => {
+          const cur = activeSectionIndexByPage.get(pageEl.id) || 0;
+          if (cur > 0) showSectionInPage(pageEl, cur - 1);
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'stepper-btn stepper-next-btn is-primary';
+        nextBtn.textContent = 'Next Section →';
+        nextBtn.addEventListener('click', () => {
+          const cur = activeSectionIndexByPage.get(pageEl.id) || 0;
+          if (cur < blocks.length - 1) showSectionInPage(pageEl, cur + 1);
+        });
+
+        controls.appendChild(counter);
+        controls.appendChild(prevBtn);
+        controls.appendChild(nextBtn);
+        topNavBar.appendChild(controls);
+      }
+
+      // Inject crisp bottom Previous / Save / Next Section bar inside each section block
+      blocks.forEach((block, idx) => {
+        if (block.querySelector('.section-stepper-footer')) return;
+
+        const footer = document.createElement('div');
+        footer.className = 'section-stepper-footer';
+
+        const leftGroup = document.createElement('div');
+        leftGroup.className = 'stepper-footer-left';
+
+        const statusBadge = document.createElement('span');
+        statusBadge.className = 'stepper-footer-status';
+        statusBadge.textContent = `Section ${idx + 1} of ${blocks.length}`;
+
+        if (idx > 0) {
+          const prevFooterBtn = document.createElement('button');
+          prevFooterBtn.type = 'button';
+          prevFooterBtn.className = 'dash-btn btn-ghost';
+          prevFooterBtn.textContent = '← Previous Section';
+          prevFooterBtn.addEventListener('click', () => {
+            showSectionInPage(pageEl, idx - 1);
+          });
+          leftGroup.appendChild(prevFooterBtn);
+        } else {
+          leftGroup.appendChild(statusBadge);
+        }
+
+        const rightGroup = document.createElement('div');
+        rightGroup.className = 'stepper-footer-right';
+
+        // Convenience Save button synced to this section's existing primary Save button
+        const blockSaveBtn = block.querySelector('.section-header .btn-primary');
+        if (blockSaveBtn) {
+          const saveFooterBtn = document.createElement('button');
+          saveFooterBtn.type = 'button';
+          saveFooterBtn.className = 'dash-btn btn-outline';
+          saveFooterBtn.textContent = 'Save Section';
+          saveFooterBtn.addEventListener('click', () => {
+            triggerBtnClickSafe(blockSaveBtn);
+          });
+          rightGroup.appendChild(saveFooterBtn);
+        }
+
+        if (idx < blocks.length - 1) {
+          const nextFooterBtn = document.createElement('button');
+          nextFooterBtn.type = 'button';
+          nextFooterBtn.className = 'dash-btn btn-primary';
+          nextFooterBtn.textContent = 'Next Section →';
+          nextFooterBtn.addEventListener('click', () => {
+            showSectionInPage(pageEl, idx + 1);
+          });
+          rightGroup.appendChild(nextFooterBtn);
+        } else {
+          const pageOrderIdx = PAGE_SEQUENCE.indexOf(pageEl.id);
+          const nextPageId = pageOrderIdx !== -1 && pageOrderIdx < PAGE_SEQUENCE.length - 1
+            ? PAGE_SEQUENCE[pageOrderIdx + 1]
+            : null;
+          if (nextPageId) {
+            const nextPageBtn = document.createElement('button');
+            nextPageBtn.type = 'button';
+            nextPageBtn.className = 'dash-btn btn-primary';
+            nextPageBtn.textContent = 'Next Page →';
+            nextPageBtn.addEventListener('click', () => {
+              switchTab(nextPageId);
+            });
+            rightGroup.appendChild(nextPageBtn);
+          }
+          const restartBtn = document.createElement('button');
+          restartBtn.type = 'button';
+          restartBtn.className = 'dash-btn btn-ghost';
+          restartBtn.textContent = 'First Section';
+          restartBtn.addEventListener('click', () => {
+            showSectionInPage(pageEl, 0);
+          });
+          rightGroup.appendChild(restartBtn);
+        }
+
+        footer.appendChild(leftGroup);
+        if (idx > 0) {
+          footer.appendChild(statusBadge);
+        }
+        footer.appendChild(rightGroup);
+        block.appendChild(footer);
+      });
+
+      // Default every multi-section page to Section 1 (hidden sibling sections)
+      showSectionInPage(pageEl, 0, { checkDirty: false, scrollTop: false });
+    });
+  }
 
   function switchTab(targetId) {
     if (isDashboardInitialized) {
+      let currentVisiblePage = null;
+      sections.forEach(sec => {
+        if (sec.style.display !== 'none') currentVisiblePage = sec;
+      });
+      if (currentVisiblePage && currentVisiblePage.id !== targetId && hasPageUnsavedChanges(currentVisiblePage)) {
+        if (!confirm('You have unsaved changes on this page. Switch sections without saving?')) {
+          return false;
+        }
+        currentVisiblePage.querySelectorAll('form.editor-form').forEach(f => clearFormDirty(f));
+      }
       if (typeof collectCurrentTeamInputs === 'function') {
         collectCurrentTeamInputs();
       }
@@ -172,54 +828,33 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    let activePageEl = null;
     sections.forEach(sec => {
       if (sec.id === targetId) {
         sec.style.display = 'flex';
+        activePageEl = sec;
       } else {
         sec.style.display = 'none';
       }
     });
 
-    if (typeof populateSidebarSections === 'function') {
-      populateSidebarSections(targetId);
+    if (activePageEl) {
+      const savedIdx = activeSectionIndexByPage.has(targetId) ? activeSectionIndexByPage.get(targetId) : 0;
+      showSectionInPage(activePageEl, savedIdx, { checkDirty: false, scrollTop: false });
     }
 
     if (isDashboardInitialized) {
+      if (targetId === 'page-quotes' && typeof loadQuoteLeads === 'function') {
+        loadQuoteLeads();
+      }
       if (typeof renderTeamCards === 'function') {
         renderTeamCards();
       }
       if (typeof renderAboutOfferCards === 'function') {
         renderAboutOfferCards();
       }
-      if (window && typeof window.scrollTo === 'function') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      scrollWorkspaceTop();
     }
-  }
-
-  function populateSidebarSections(pageId) {
-    const jumpList = document.getElementById('sidebarSectionJumpList');
-    const pageEl = pageId ? document.getElementById(pageId) : null;
-    if (!jumpList || !pageEl) return;
-
-    const pills = pageEl.querySelectorAll('.sec-pill');
-    jumpList.innerHTML = '';
-    pills.forEach(pill => {
-      const href = pill.getAttribute('href');
-      const link = document.createElement('a');
-      link.href = href || '#';
-      link.className = 'sidebar-section-link' + (pill.classList.contains('active') ? ' active' : '');
-      link.textContent = pill.textContent;
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const targetEl = href ? document.querySelector(href) : null;
-        if (targetEl) {
-          syncActiveSectionHighlight(pageEl, href);
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-      jumpList.appendChild(link);
-    });
   }
 
   function syncActiveSectionHighlight(pageEl, hashHref) {
@@ -228,28 +863,9 @@ document.addEventListener('DOMContentLoaded', () => {
         p.classList.toggle('active', p.getAttribute('href') === hashHref);
       });
     }
-    const jumpList = document.getElementById('sidebarSectionJumpList');
-    if (jumpList) {
-      jumpList.querySelectorAll('.sidebar-section-link').forEach(l => {
-        l.classList.toggle('active', l.getAttribute('href') === hashHref);
-      });
-    }
   }
 
-  // Add compact "↑ Top" button cleanly to every sticky section jump bar
-  document.querySelectorAll('.page-top-nav-bar').forEach(bar => {
-    const topBtn = document.createElement('button');
-    topBtn.type = 'button';
-    topBtn.className = 'sec-pill-top';
-    topBtn.textContent = '↑ Top';
-    topBtn.title = 'Scroll back to top of page';
-    topBtn.addEventListener('click', () => {
-      if (window && typeof window.scrollTo === 'function') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
-    bar.appendChild(topBtn);
-  });
+  initPageSteppers();
 
   navItems.forEach(item => {
     item.addEventListener('click', () => {
@@ -266,42 +882,18 @@ document.addEventListener('DOMContentLoaded', () => {
     switchTab(navItems[0].getAttribute('data-target'));
   }
 
-  // Quick-Jump Section Pills Smooth Scrolling & Active State (scoped per page)
+  // Step Pills Click Handler (shows 1 active section at a time)
   const secPills = document.querySelectorAll('.sec-pill');
   secPills.forEach(pill => {
     pill.addEventListener('click', (e) => {
       e.preventDefault();
       const targetHash = pill.getAttribute('href');
-      const targetEl = document.querySelector(targetHash);
-      if (targetEl) {
-        const parentPage = pill.closest('.editor-section');
-        syncActiveSectionHighlight(parentPage, targetHash);
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const parentPage = pill.closest('.editor-section');
+      if (parentPage && targetHash) {
+        showSectionInPage(parentPage, targetHash);
       }
     });
   });
-
-  // Auto-highlight the active quick-jump pill & sidebar link on scroll (scoped per page)
-  if ('IntersectionObserver' in window) {
-    const sectionBlocks = document.querySelectorAll('.home-section-block');
-    const pillObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          const parentPage = entry.target.closest('.editor-section');
-          if (parentPage && parentPage.style.display !== 'none') {
-            syncActiveSectionHighlight(parentPage, `#${id}`);
-          }
-        }
-      });
-    }, {
-      root: null,
-      rootMargin: '-18% 0px -68% 0px',
-      threshold: 0
-    });
-
-    sectionBlocks.forEach(sec => pillObserver.observe(sec));
-  }
 
   // ==========================================================================
   // SECTION 1: HOMEPAGE HERO BANNER
@@ -314,7 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
     primaryLink: 'quote.html',
     secondaryText: 'Explore Products',
     secondaryLink: 'products.html',
-    videoIds: 'hJAe_7YMeRg, gIL5VHYfMAQ, rLYg2Zh5vYA, AmBJi4CBSKg'
+    videoIds: KFS_CHANNEL_VIDEO_IDS.join(', ')
   };
 
   const inputHeroBadge = document.getElementById('hero_badge');
@@ -350,7 +942,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveHeroData() {
+  function saveHeroData(opts = {}) {
+    const valid = validateEditorForm('heroEditorForm', [
+      { el: inputHeroBtn1Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) },
+      { el: inputHeroBtn2Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) },
+      { el: inputHeroVideoIds, check: v => validateYouTubeVideoList(v) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
@@ -369,16 +968,21 @@ document.addEventListener('DOMContentLoaded', () => {
         videoIds: inputHeroVideoIds ? inputHeroVideoIds.value.trim() : defaultHero.videoIds
       };
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Hero Section saved! Changes are immediately live on the Homepage.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('heroEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Hero Section saved! Changes are immediately live on the Homepage.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving hero data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetHeroDefaults() {
-    if (confirm('Reset the Hero Section back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('heroEditorForm', 'Reset the Hero Section back to original website defaults?')) {
       if (inputHeroBadge) inputHeroBadge.value = defaultHero.badge;
       if (inputHeroTitle) inputHeroTitle.value = defaultHero.title;
       if (inputHeroSubtitle) inputHeroSubtitle.value = defaultHero.subtitle;
@@ -388,15 +992,16 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inputHeroBtn2Link) inputHeroBtn2Link.value = defaultHero.secondaryLink;
       if (inputHeroVideoIds) inputHeroVideoIds.value = defaultHero.videoIds;
 
-      saveHeroData();
-      showToast('↺ Hero Section reset to original website defaults.');
+      if (saveHeroData({ skipSuccessToast: true })) {
+        showToast('↺ Hero Section reset to original website defaults.');
+      }
     }
   }
 
   const heroForm = document.getElementById('heroEditorForm');
   if (heroForm) heroForm.addEventListener('submit', (e) => { e.preventDefault(); saveHeroData(); });
   const btnSaveHero = document.getElementById('btnSaveHero');
-  if (btnSaveHero) btnSaveHero.addEventListener('click', saveHeroData);
+  if (btnSaveHero) btnSaveHero.addEventListener('click', () => saveHeroData());
   const btnResetHero = document.getElementById('btnResetHero');
   if (btnResetHero) btnResetHero.addEventListener('click', resetHeroDefaults);
 
@@ -475,7 +1080,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveAboutData() {
+  function saveAboutData(opts = {}) {
+    const valid = validateEditorForm('aboutEditorForm', [
+      { el: inputAboutBtnLink, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
@@ -503,16 +1113,21 @@ document.addEventListener('DOMContentLoaded', () => {
         btnLink: inputAboutBtnLink ? inputAboutBtnLink.value.trim() : defaultAbout.btnLink
       };
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ About Section saved! Changes are immediately live on the Homepage.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('aboutEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ About Section saved! Changes are immediately live on the Homepage.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving about data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetAboutDefaults() {
-    if (confirm('Reset the About Section back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('aboutEditorForm', 'Reset the About Section back to original website defaults?')) {
       if (inputAboutTag) inputAboutTag.value = defaultAbout.tag;
       if (inputAboutTitle) inputAboutTitle.value = defaultAbout.title;
       if (inputAboutTaglineLabel) inputAboutTaglineLabel.value = defaultAbout.taglineLabel;
@@ -531,15 +1146,16 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inputAboutBtnText) inputAboutBtnText.value = defaultAbout.btnText;
       if (inputAboutBtnLink) inputAboutBtnLink.value = defaultAbout.btnLink;
 
-      saveAboutData();
-      showToast('↺ About Section reset to original website defaults.');
+      if (saveAboutData({ skipSuccessToast: true })) {
+        showToast('↺ About Section reset to original website defaults.');
+      }
     }
   }
 
   const aboutForm = document.getElementById('aboutEditorForm');
   if (aboutForm) aboutForm.addEventListener('submit', (e) => { e.preventDefault(); saveAboutData(); });
   const btnSaveAbout = document.getElementById('btnSaveAbout');
-  if (btnSaveAbout) btnSaveAbout.addEventListener('click', saveAboutData);
+  if (btnSaveAbout) btnSaveAbout.addEventListener('click', () => saveAboutData());
   const btnResetAbout = document.getElementById('btnResetAbout');
   if (btnResetAbout) btnResetAbout.addEventListener('click', resetAboutDefaults);
 
@@ -625,7 +1241,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveProcessData() {
+  function saveProcessData(opts = {}) {
+    if (!validateEditorForm('processEditorForm')) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
@@ -651,16 +1269,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       siteData.process = steps;
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ 8-Step Project Pathway saved! Changes are immediately live on the Homepage.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('processEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ 8-Step Project Pathway saved! Changes are immediately live on the Homepage.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving process data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetProcessDefaults() {
-    if (confirm('Reset the 8-Step Project Pathway back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('processEditorForm', 'Reset the 8-Step Project Pathway back to original website defaults?')) {
       if (inputProcessBadge) inputProcessBadge.value = defaultProcess.badge;
       if (inputProcessTitle) inputProcessTitle.value = defaultProcess.title;
       if (inputProcessDesc) inputProcessDesc.value = defaultProcess.desc;
@@ -673,15 +1296,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (descInp) descInp.value = def.desc;
       }
 
-      saveProcessData();
-      showToast('↺ 8-Step Project Pathway reset to original website defaults.');
+      if (saveProcessData({ skipSuccessToast: true })) {
+        showToast('↺ 8-Step Project Pathway reset to original website defaults.');
+      }
     }
   }
 
   const processForm = document.getElementById('processEditorForm');
   if (processForm) processForm.addEventListener('submit', (e) => { e.preventDefault(); saveProcessData(); });
   const btnSaveProcess = document.getElementById('btnSaveProcess');
-  if (btnSaveProcess) btnSaveProcess.addEventListener('click', saveProcessData);
+  if (btnSaveProcess) btnSaveProcess.addEventListener('click', () => saveProcessData());
   const btnResetProcess = document.getElementById('btnResetProcess');
   if (btnResetProcess) btnResetProcess.addEventListener('click', resetProcessDefaults);
 
@@ -809,14 +1433,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tagInp && itemData) tagInp.value = itemData.tag || '';
         if (specInp && itemData) specInp.value = itemData.spec || '';
         if (descInp && itemData) descInp.value = itemData.desc || '';
-        if (imgInp && itemData) imgInp.value = itemData.img || '';
+        if (itemData) {
+          setStaticUploadInput(`prod${i}_img`, itemData.img !== undefined ? itemData.img : defaultHomeProducts[i - 1].img);
+        } else if (imgInp) {
+          imgInp.value = '';
+        }
       }
     } catch (e) {
       console.error('Error loading products data:', e);
     }
   }
 
-  function saveProductsData() {
+  function saveProductsData(opts = {}) {
+    const imgChecks = [];
+    for (let i = 1; i <= 9; i++) {
+      const imgInp = document.getElementById(`prod${i}_img`);
+      if (imgInp) imgChecks.push({ el: imgInp, check: v => validateUrlFieldValue(v, { required: false, mode: 'image' }) });
+    }
+    if (!validateEditorForm('productsEditorForm', imgChecks)) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
@@ -851,16 +1486,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       siteData.homeProducts = prods;
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ 9 Products saved! Changes are immediately live on the Homepage.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('productsEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ 9 Products saved! Changes are immediately live on the Homepage.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving products data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetProductsDefaults() {
-    if (confirm('Reset Products Section back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('productsEditorForm', 'Reset Products Section back to original website defaults?')) {
       if (inputProductsBadge) inputProductsBadge.value = defaultProductsHeader.badge;
       if (inputProductsTitle) inputProductsTitle.value = defaultProductsHeader.title;
       if (inputProductsDesc) inputProductsDesc.value = defaultProductsHeader.desc;
@@ -871,7 +1511,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const tagInp = document.getElementById(`prod${i}_tag`);
         const specInp = document.getElementById(`prod${i}_spec`);
         const descInp = document.getElementById(`prod${i}_desc`);
-        const imgInp = document.getElementById(`prod${i}_img`);
         const def = defaultHomeProducts[i - 1];
 
         if (nameInp) nameInp.value = def.name;
@@ -879,20 +1518,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tagInp) tagInp.value = def.tag;
         if (specInp) specInp.value = def.spec;
         if (descInp) descInp.value = def.desc;
-        if (imgInp) imgInp.value = def.img;
+        setStaticUploadInput(`prod${i}_img`, def.img);
       }
 
-      saveProductsData();
-      showToast('↺ Products Section reset to original website defaults.');
+      if (saveProductsData({ skipSuccessToast: true })) {
+        showToast('↺ Products Section reset to original website defaults.');
+      }
     }
   }
 
   const productsForm = document.getElementById('productsEditorForm');
   if (productsForm) productsForm.addEventListener('submit', (e) => { e.preventDefault(); saveProductsData(); });
   const btnSaveProducts = document.getElementById('btnSaveProducts');
-  if (btnSaveProducts) btnSaveProducts.addEventListener('click', saveProductsData);
+  if (btnSaveProducts) btnSaveProducts.addEventListener('click', () => saveProductsData());
   const btnSaveProductsTop = document.getElementById('btnSaveProductsTop');
-  if (btnSaveProductsTop) btnSaveProductsTop.addEventListener('click', saveProductsData);
+  if (btnSaveProductsTop) btnSaveProductsTop.addEventListener('click', () => saveProductsData());
   const btnResetProducts = document.getElementById('btnResetProducts');
   if (btnResetProducts) btnResetProducts.addEventListener('click', resetProductsDefaults);
 
@@ -973,7 +1613,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (titleInp && vData) titleInp.value = vData.title || '';
         if (catInp && vData) catInp.value = vData.cat || '';
         if (urlInp && vData) urlInp.value = vData.url || '';
-        if (thumbInp && vData) thumbInp.value = vData.thumb || '';
+        if (vData) {
+          setStaticUploadInput(`proj${i}_thumb`, vData.thumb !== undefined ? vData.thumb : defaultVideoProjects[i - 1].thumb);
+        } else if (thumbInp) {
+          thumbInp.value = '';
+        }
       }
 
       // 3 Stats
@@ -990,7 +1634,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveProjectsData() {
+  function saveProjectsData(opts = {}) {
+    const customChecks = [];
+    for (let i = 1; i <= 4; i++) {
+      const urlInp = document.getElementById(`proj${i}_url`);
+      const thumbInp = document.getElementById(`proj${i}_thumb`);
+      if (urlInp) customChecks.push({ el: urlInp, check: v => validateUrlFieldValue(v, { required: true, mode: 'http' }) });
+      if (thumbInp) customChecks.push({ el: thumbInp, check: v => validateUrlFieldValue(v, { required: false, mode: 'image' }) });
+    }
+    if (!validateEditorForm('projectsEditorForm', customChecks)) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
@@ -1034,16 +1687,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       siteData.impactStats = stats;
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Section 5 (Projects & Stats) saved! Changes are immediately live on the Homepage.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('projectsEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Section 5 (Projects & Stats) saved! Changes are immediately live on the Homepage.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving projects data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetProjectsDefaults() {
-    if (confirm('Reset Section 5 (Projects & Stats) back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('projectsEditorForm', 'Reset Section 5 (Projects & Stats) back to original website defaults?')) {
       if (inputProjectsBadge) inputProjectsBadge.value = defaultProjectsHeader.badge;
       if (inputProjectsTitle) inputProjectsTitle.value = defaultProjectsHeader.title;
       if (inputProjectsDesc) inputProjectsDesc.value = defaultProjectsHeader.desc;
@@ -1052,13 +1710,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const titleInp = document.getElementById(`proj${i}_title`);
         const catInp = document.getElementById(`proj${i}_cat`);
         const urlInp = document.getElementById(`proj${i}_url`);
-        const thumbInp = document.getElementById(`proj${i}_thumb`);
         const def = defaultVideoProjects[i - 1];
 
         if (titleInp) titleInp.value = def.title;
         if (catInp) catInp.value = def.cat;
         if (urlInp) urlInp.value = def.url;
-        if (thumbInp) thumbInp.value = def.thumb;
+        setStaticUploadInput(`proj${i}_thumb`, def.thumb);
       }
 
       for (let i = 1; i <= 3; i++) {
@@ -1070,17 +1727,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (labelInp) labelInp.value = def.label;
       }
 
-      saveProjectsData();
-      showToast('↺ Section 5 reset to original website defaults.');
+      if (saveProjectsData({ skipSuccessToast: true })) {
+        showToast('↺ Section 5 reset to original website defaults.');
+      }
     }
   }
 
   const projectsForm = document.getElementById('projectsEditorForm');
   if (projectsForm) projectsForm.addEventListener('submit', (e) => { e.preventDefault(); saveProjectsData(); });
   const btnSaveProjects = document.getElementById('btnSaveProjects');
-  if (btnSaveProjects) btnSaveProjects.addEventListener('click', saveProjectsData);
+  if (btnSaveProjects) btnSaveProjects.addEventListener('click', () => saveProjectsData());
   const btnSaveProjectsTop = document.getElementById('btnSaveProjectsTop');
-  if (btnSaveProjectsTop) btnSaveProjectsTop.addEventListener('click', saveProjectsData);
+  if (btnSaveProjectsTop) btnSaveProjectsTop.addEventListener('click', () => saveProjectsData());
   const btnResetProjects = document.getElementById('btnResetProjects');
   if (btnResetProjects) btnResetProjects.addEventListener('click', resetProjectsDefaults);
 
@@ -1138,7 +1796,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveCtaData() {
+  function saveCtaData(opts = {}) {
+    const valid = validateEditorForm('ctaEditorForm', [
+      { el: inputCtaBtn1Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) },
+      { el: inputCtaBtn2Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
@@ -1159,16 +1823,21 @@ document.addEventListener('DOMContentLoaded', () => {
         btn2Link: inputCtaBtn2Link ? inputCtaBtn2Link.value.trim() : defaultCta.btn2Link
       };
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Section 6 (Banner CTA) saved! Changes are immediately live on the Homepage.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('ctaEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Section 6 (Banner CTA) saved! Changes are immediately live on the Homepage.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving CTA data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetCtaDefaults() {
-    if (confirm('Reset Section 6 (Banner CTA) back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('ctaEditorForm', 'Reset Section 6 (Banner CTA) back to original website defaults?')) {
       if (inputCtaTag) inputCtaTag.value = defaultCta.tag;
       if (inputCtaTitle) inputCtaTitle.value = defaultCta.title;
       if (inputCtaDesc) inputCtaDesc.value = defaultCta.subtitle;
@@ -1180,17 +1849,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inputCtaBtn2Text) inputCtaBtn2Text.value = defaultCta.btn2Text;
       if (inputCtaBtn2Link) inputCtaBtn2Link.value = defaultCta.btn2Link;
 
-      saveCtaData();
-      showToast('↺ Section 6 reset to original website defaults.');
+      if (saveCtaData({ skipSuccessToast: true })) {
+        showToast('↺ Section 6 reset to original website defaults.');
+      }
     }
   }
 
   const ctaForm = document.getElementById('ctaEditorForm');
   if (ctaForm) ctaForm.addEventListener('submit', (e) => { e.preventDefault(); saveCtaData(); });
   const btnSaveCta = document.getElementById('btnSaveCta');
-  if (btnSaveCta) btnSaveCta.addEventListener('click', saveCtaData);
+  if (btnSaveCta) btnSaveCta.addEventListener('click', () => saveCtaData());
   const btnSaveCtaTop = document.getElementById('btnSaveCtaTop');
-  if (btnSaveCtaTop) btnSaveCtaTop.addEventListener('click', saveCtaData);
+  if (btnSaveCtaTop) btnSaveCtaTop.addEventListener('click', () => saveCtaData());
   const btnResetCta = document.getElementById('btnResetCta');
   if (btnResetCta) btnResetCta.addEventListener('click', resetCtaDefaults);
 
@@ -1289,26 +1959,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderTeamCards() {
     const listContainers = [
-      document.getElementById('teamMembersList'),
-      document.getElementById('aboutTeamMembersList')
+      document.getElementById('teamMembersList')
     ].filter(Boolean);
 
     if (listContainers.length === 0) return;
 
     listContainers.forEach(container => {
       container.innerHTML = '';
+      container.dataset.rendered = 'true';
+
+      if (currentTeamMembers.length === 0) {
+        container.innerHTML = `<div class="empty-cms-notice" style="padding: 18px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px;">No team leaders in this list. Click <strong>"Add New Team Leader"</strong> to add one, or click <strong>Save</strong> to publish 0 items.</div>`;
+        return;
+      }
 
       currentTeamMembers.forEach((member, index) => {
         const card = document.createElement('div');
         card.className = 'form-sub-card step-card-item team-member-card';
         card.dataset.index = index;
 
-        const photoSrc = resolveMemberPhoto(member.name, member.img);
+        const isExplicitlyRemoved = member.img === '';
+        const defaultLeaderPhoto = defaultTeamPhotos[(member.name || '').trim().toLowerCase()] || 'assets/images/team/team-kfs.jpg?v=4';
+        const photoSrc = isExplicitlyRemoved ? '' : resolveMemberPhoto(member.name, member.img);
 
         const containerPrefix = container.id || 'team';
         const fileId = `upload_${containerPrefix}_${index}`;
         const isCustomUpload = photoSrc && photoSrc.startsWith('data:image');
-        const photoLabel = isCustomUpload ? '✓ Custom uploaded photo' : `Default: ${photoSrc.split('/').pop().split('?')[0]}`;
+        const photoLabel = isExplicitlyRemoved
+          ? 'Image removed (click Save to apply)'
+          : (isCustomUpload ? '✓ Custom uploaded photo' : `Default: ${photoSrc.split('/').pop().split('?')[0]}`);
 
         card.innerHTML = `
           <div class="step-card-header">
@@ -1333,11 +2012,11 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="form-group">
             <label class="form-label">Leader Photo</label>
-            <div class="image-upload-box">
-              <img src="${escapeHtml(photoSrc)}" alt="Photo preview" class="image-upload-preview member-img-preview" onerror="this.src='assets/images/team/team-kfs.jpg?v=4'">
+            <div class="image-upload-box" data-default-src="${escapeHtml(defaultLeaderPhoto)}">
+              <img src="${escapeHtml(photoSrc || defaultLeaderPhoto)}" alt="Photo preview" class="image-upload-preview member-img-preview" onerror="this.src='assets/images/team/team-kfs.jpg?v=4'">
               <div class="image-upload-meta">
                 <input type="hidden" class="member-img" value="${escapeHtml(photoSrc)}">
-                <input type="file" id="${fileId}" class="image-file-input-hidden member-img-file" accept="image/*">
+                <input type="file" id="${fileId}" class="image-file-input-hidden member-img-file" accept="image/jpeg,image/png,image/webp,image/gif">
                 <div class="image-upload-actions">
                   <label for="${fileId}" class="btn-upload-photo">📁 Upload Photo</label>
                   <button type="button" class="btn-reset-photo member-img-reset">Reset Default</button>
@@ -1348,40 +2027,25 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
 
+        const boxEl = card.querySelector('.image-upload-box');
         const imgInput = card.querySelector('.member-img');
-        const imgPrev = card.querySelector('.member-img-preview');
-        const imgFile = card.querySelector('.member-img-file');
-        const imgReset = card.querySelector('.member-img-reset');
-        const imgStatus = card.querySelector('.member-img-status');
-
-        if (imgFile && imgInput && imgPrev) {
-          imgFile.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            compressAndReadImageFile(file, (dataUrl) => {
-              imgInput.value = dataUrl;
-              imgPrev.src = dataUrl;
-              if (imgStatus) imgStatus.textContent = `✓ Uploaded: ${file.name}`;
-              showToast(`✓ Photo uploaded for "${member.name || 'Leader'}"! Click Save Team Members to apply.`);
-            });
-          });
-        }
-
-        if (imgReset && imgInput && imgPrev) {
-          imgReset.addEventListener('click', () => {
+        if (isExplicitlyRemoved && imgInput) imgInput.dataset.removed = 'true';
+        wireImageUploadWidget(boxEl, imgInput, {
+          defaultSrc: defaultLeaderPhoto,
+          getDefaultSrc: () => {
             const nameInput = card.querySelector('.member-name');
             const nameVal = nameInput ? nameInput.value : member.name;
-            const defaultSrc = defaultTeamPhotos[(nameVal || '').trim().toLowerCase()] || 'assets/images/team/team-kfs.jpg?v=4';
-            imgInput.value = defaultSrc;
-            imgPrev.src = defaultSrc;
-            if (imgFile) imgFile.value = '';
-            if (imgStatus) imgStatus.textContent = `Default: ${defaultSrc.split('/').pop().split('?')[0]}`;
-            showToast('↺ Photo restored to default. Click Save Team Members to apply.');
-          });
-        }
+            return defaultTeamPhotos[(nameVal || '').trim().toLowerCase()] || 'assets/images/team/team-kfs.jpg?v=4';
+          },
+          uploadToast: `✓ Photo uploaded for "${member.name || 'Leader'}"! Click Save Team Members to apply.`,
+          resetToast: '↺ Photo restored to default. Click Save Team Members to apply.'
+        });
+        updateUploadBoxDisplay(boxEl, isExplicitlyRemoved ? '' : photoSrc, defaultLeaderPhoto);
 
         container.appendChild(card);
       });
+
+      applyFormMaxLengthConstraints(container);
 
       const removeBtns = container.querySelectorAll('.btn-remove-member');
       removeBtns.forEach(btn => {
@@ -1396,22 +2060,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function collectCurrentTeamInputs(preferredContainerId) {
     let container = preferredContainerId ? document.getElementById(preferredContainerId) : null;
     if (!container) {
-      const pageAbout = document.getElementById('page-about');
-      const aboutContainer = document.getElementById('aboutTeamMembersList');
-      const homeContainer = document.getElementById('teamMembersList');
-      if (pageAbout && pageAbout.style.display !== 'none' && aboutContainer && aboutContainer.children.length > 0) {
-        container = aboutContainer;
-      } else if (homeContainer && homeContainer.children.length > 0) {
-        container = homeContainer;
-      } else {
-        container = aboutContainer || homeContainer;
-      }
+      container = document.getElementById('teamMembersList');
     }
-    if (!container) return;
+    if (!container || container.dataset.rendered !== 'true') return;
 
     const cards = container.querySelectorAll('.team-member-card');
-    if (cards.length === 0) return;
-
     const updated = [];
     cards.forEach(card => {
       const nameInp = card.querySelector('.member-name');
@@ -1420,24 +2073,28 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = nameInp ? nameInp.value.trim() : '';
       const role = roleInp ? roleInp.value.trim() : '';
       let img = imgInp ? imgInp.value.trim() : '';
-      img = resolveMemberPhoto(name, img);
+      if (imgInp && imgInp.dataset.removed === 'true' && !img) {
+        img = '';
+      } else {
+        img = resolveMemberPhoto(name, img);
+      }
       updated.push({ name, role, img });
     });
-    if (updated.length > 0) currentTeamMembers = updated;
+    currentTeamMembers = updated;
   }
 
-  function addTeamMember(type) {
-    collectCurrentTeamInputs(type === 'about' ? 'aboutTeamMembersList' : 'teamMembersList');
+  function addTeamMember() {
+    collectCurrentTeamInputs('teamMembersList');
     currentTeamMembers.push({
       name: 'New Team Leader',
       role: 'Project Head',
       img: 'assets/images/team/team-kfs.jpg?v=4'
     });
     renderTeamCards();
+    markFormDirty(document.getElementById('teamEditorForm'));
     showToast('+ New Team Leader added! Fill in their name, role & photo, then click Save.');
 
-    const targetId = type === 'about' ? 'aboutTeamMembersList' : 'teamMembersList';
-    const target = document.getElementById(targetId) || document.getElementById('aboutTeamMembersList') || document.getElementById('teamMembersList');
+    const target = document.getElementById('teamMembersList');
     if (target && target.lastElementChild) {
       target.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       const nameInput = target.lastElementChild.querySelector('.member-name');
@@ -1446,11 +2103,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function removeTeamMember(index) {
-    collectCurrentTeamInputs();
+    collectCurrentTeamInputs('teamMembersList');
     const name = currentTeamMembers[index]?.name || 'this member';
     if (confirm(`Remove "${name}" from team leaders?`)) {
       currentTeamMembers.splice(index, 1);
       renderTeamCards();
+      markFormDirty(document.getElementById('teamEditorForm'));
       showToast('✓ Team leader removed. Remember to click "Save Team Members".');
     }
   }
@@ -1465,7 +2123,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const parsed = JSON.parse(raw);
         if (parsed) {
           if (parsed.teamHeader) header = { ...header, ...parsed.teamHeader };
-          if (Array.isArray(parsed.team) && parsed.team.length > 0) {
+          if (Array.isArray(parsed.team)) {
             members = parsed.team.map(m => {
               const photo = resolveMemberPhoto(m.name, m.img);
               return {
@@ -1486,14 +2144,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inTitle) inTitle.value = header.title || '';
       if (inSubtitle) inSubtitle.value = header.subtitle || '';
 
-      // Populate About Page Section 4 inputs
-      const aboutBadge = document.getElementById('about_team_badge');
-      const aboutTitle = document.getElementById('about_team_title');
-      const aboutSubtitle = document.getElementById('about_team_subtitle');
-      if (aboutBadge) aboutBadge.value = header.badge || '';
-      if (aboutTitle) aboutTitle.value = header.title || '';
-      if (aboutSubtitle) aboutSubtitle.value = header.subtitle || '';
-
       currentTeamMembers = members;
       renderTeamCards();
     } catch (e) {
@@ -1501,10 +2151,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveTeamData(source) {
+  function saveTeamData(source, opts = {}) {
+    const formId = 'teamEditorForm';
+    const formEl = document.getElementById(formId);
+    const customChecks = [];
+    if (formEl) {
+      formEl.querySelectorAll('.member-img').forEach(inp => {
+        customChecks.push({ el: inp, check: v => validateUrlFieldValue(v, { required: false, mode: 'image' }) });
+      });
+    }
+    if (!validateEditorForm(formId, customChecks)) return false;
+
     try {
-      const isAbout = source === 'about';
-      collectCurrentTeamInputs(isAbout ? 'aboutTeamMembersList' : 'teamMembersList');
+      collectCurrentTeamInputs('teamMembersList');
 
       const raw = localStorage.getItem('kfs_site_data');
       let siteData = {};
@@ -1512,9 +2171,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try { siteData = JSON.parse(raw) || {}; } catch (e) { siteData = {}; }
       }
 
-      const activeBadge = isAbout ? document.getElementById('about_team_badge') : document.getElementById('team_badge');
-      const activeTitle = isAbout ? document.getElementById('about_team_title') : document.getElementById('team_title');
-      const activeSubtitle = isAbout ? document.getElementById('about_team_subtitle') : document.getElementById('team_subtitle');
+      const activeBadge = document.getElementById('team_badge');
+      const activeTitle = document.getElementById('team_title');
+      const activeSubtitle = document.getElementById('team_subtitle');
 
       siteData.teamHeader = {
         badge: activeBadge ? activeBadge.value.trim() : defaultTeamHeader.badge,
@@ -1524,39 +2183,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
       siteData.team = currentTeamMembers;
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-
-      // Sync the inputs across both pages
-      const allBadges = [document.getElementById('team_badge'), document.getElementById('about_team_badge')];
-      allBadges.forEach(b => { if (b) b.value = siteData.teamHeader.badge; });
-      const allTitles = [document.getElementById('team_title'), document.getElementById('about_team_title')];
-      allTitles.forEach(t => { if (t) t.value = siteData.teamHeader.title; });
-      const allSubs = [document.getElementById('team_subtitle'), document.getElementById('about_team_subtitle')];
-      allSubs.forEach(s => { if (s) s.value = siteData.teamHeader.subtitle; });
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('teamEditorForm');
 
       renderTeamCards();
 
-      const pageMsg = isAbout ? 'About Us Page and Homepage' : 'Homepage and About Us Page';
-      showToast(`✓ ${currentTeamMembers.length} Team Leaders saved! Live sync updated across ${pageMsg}.`);
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast(`✓ ${currentTeamMembers.length} Team Leaders saved! Live sync updated on Homepage.`);
+      }
+      return true;
     } catch (e) {
       console.error('Error saving team data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetTeamDefaults() {
-    if (confirm('Reset Team Members back to original website defaults?')) {
-      const allBadges = [document.getElementById('team_badge'), document.getElementById('about_team_badge')];
-      allBadges.forEach(b => { if (b) b.value = defaultTeamHeader.badge; });
-      const allTitles = [document.getElementById('team_title'), document.getElementById('about_team_title')];
-      allTitles.forEach(t => { if (t) t.value = defaultTeamHeader.title; });
-      const allSubs = [document.getElementById('team_subtitle'), document.getElementById('about_team_subtitle')];
-      allSubs.forEach(s => { if (s) s.value = defaultTeamHeader.subtitle; });
+    if (confirmResetWithDirtyCheck('teamEditorForm', 'Reset Team Members back to original website defaults?')) {
+      const inBadge = document.getElementById('team_badge');
+      const inTitle = document.getElementById('team_title');
+      const inSubtitle = document.getElementById('team_subtitle');
+      if (inBadge) inBadge.value = defaultTeamHeader.badge;
+      if (inTitle) inTitle.value = defaultTeamHeader.title;
+      if (inSubtitle) inSubtitle.value = defaultTeamHeader.subtitle;
 
       currentTeamMembers = defaultTeamMembers.map(m => ({ ...m }));
       renderTeamCards();
-      saveTeamData();
-      showToast('↺ Team members reset to original website defaults.');
+      if (saveTeamData('home', { skipSuccessToast: true })) {
+        showToast('↺ Team members reset to original website defaults.');
+      }
     }
   }
 
@@ -1571,26 +2227,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnResetTeam) btnResetTeam.addEventListener('click', resetTeamDefaults);
 
   const btnAddTeamMember = document.getElementById('btnAddTeamMember');
-  if (btnAddTeamMember) btnAddTeamMember.addEventListener('click', () => addTeamMember('home'));
+  if (btnAddTeamMember) btnAddTeamMember.addEventListener('click', () => addTeamMember());
   const btnAddNewTeamTop = document.getElementById('btnAddNewTeamTop');
-  if (btnAddNewTeamTop) btnAddNewTeamTop.addEventListener('click', () => addTeamMember('home'));
+  if (btnAddNewTeamTop) btnAddNewTeamTop.addEventListener('click', () => addTeamMember());
   const btnAddTeamMemberBottom = document.getElementById('btnAddTeamMemberBottom');
-  if (btnAddTeamMemberBottom) btnAddTeamMemberBottom.addEventListener('click', () => addTeamMember('home'));
-
-  // About Page Section 4 buttons
-  const aboutTeamForm = document.getElementById('aboutTeamEditorForm');
-  if (aboutTeamForm) aboutTeamForm.addEventListener('submit', (e) => { e.preventDefault(); saveTeamData('about'); });
-  const btnSaveAboutTeamTop = document.getElementById('btnSaveAboutTeamTop');
-  if (btnSaveAboutTeamTop) btnSaveAboutTeamTop.addEventListener('click', () => saveTeamData('about'));
-  const btnResetAboutTeam = document.getElementById('btnResetAboutTeam');
-  if (btnResetAboutTeam) btnResetAboutTeam.addEventListener('click', resetTeamDefaults);
-
-  const btnAboutAddNewTeam = document.getElementById('btnAboutAddNewTeam');
-  if (btnAboutAddNewTeam) btnAboutAddNewTeam.addEventListener('click', () => addTeamMember('about'));
-  const btnAboutAddNewTeamTop = document.getElementById('btnAboutAddNewTeamTop');
-  if (btnAboutAddNewTeamTop) btnAboutAddNewTeamTop.addEventListener('click', () => addTeamMember('about'));
-  const btnAboutAddNewTeamBottom = document.getElementById('btnAboutAddNewTeamBottom');
-  if (btnAboutAddNewTeamBottom) btnAboutAddNewTeamBottom.addEventListener('click', () => addTeamMember('about'));
+  if (btnAddTeamMemberBottom) btnAddTeamMemberBottom.addEventListener('click', () => addTeamMember());
 
   // ==========================================================================
   // SECTION 8: CLIENT TESTIMONIALS (DYNAMIC REVIEWS)
@@ -1630,11 +2271,21 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderTestimonialCards() {
     if (!testimonialsContainer) return;
     testimonialsContainer.innerHTML = '';
+    testimonialsContainer.dataset.rendered = 'true';
+
+    if (currentTestimonials.length === 0) {
+      testimonialsContainer.innerHTML = `<div class="empty-cms-notice" style="padding: 18px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px;">No testimonials in this list. Click <strong>"Add New Testimonial"</strong> to add one, or click <strong>Save</strong> to publish 0 items.</div>`;
+      return;
+    }
 
     currentTestimonials.forEach((testi, index) => {
       const card = document.createElement('div');
       card.className = 'form-sub-card step-card-item testimonial-card-item';
       card.dataset.index = index;
+
+      const avatarSrc = testi.avatar !== undefined ? String(testi.avatar) : 'assets/images/testimonials/jasbir-singh.png';
+      const defaultAvatar = (defaultTestimonials[index] && defaultTestimonials[index].avatar) || 'assets/images/testimonials/jasbir-singh.png';
+      const fileId = `testi_avatar_file_${index}`;
 
       card.innerHTML = `
         <div class="step-card-header">
@@ -1659,8 +2310,20 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">Avatar Image URL or Path</label>
-            <input type="text" class="form-input testi-avatar" value="${escapeHtml(testi.avatar || '')}" placeholder="assets/images/testimonials/name.png" required>
+            <label class="form-label">Client Avatar Photo</label>
+            <div class="image-upload-box" data-default-src="${escapeHtml(defaultAvatar)}">
+              <img src="${escapeHtml(avatarSrc || defaultAvatar)}" alt="Avatar preview" class="image-upload-preview avatar-round" onerror="this.src='assets/images/testimonials/jasbir-singh.png'">
+              <div class="image-upload-meta">
+                <input type="hidden" class="testi-avatar" value="${escapeHtml(avatarSrc)}">
+                <input type="file" id="${fileId}" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                <div class="image-upload-actions">
+                  <label for="${fileId}" class="btn-upload-photo">📁 Upload Photo</label>
+                  <button type="button" class="btn-reset-photo">Reset</button>
+                  <button type="button" class="btn-remove-photo">Remove</button>
+                </div>
+                <span class="image-upload-status"></span>
+              </div>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">Rating (Stars)</label>
@@ -1681,8 +2344,15 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
 
+      const boxEl = card.querySelector('.image-upload-box');
+      const avatarInp = card.querySelector('.testi-avatar');
+      wireImageUploadWidget(boxEl, avatarInp, { defaultSrc: defaultAvatar });
+      updateUploadBoxDisplay(boxEl, avatarSrc, defaultAvatar);
+
       testimonialsContainer.appendChild(card);
     });
+
+    applyFormMaxLengthConstraints(testimonialsContainer);
 
     // Wire remove buttons
     const removeBtns = testimonialsContainer.querySelectorAll('.btn-remove-testi');
@@ -1695,7 +2365,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function collectCurrentTestimonialInputs() {
-    if (!testimonialsContainer) return;
+    if (!testimonialsContainer || testimonialsContainer.dataset.rendered !== 'true') return;
     const cards = testimonialsContainer.querySelectorAll('.testimonial-card-item');
     const updated = [];
     cards.forEach(card => {
@@ -1714,7 +2384,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tag: tagInp ? tagInp.value.trim() : ''
       });
     });
-    if (updated.length > 0) currentTestimonials = updated;
+    currentTestimonials = updated;
   }
 
   function addTestimonial() {
@@ -1728,6 +2398,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: 'Excellent Quality • Pan-India Installation'
     });
     renderTestimonialCards();
+    markFormDirty(document.getElementById('testimonialsEditorForm'));
     showToast('+ New Testimonial added! Fill in their details and click Save.');
 
     const lastCard = testimonialsContainer.lastElementChild;
@@ -1744,6 +2415,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (confirm(`Remove testimonial from "${name}"?`)) {
       currentTestimonials.splice(index, 1);
       renderTestimonialCards();
+      markFormDirty(document.getElementById('testimonialsEditorForm'));
       showToast('✓ Testimonial removed. Remember to click "Save Testimonials".');
     }
   }
@@ -1758,7 +2430,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const parsed = JSON.parse(raw);
         if (parsed) {
           if (parsed.testimonialsHeader) header = { ...header, ...parsed.testimonialsHeader };
-          if (Array.isArray(parsed.testimonials) && parsed.testimonials.length > 0) {
+          if (Array.isArray(parsed.testimonials)) {
             list = parsed.testimonials.map(t => ({ ...t }));
           }
         }
@@ -1775,7 +2447,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveTestimonialsData() {
+  function saveTestimonialsData(opts = {}) {
+    const customChecks = [];
+    if (testimonialsContainer) {
+      testimonialsContainer.querySelectorAll('.testi-avatar').forEach(inp => {
+        customChecks.push({ el: inp, check: v => validateUrlFieldValue(v, { required: false, mode: 'image' }) });
+      });
+    }
+    if (!validateEditorForm('testimonialsEditorForm', customChecks)) return false;
+
     try {
       collectCurrentTestimonialInputs();
       const raw = localStorage.getItem('kfs_site_data');
@@ -1792,33 +2472,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
       siteData.testimonials = currentTestimonials;
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast(`✓ ${currentTestimonials.length} Testimonials saved! Changes are immediately live on the Homepage.`);
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('testimonialsEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast(`✓ ${currentTestimonials.length} Testimonials saved! Changes are immediately live on the Homepage.`);
+      }
+      return true;
     } catch (e) {
       console.error('Error saving testimonials data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetTestimonialsDefaults() {
-    if (confirm('Reset Section 8 (Testimonials) back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('testimonialsEditorForm', 'Reset Section 8 (Testimonials) back to original website defaults?')) {
       if (inputTestiBadge) inputTestiBadge.value = defaultTestimonialsHeader.badge;
       if (inputTestiTitle) inputTestiTitle.value = defaultTestimonialsHeader.title;
       if (inputTestiDesc) inputTestiDesc.value = defaultTestimonialsHeader.desc;
 
       currentTestimonials = defaultTestimonials.map(t => ({ ...t }));
       renderTestimonialCards();
-      saveTestimonialsData();
-      showToast('↺ Section 8 reset to original website defaults.');
+      if (saveTestimonialsData({ skipSuccessToast: true })) {
+        showToast('↺ Section 8 reset to original website defaults.');
+      }
     }
   }
 
   const testiForm = document.getElementById('testimonialsEditorForm');
   if (testiForm) testiForm.addEventListener('submit', (e) => { e.preventDefault(); saveTestimonialsData(); });
   const btnSaveTestimonials = document.getElementById('btnSaveTestimonials');
-  if (btnSaveTestimonials) btnSaveTestimonials.addEventListener('click', saveTestimonialsData);
+  if (btnSaveTestimonials) btnSaveTestimonials.addEventListener('click', () => saveTestimonialsData());
   const btnSaveTestimonialsTop = document.getElementById('btnSaveTestimonialsTop');
-  if (btnSaveTestimonialsTop) btnSaveTestimonialsTop.addEventListener('click', saveTestimonialsData);
+  if (btnSaveTestimonialsTop) btnSaveTestimonialsTop.addEventListener('click', () => saveTestimonialsData());
   const btnResetTestimonials = document.getElementById('btnResetTestimonials');
   if (btnResetTestimonials) btnResetTestimonials.addEventListener('click', resetTestimonialsDefaults);
 
@@ -1869,11 +2555,21 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderArticleCards() {
     if (!articlesContainer) return;
     articlesContainer.innerHTML = '';
+    articlesContainer.dataset.rendered = 'true';
+
+    if (currentArticles.length === 0) {
+      articlesContainer.innerHTML = `<div class="empty-cms-notice" style="padding: 18px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px;">No news articles in this list. Click <strong>"Add New Article"</strong> to add one, or click <strong>Save</strong> to publish 0 items.</div>`;
+      return;
+    }
 
     currentArticles.forEach((art, index) => {
       const card = document.createElement('div');
       card.className = 'form-sub-card step-card-item article-card-item';
       card.dataset.index = index;
+
+      const artImgSrc = art.img !== undefined ? String(art.img) : 'assets/images/news/animal-menace.jpg?v=5';
+      const defaultArtImg = (defaultArticles[index] && defaultArticles[index].img) || 'assets/images/news/animal-menace.jpg?v=5';
+      const artFileId = `art_img_file_${index}`;
 
       card.innerHTML = `
         <div class="step-card-header">
@@ -1916,8 +2612,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">Photo Image URL or Local Path</label>
-            <input type="text" class="form-input art-img" value="${escapeHtml(art.img || '')}" placeholder="assets/images/news/photo.jpg or https://..." required>
+            <label class="form-label">Article Cover Image</label>
+            <div class="image-upload-box" data-default-src="${escapeHtml(defaultArtImg)}">
+              <img src="${escapeHtml(artImgSrc || defaultArtImg)}" alt="Article photo preview" class="image-upload-preview" onerror="this.src='assets/images/news/animal-menace.jpg?v=5'">
+              <div class="image-upload-meta">
+                <input type="hidden" class="art-img" value="${escapeHtml(artImgSrc)}">
+                <input type="file" id="${artFileId}" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                <div class="image-upload-actions">
+                  <label for="${artFileId}" class="btn-upload-photo">📁 Upload Image</label>
+                  <button type="button" class="btn-reset-photo">Reset</button>
+                  <button type="button" class="btn-remove-photo">Remove</button>
+                </div>
+                <span class="image-upload-status"></span>
+              </div>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">Source Credit</label>
@@ -1962,8 +2670,15 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
 
+      const boxEl = card.querySelector('.image-upload-box');
+      const artImgInp = card.querySelector('.art-img');
+      wireImageUploadWidget(boxEl, artImgInp, { defaultSrc: defaultArtImg });
+      updateUploadBoxDisplay(boxEl, artImgSrc, defaultArtImg);
+
       articlesContainer.appendChild(card);
     });
+
+    applyFormMaxLengthConstraints(articlesContainer);
 
     // Wire remove buttons
     const removeBtns = articlesContainer.querySelectorAll('.btn-remove-article');
@@ -1976,7 +2691,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function collectCurrentArticleInputs() {
-    if (!articlesContainer) return;
+    if (!articlesContainer || articlesContainer.dataset.rendered !== 'true') return;
     const cards = articlesContainer.querySelectorAll('.article-card-item');
     const updated = [];
     cards.forEach(card => {
@@ -1998,7 +2713,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnLink: card.querySelector('.art-btn-link')?.value.trim() || ''
       });
     });
-    if (updated.length > 0) currentArticles = updated;
+    currentArticles = updated;
   }
 
   function addArticle() {
@@ -2022,6 +2737,7 @@ document.addEventListener('DOMContentLoaded', () => {
       source: 'Source: kisaansolutions.in'
     });
     renderArticleCards();
+    markFormDirty(document.getElementById('articlesEditorForm'));
     showToast('+ New Article added! Fill in their details and click Save.');
 
     const lastCard = articlesContainer.lastElementChild;
@@ -2038,6 +2754,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (confirm(`Remove article: "${title}"?`)) {
       currentArticles.splice(index, 1);
       renderArticleCards();
+      markFormDirty(document.getElementById('articlesEditorForm'));
       showToast('✓ Article removed. Remember to click "Save Articles".');
     }
   }
@@ -2052,7 +2769,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const parsed = JSON.parse(raw);
         if (parsed) {
           if (parsed.articlesHeader) header = { ...header, ...parsed.articlesHeader };
-          if (Array.isArray(parsed.articlesList) && parsed.articlesList.length > 0) {
+          if (Array.isArray(parsed.articlesList)) {
             list = parsed.articlesList.map(a => ({ ...a }));
           } else if (parsed.articles && !Array.isArray(parsed.articles)) {
             list = [{ ...defaultArticles[0], ...parsed.articles }];
@@ -2071,7 +2788,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveArticlesData() {
+  function saveArticlesData(opts = {}) {
+    const customChecks = [];
+    if (articlesContainer) {
+      articlesContainer.querySelectorAll('.art-img').forEach(inp => {
+        customChecks.push({ el: inp, check: v => validateUrlFieldValue(v, { required: false, mode: 'image' }) });
+      });
+      articlesContainer.querySelectorAll('.art-btn-link').forEach(inp => {
+        customChecks.push({ el: inp, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) });
+      });
+    }
+    if (!validateEditorForm('articlesEditorForm', customChecks)) return false;
+
     try {
       collectCurrentArticleInputs();
       const raw = localStorage.getItem('kfs_site_data');
@@ -2092,35 +2820,43 @@ document.addEventListener('DOMContentLoaded', () => {
           title: currentArticles[0].title,
           excerpt: currentArticles[0].excerpt
         };
+      } else {
+        delete siteData.articles;
       }
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast(`✓ ${currentArticles.length} Article(s) saved! Changes are immediately live on the Homepage.`);
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('articlesEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast(`✓ ${currentArticles.length} Article(s) saved! Changes are immediately live on the Homepage.`);
+      }
+      return true;
     } catch (e) {
       console.error('Error saving articles data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetArticlesDefaults() {
-    if (confirm('Reset Section 9 (Articles) back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('articlesEditorForm', 'Reset Section 9 (Articles) back to original website defaults?')) {
       if (inputArticlesBadge) inputArticlesBadge.value = defaultArticlesHeader.badge;
       if (inputArticlesTitle) inputArticlesTitle.value = defaultArticlesHeader.title;
       if (inputArticlesSubtitle) inputArticlesSubtitle.value = defaultArticlesHeader.subtitle;
 
       currentArticles = defaultArticles.map(a => ({ ...a }));
       renderArticleCards();
-      saveArticlesData();
-      showToast('↺ Section 9 reset to original website defaults.');
+      if (saveArticlesData({ skipSuccessToast: true })) {
+        showToast('↺ Section 9 reset to original website defaults.');
+      }
     }
   }
 
   const artForm = document.getElementById('articlesEditorForm');
   if (artForm) artForm.addEventListener('submit', (e) => { e.preventDefault(); saveArticlesData(); });
   const btnSaveArticles = document.getElementById('btnSaveArticles');
-  if (btnSaveArticles) btnSaveArticles.addEventListener('click', saveArticlesData);
+  if (btnSaveArticles) btnSaveArticles.addEventListener('click', () => saveArticlesData());
   const btnSaveArticlesTop = document.getElementById('btnSaveArticlesTop');
-  if (btnSaveArticlesTop) btnSaveArticlesTop.addEventListener('click', saveArticlesData);
+  if (btnSaveArticlesTop) btnSaveArticlesTop.addEventListener('click', () => saveArticlesData());
   const btnResetArticles = document.getElementById('btnResetArticles');
   if (btnResetArticles) btnResetArticles.addEventListener('click', resetArticlesDefaults);
 
@@ -2218,18 +2954,29 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpAboutBtn1Text) inpAboutBtn1Text.value = ap.btn1Text || '';
       if (inpAboutBtn2Text) inpAboutBtn2Text.value = ap.btn2Text || '';
       if (inpAboutPhoneText) inpAboutPhoneText.value = ap.phone || '';
-      setStaticUploadInput('about_img_primary', ap.imgPrimary || defaultAboutPage.imgPrimary);
-      setStaticUploadInput('about_img_secondary', ap.imgSecondary || defaultAboutPage.imgSecondary);
-      setStaticUploadInput('about_founder_img', ap.founderImg || defaultAboutPage.founderImg);
+      setStaticUploadInput('about_img_primary', ap.imgPrimary !== undefined ? ap.imgPrimary : defaultAboutPage.imgPrimary);
+      setStaticUploadInput('about_img_secondary', ap.imgSecondary !== undefined ? ap.imgSecondary : defaultAboutPage.imgSecondary);
+      setStaticUploadInput('about_founder_img', ap.founderImg !== undefined ? ap.founderImg : defaultAboutPage.founderImg);
     } catch (e) {
       console.error('Error loading about page data:', e);
     }
   }
 
-  function saveAboutPageData() {
+  function saveAboutPageData(opts = {}) {
+    const valid = validateEditorForm('aboutPageForm', [
+      { el: inpAboutPhoneText, check: v => validatePhoneFieldValue(v, true) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
+      const readAboutImg = (inp, fallback) => {
+        if (!inp) return fallback;
+        const val = inp.value.trim();
+        if (val) return val;
+        return inp.dataset.removed === 'true' ? '' : fallback;
+      };
 
       siteData.aboutPage = {
         heroTitle: inpAboutHeroTitle ? inpAboutHeroTitle.value.trim() : defaultAboutPage.heroTitle,
@@ -2240,9 +2987,9 @@ document.addEventListener('DOMContentLoaded', () => {
         body: inpAboutBodyText ? inpAboutBodyText.value.trim() : defaultAboutPage.body,
         imgTag1: inpAboutImgTag1 ? inpAboutImgTag1.value.trim() : defaultAboutPage.imgTag1,
         imgTag2: inpAboutImgTag2 ? inpAboutImgTag2.value.trim() : defaultAboutPage.imgTag2,
-        imgPrimary: (inpAboutImgPrimary && inpAboutImgPrimary.value.trim()) ? inpAboutImgPrimary.value.trim() : defaultAboutPage.imgPrimary,
-        imgSecondary: (inpAboutImgSecondary && inpAboutImgSecondary.value.trim()) ? inpAboutImgSecondary.value.trim() : defaultAboutPage.imgSecondary,
-        founderImg: (inpAboutFounderImg && inpAboutFounderImg.value.trim()) ? inpAboutFounderImg.value.trim() : defaultAboutPage.founderImg,
+        imgPrimary: readAboutImg(inpAboutImgPrimary, defaultAboutPage.imgPrimary),
+        imgSecondary: readAboutImg(inpAboutImgSecondary, defaultAboutPage.imgSecondary),
+        founderImg: readAboutImg(inpAboutFounderImg, defaultAboutPage.founderImg),
         trustNum: inpAboutTrustNum ? inpAboutTrustNum.value.trim() : defaultAboutPage.trustNum,
         trustLbl: inpAboutTrustLbl ? inpAboutTrustLbl.value.trim() : defaultAboutPage.trustLbl,
         founderName: inpAboutFounderName ? inpAboutFounderName.value.trim() : defaultAboutPage.founderName,
@@ -2258,16 +3005,21 @@ document.addEventListener('DOMContentLoaded', () => {
         phone: inpAboutPhoneText ? inpAboutPhoneText.value.trim() : defaultAboutPage.phone
       };
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ About Us Page saved! Changes are immediately live on about.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('aboutPageForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ About Us Page saved! Changes are immediately live on about.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving about page data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetAboutPageDefaults() {
-    if (confirm('Reset About Us Page back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('aboutPageForm', 'Reset About Us Page back to original website defaults?')) {
       if (inpAboutHeroTitle) inpAboutHeroTitle.value = defaultAboutPage.heroTitle;
       if (inpAboutHeroSubtitle) inpAboutHeroSubtitle.value = defaultAboutPage.heroSubtitle;
       if (inpAboutSecEyebrow) inpAboutSecEyebrow.value = defaultAboutPage.eyebrow;
@@ -2293,8 +3045,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpAboutBtn2Text) inpAboutBtn2Text.value = defaultAboutPage.btn2Text;
       if (inpAboutPhoneText) inpAboutPhoneText.value = defaultAboutPage.phone;
 
-      saveAboutPageData();
-      showToast('↺ About Us Page reset to original website defaults.');
+      if (saveAboutPageData({ skipSuccessToast: true })) {
+        showToast('↺ About Us Page reset to original website defaults.');
+      }
     }
   }
 
@@ -2302,12 +3055,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (aboutPageForm) aboutPageForm.addEventListener('submit', (e) => { e.preventDefault(); saveAboutPageData(); });
   const btnSaveAboutPageTop = document.getElementById('btnSaveAboutPageTop');
   if (btnSaveAboutPageTop) btnSaveAboutPageTop.addEventListener('click', () => {
-    saveAboutPageData();
-    if (typeof saveMissionVisionData === 'function') saveMissionVisionData();
-    if (typeof saveTestingLabData === 'function') saveTestingLabData();
-    if (typeof saveTeamData === 'function') saveTeamData('about');
-    if (typeof saveAboutOfferData === 'function') saveAboutOfferData();
-    showToast('✓ All 5 sections of About Us Page saved & synced to about.html!');
+    const allSaved =
+      saveAboutPageData({ silent: true }) &&
+      (typeof saveMissionVisionData !== 'function' || saveMissionVisionData({ silent: true })) &&
+      (typeof saveTestingLabData !== 'function' || saveTestingLabData({ silent: true })) &&
+      (typeof saveAboutOfferData !== 'function' || saveAboutOfferData({ silent: true }));
+    if (allSaved) {
+      showToast('✓ All 4 sections of About Us Page saved & synced to about.html!');
+    }
   });
   const btnResetAboutPage = document.getElementById('btnResetAboutPage');
   if (btnResetAboutPage) btnResetAboutPage.addEventListener('click', resetAboutPageDefaults);
@@ -2395,7 +3150,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveMissionVisionData() {
+  function saveMissionVisionData(opts = {}) {
+    if (!validateEditorForm('mvEditorForm')) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -2423,16 +3180,21 @@ document.addEventListener('DOMContentLoaded', () => {
         visionP3Desc: inpMvVisionP3Desc ? inpMvVisionP3Desc.value.trim() : defaultMissionVision.visionP3Desc
       };
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Mission & Vision saved! Changes are immediately live on about.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('mvEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Mission & Vision saved! Changes are immediately live on about.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving mission & vision data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetMissionVisionDefaults() {
-    if (confirm('Reset Mission & Vision back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('mvEditorForm', 'Reset Mission & Vision back to original website defaults?')) {
       if (inpMvBannerTagline) inpMvBannerTagline.value = defaultMissionVision.bannerTagline;
       if (inpMvBannerHeading) inpMvBannerHeading.value = defaultMissionVision.bannerHeading;
       if (inpMvMissionBadge) inpMvMissionBadge.value = defaultMissionVision.missionBadge;
@@ -2454,121 +3216,306 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpMvVisionP3Title) inpMvVisionP3Title.value = defaultMissionVision.visionP3Title;
       if (inpMvVisionP3Desc) inpMvVisionP3Desc.value = defaultMissionVision.visionP3Desc;
 
-      saveMissionVisionData();
-      showToast('↺ Mission & Vision reset to original website defaults.');
+      if (saveMissionVisionData({ skipSuccessToast: true })) {
+        showToast('↺ Mission & Vision reset to original website defaults.');
+      }
     }
   }
 
   const mvForm = document.getElementById('mvEditorForm');
   if (mvForm) mvForm.addEventListener('submit', (e) => { e.preventDefault(); saveMissionVisionData(); });
   const btnSaveMvTop = document.getElementById('btnSaveMvTop');
-  if (btnSaveMvTop) btnSaveMvTop.addEventListener('click', saveMissionVisionData);
+  if (btnSaveMvTop) btnSaveMvTop.addEventListener('click', () => saveMissionVisionData());
   const btnResetMv = document.getElementById('btnResetMv');
   if (btnResetMv) btnResetMv.addEventListener('click', resetMissionVisionDefaults);
 
   // ==========================================================================
   // PAGE 2, SECTION 3: WORLD-CLASS TESTING LABORATORY (about.html)
   // ==========================================================================
+  const defaultTestingLabCards = [
+    {
+      img: 'assets/images/lab/hardness-testing.jpg?v=2',
+      tag: 'Lab Facility 01',
+      caption: 'Hardness Testing at KFS Lab',
+      name: 'Material Hardness Testing:',
+      measure: 'Structural integrity, structural density, and resistance to deformation.',
+      benefit: 'Ensures KFS posts, gates, and couplers do not bend, crack, or warp under heavy tension or physical pressure.',
+      cert: '✓ BIS Standard Verified'
+    },
+    {
+      img: 'assets/images/lab/tensile-testing.jpg?v=2',
+      tag: 'Lab Facility 02',
+      caption: 'Tensile Strenght Testing by UTM at KFS',
+      name: 'Tensile Strength Testing:',
+      measure: 'Ultimate load capacity, breaking points, and wire elasticity',
+      benefit: 'Ensures that our high-tensile wire absorbs impact from heavy cattle or intruders without sagging or snapping.',
+      cert: '✓ Heavy Cattle Impact Certified'
+    },
+    {
+      img: 'assets/images/lab/salt-spray-testing.jpg?v=2',
+      tag: 'Lab Facility 03',
+      caption: 'KFS : Salt Spray Testing Facility',
+      name: 'Accelerated Salt Spray Testing:',
+      measure: 'Long-term corrosion resistance, zinc-coating lifespan, and rust proofing.',
+      benefit: 'Replicates years of harsh monsoons, high coastal humidity, and farm chemical exposure to ensure decades of rust-free life.',
+      cert: '✓ Multi-Decade Anti-Rust Guarantee'
+    }
+  ];
+
   const defaultTestingLab = {
     badge: 'Engineering Trust. Testing Strength.',
     title: 'KFS World-Class <span class="kfs-text-forest">Testing Laboratory</span>',
     subtitle: 'Every coil of high-tensile wire, every galvanized post, and every security clamp undergoes rigorous metallurgical and tensile testing in our in-house lab before dispatch.',
-    c1Tag: 'Lab Facility 01',
-    c1Img: 'assets/images/lab/hardness-testing.jpg?v=2',
-    c1Caption: 'Hardness Testing at KFS Lab',
-    c1Name: 'Material Hardness Testing:',
-    c1Measure: 'Structural integrity, structural density, and resistance to deformation.',
-    c1Benefit: 'Ensures KFS posts, gates, and couplers do not bend, crack, or warp under heavy tension or physical pressure.',
-    c1Cert: '✓ BIS Standard Verified',
-    c2Tag: 'Lab Facility 02',
-    c2Img: 'assets/images/lab/tensile-testing.jpg?v=2',
-    c2Caption: 'Tensile Strenght Testing by UTM at KFS',
-    c2Name: 'Tensile Strength Testing:',
-    c2Measure: 'Ultimate load capacity, breaking points, and wire elasticity',
-    c2Benefit: 'Ensures that our high-tensile wire absorbs impact from heavy cattle or intruders without sagging or snapping.',
-    c2Cert: '✓ Heavy Cattle Impact Certified',
-    c3Tag: 'Lab Facility 03',
-    c3Img: 'assets/images/lab/salt-spray-testing.jpg?v=2',
-    c3Caption: 'KFS : Salt Spray Testing Facility',
-    c3Name: 'Accelerated Salt Spray Testing:',
-    c3Measure: 'Long-term corrosion resistance, zinc-coating lifespan, and rust proofing.',
-    c3Benefit: 'Replicates years of harsh monsoons, high coastal humidity, and farm chemical exposure to ensure decades of rust-free life.',
-    c3Cert: '✓ Multi-Decade Anti-Rust Guarantee',
+    cards: defaultTestingLabCards.map(c => ({ ...c })),
     guarantee: 'Every dispatch includes certified test reports for tensile yield strength and heavy zinc coating consistency.'
   };
+
+  let currentLabCards = [];
 
   const inpLabBadge = document.getElementById('lab_badge');
   const inpLabTitle = document.getElementById('lab_title');
   const inpLabSubtitle = document.getElementById('lab_subtitle');
-  const inpLabC1Tag = document.getElementById('lab_c1_tag');
-  const inpLabC1Caption = document.getElementById('lab_c1_caption');
-  const inpLabC1Name = document.getElementById('lab_c1_name');
-  const inpLabC1Measure = document.getElementById('lab_c1_measure');
-  const inpLabC1Benefit = document.getElementById('lab_c1_benefit');
-  const inpLabC1Cert = document.getElementById('lab_c1_cert');
-  const inpLabC2Tag = document.getElementById('lab_c2_tag');
-  const inpLabC2Caption = document.getElementById('lab_c2_caption');
-  const inpLabC2Name = document.getElementById('lab_c2_name');
-  const inpLabC2Measure = document.getElementById('lab_c2_measure');
-  const inpLabC2Benefit = document.getElementById('lab_c2_benefit');
-  const inpLabC2Cert = document.getElementById('lab_c2_cert');
-  const inpLabC3Tag = document.getElementById('lab_c3_tag');
-  const inpLabC3Caption = document.getElementById('lab_c3_caption');
-  const inpLabC3Name = document.getElementById('lab_c3_name');
-  const inpLabC3Measure = document.getElementById('lab_c3_measure');
-  const inpLabC3Benefit = document.getElementById('lab_c3_benefit');
-  const inpLabC3Cert = document.getElementById('lab_c3_cert');
+  const labCardsContainer = document.getElementById('labCardsList');
   const inpLabGuarantee = document.getElementById('lab_guarantee_text');
-  const inpLabC1Img = document.getElementById('lab_c1_img');
-  const inpLabC2Img = document.getElementById('lab_c2_img');
-  const inpLabC3Img = document.getElementById('lab_c3_img');
+
+  function extractLabCards(lab) {
+    if (lab && Array.isArray(lab.cards)) {
+      return lab.cards.map((c, idx) => ({
+        img: c && c.img !== undefined ? String(c.img) : (defaultTestingLabCards[idx]?.img || 'assets/images/lab/hardness-testing.jpg?v=2'),
+        tag: c && c.tag !== undefined ? String(c.tag) : `Lab Facility ${String(idx + 1).padStart(2, '0')}`,
+        caption: c && c.caption !== undefined ? String(c.caption) : '',
+        name: c && c.name !== undefined ? String(c.name) : '',
+        measure: c && c.measure !== undefined ? String(c.measure) : '',
+        benefit: c && c.benefit !== undefined ? String(c.benefit) : '',
+        cert: c && c.cert !== undefined ? String(c.cert) : ''
+      }));
+    }
+    if (lab && (lab.c1Name !== undefined || lab.c2Name !== undefined || lab.c3Name !== undefined || lab.c1Tag !== undefined)) {
+      return [1, 2, 3].map((n, idx) => {
+        const def = defaultTestingLabCards[idx];
+        const prefix = `c${n}`;
+        return {
+          img: lab[`${prefix}Img`] !== undefined ? String(lab[`${prefix}Img`]) : def.img,
+          tag: lab[`${prefix}Tag`] !== undefined ? String(lab[`${prefix}Tag`]) : def.tag,
+          caption: lab[`${prefix}Caption`] !== undefined ? String(lab[`${prefix}Caption`]) : def.caption,
+          name: lab[`${prefix}Name`] !== undefined ? String(lab[`${prefix}Name`]) : def.name,
+          measure: lab[`${prefix}Measure`] !== undefined ? String(lab[`${prefix}Measure`]) : def.measure,
+          benefit: lab[`${prefix}Benefit`] !== undefined ? String(lab[`${prefix}Benefit`]) : def.benefit,
+          cert: lab[`${prefix}Cert`] !== undefined ? String(lab[`${prefix}Cert`]) : def.cert
+        };
+      });
+    }
+    return defaultTestingLabCards.map(c => ({ ...c }));
+  }
+
+  function renderLabCards() {
+    if (!labCardsContainer) return;
+    labCardsContainer.innerHTML = '';
+    labCardsContainer.dataset.rendered = 'true';
+
+    if (currentLabCards.length === 0) {
+      labCardsContainer.innerHTML = `<div class="empty-cms-notice" style="padding: 18px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px;">No testing lab options in this list. Click <strong>"Add Testing Option"</strong> to add one, or click <strong>Save</strong> to publish 0 items.</div>`;
+      return;
+    }
+
+    currentLabCards.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'step-card-item lab-card-item';
+      card.dataset.index = index;
+
+      const defaultRef = defaultTestingLabCards[index]?.img || 'assets/images/lab/hardness-testing.jpg?v=2';
+      const isExplicitlyRemoved = item.img === '';
+      const imgSrc = isExplicitlyRemoved ? '' : (item.img || defaultRef);
+      const isUploaded = imgSrc && imgSrc.startsWith('data:image');
+      const imgStatus = isExplicitlyRemoved
+        ? 'Image removed (click Save to apply)'
+        : (isUploaded ? '✓ Custom uploaded photo' : `Default: ${imgSrc.split('/').pop().split('?')[0]}`);
+      const fileId = `lab_upload_${index}`;
+      const numLabel = String(index + 1).padStart(2, '0');
+
+      card.innerHTML = `
+        <div class="step-card-header">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="step-badge-pill">Facility ${numLabel}</span>
+            <span class="step-icon-tag">${escapeHtml(item.tag || 'Testing Option')}</span>
+          </div>
+          <button type="button" class="btn-remove-member btn-remove-lab-card" data-index="${index}" title="Remove this testing option">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Remove</span>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Facility ${numLabel} Image</label>
+          <div class="image-upload-box" data-upload-widget data-default-src="${escapeHtml(defaultRef)}">
+            <img src="${escapeHtml(imgSrc || defaultRef)}" alt="Facility ${numLabel} Preview" class="image-upload-preview lab-card-img-preview" onerror="this.src='assets/images/lab/hardness-testing.jpg?v=2'">
+            <div class="image-upload-meta">
+              <input type="hidden" class="lab-card-img" value="${escapeHtml(imgSrc)}">
+              <input type="file" id="${fileId}" class="image-file-input-hidden lab-card-img-file" accept="image/jpeg,image/png,image/webp,image/gif">
+              <div class="image-upload-actions">
+                <label for="${fileId}" class="btn-upload-photo">📁 Upload Image</label>
+                <button type="button" class="btn-reset-photo lab-card-img-reset">Reset</button>
+              </div>
+              <span class="image-upload-status lab-card-img-status">${escapeHtml(imgStatus)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Photo Badge Tag</label>
+            <input type="text" class="form-input lab-card-tag" value="${escapeHtml(item.tag || '')}" placeholder="e.g. Lab Facility ${numLabel}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Photo Caption</label>
+            <input type="text" class="form-input lab-card-caption" value="${escapeHtml(item.caption || '')}" placeholder="e.g. Hardness Testing at KFS Lab" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Test Name</label>
+          <input type="text" class="form-input lab-card-name" value="${escapeHtml(item.name || '')}" placeholder="e.g. Material Hardness Testing:" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">What We Measure</label>
+          <textarea class="form-textarea lab-card-measure" rows="2" placeholder="Describe properties tested in lab" required>${escapeHtml(item.measure || '')}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Why It Matters To You</label>
+          <textarea class="form-textarea lab-card-benefit" rows="2" placeholder="Explain customer benefit" required>${escapeHtml(item.benefit || '')}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Verification Tag</label>
+          <input type="text" class="form-input lab-card-cert" value="${escapeHtml(item.cert || '')}" placeholder="e.g. ✓ BIS Standard Verified" required>
+        </div>
+      `;
+
+      const boxEl = card.querySelector('.image-upload-box');
+      const imgInp = card.querySelector('.lab-card-img');
+      if (isExplicitlyRemoved && imgInp) imgInp.dataset.removed = 'true';
+      wireImageUploadWidget(boxEl, imgInp, {
+        defaultSrc: defaultRef,
+        uploadToast: `✓ Photo uploaded for "${item.name || 'Testing Option'}"! Click Save Testing Lab to apply.`,
+        resetToast: '↺ Facility photo restored to default. Click Save Testing Lab to apply.'
+      });
+      updateUploadBoxDisplay(boxEl, isExplicitlyRemoved ? '' : imgSrc, defaultRef);
+
+      labCardsContainer.appendChild(card);
+    });
+
+    applyFormMaxLengthConstraints(labCardsContainer);
+
+    labCardsContainer.querySelectorAll('.btn-remove-lab-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index, 10);
+        removeLabCard(idx);
+      });
+    });
+  }
+
+  function collectLabCardInputs() {
+    if (!labCardsContainer || labCardsContainer.dataset.rendered !== 'true') return;
+    const cards = labCardsContainer.querySelectorAll('.lab-card-item');
+    const updated = [];
+    cards.forEach((card, idx) => {
+      const imgInp = card.querySelector('.lab-card-img');
+      const tagInp = card.querySelector('.lab-card-tag');
+      const capInp = card.querySelector('.lab-card-caption');
+      const nameInp = card.querySelector('.lab-card-name');
+      const measInp = card.querySelector('.lab-card-measure');
+      const benInp = card.querySelector('.lab-card-benefit');
+      const certInp = card.querySelector('.lab-card-cert');
+      const fallbackImg = defaultTestingLabCards[idx]?.img || 'assets/images/lab/hardness-testing.jpg?v=2';
+      let imgVal = imgInp ? imgInp.value.trim() : fallbackImg;
+      if (imgInp && imgInp.dataset.removed === 'true' && !imgVal) imgVal = '';
+
+      updated.push({
+        img: imgVal,
+        tag: tagInp ? tagInp.value.trim() : '',
+        caption: capInp ? capInp.value.trim() : '',
+        name: nameInp ? nameInp.value.trim() : '',
+        measure: measInp ? measInp.value.trim() : '',
+        benefit: benInp ? benInp.value.trim() : '',
+        cert: certInp ? certInp.value.trim() : ''
+      });
+    });
+    currentLabCards = updated;
+  }
+
+  function addLabCard() {
+    collectLabCardInputs();
+    const nextNum = String(currentLabCards.length + 1).padStart(2, '0');
+    currentLabCards.push({
+      img: 'assets/images/lab/hardness-testing.jpg?v=2',
+      tag: `Lab Facility ${nextNum}`,
+      caption: 'KFS Quality Verification Test',
+      name: 'Zinc Coating Adhesion & Uniformity Test:',
+      measure: 'Coating thickness (GSM), bond uniformity, and surface finish accuracy.',
+      benefit: 'Guarantees consistent corrosion resistance across every meter of fencing wire and structural post.',
+      cert: '✓ ISO 9001 Quality Checked'
+    });
+    renderLabCards();
+    markFormDirty(document.getElementById('labEditorForm'));
+    showToast('New Testing Option added! Fill in the test details & photo, then click Save.');
+
+    if (labCardsContainer && labCardsContainer.lastElementChild) {
+      labCardsContainer.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const nameInp = labCardsContainer.lastElementChild.querySelector('.lab-card-name');
+      if (nameInp) { nameInp.focus(); nameInp.select(); }
+    }
+  }
+
+  function removeLabCard(index) {
+    collectLabCardInputs();
+    const label = currentLabCards[index]?.name || `Facility ${index + 1}`;
+    if (confirm(`Remove "${label}" from Testing Laboratory?`)) {
+      currentLabCards.splice(index, 1);
+      renderLabCards();
+      markFormDirty(document.getElementById('labEditorForm'));
+      showToast('✓ Testing option removed. Remember to click "Save Testing Lab".');
+    }
+  }
 
   function loadTestingLabData() {
     try {
       const raw = localStorage.getItem('kfs_site_data');
-      let lab = { ...defaultTestingLab };
+      let parsedLab = null;
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.testingLab) {
-          lab = { ...lab, ...parsed.testingLab };
+          parsedLab = parsed.testingLab;
         }
       }
+      const lab = parsedLab ? { ...defaultTestingLab, ...parsedLab } : { ...defaultTestingLab };
 
       if (inpLabBadge) inpLabBadge.value = lab.badge || '';
       if (inpLabTitle) inpLabTitle.value = lab.title || '';
       if (inpLabSubtitle) inpLabSubtitle.value = lab.subtitle || '';
-
-      setStaticUploadInput('lab_c1_img', lab.c1Img || defaultTestingLab.c1Img);
-      if (inpLabC1Tag) inpLabC1Tag.value = lab.c1Tag || '';
-      if (inpLabC1Caption) inpLabC1Caption.value = lab.c1Caption || '';
-      if (inpLabC1Name) inpLabC1Name.value = lab.c1Name || '';
-      if (inpLabC1Measure) inpLabC1Measure.value = lab.c1Measure || '';
-      if (inpLabC1Benefit) inpLabC1Benefit.value = lab.c1Benefit || '';
-      if (inpLabC1Cert) inpLabC1Cert.value = lab.c1Cert || '';
-
-      setStaticUploadInput('lab_c2_img', lab.c2Img || defaultTestingLab.c2Img);
-      if (inpLabC2Tag) inpLabC2Tag.value = lab.c2Tag || '';
-      if (inpLabC2Caption) inpLabC2Caption.value = lab.c2Caption || '';
-      if (inpLabC2Name) inpLabC2Name.value = lab.c2Name || '';
-      if (inpLabC2Measure) inpLabC2Measure.value = lab.c2Measure || '';
-      if (inpLabC2Benefit) inpLabC2Benefit.value = lab.c2Benefit || '';
-      if (inpLabC2Cert) inpLabC2Cert.value = lab.c2Cert || '';
-
-      setStaticUploadInput('lab_c3_img', lab.c3Img || defaultTestingLab.c3Img);
-      if (inpLabC3Tag) inpLabC3Tag.value = lab.c3Tag || '';
-      if (inpLabC3Caption) inpLabC3Caption.value = lab.c3Caption || '';
-      if (inpLabC3Name) inpLabC3Name.value = lab.c3Name || '';
-      if (inpLabC3Measure) inpLabC3Measure.value = lab.c3Measure || '';
-      if (inpLabC3Benefit) inpLabC3Benefit.value = lab.c3Benefit || '';
-      if (inpLabC3Cert) inpLabC3Cert.value = lab.c3Cert || '';
-
       if (inpLabGuarantee) inpLabGuarantee.value = lab.guarantee || '';
+
+      currentLabCards = extractLabCards(parsedLab || defaultTestingLab);
+      renderLabCards();
     } catch (e) {
       console.error('Error loading testing lab data:', e);
     }
   }
 
-  function saveTestingLabData() {
+  function saveTestingLabData(opts = {}) {
+    const imgChecks = [];
+    if (labCardsContainer) {
+      labCardsContainer.querySelectorAll('.lab-card-img').forEach(inp => {
+        imgChecks.push({ el: inp, check: v => validateUrlFieldValue(v, { required: false, mode: 'image' }) });
+      });
+    }
+    if (!validateEditorForm('labEditorForm', imgChecks)) return false;
+    collectLabCardInputs();
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -2577,77 +3524,50 @@ document.addEventListener('DOMContentLoaded', () => {
         badge: inpLabBadge ? inpLabBadge.value.trim() : defaultTestingLab.badge,
         title: inpLabTitle ? inpLabTitle.value.trim() : defaultTestingLab.title,
         subtitle: inpLabSubtitle ? inpLabSubtitle.value.trim() : defaultTestingLab.subtitle,
-        c1Img: (inpLabC1Img && inpLabC1Img.value.trim()) ? inpLabC1Img.value.trim() : defaultTestingLab.c1Img,
-        c1Tag: inpLabC1Tag ? inpLabC1Tag.value.trim() : defaultTestingLab.c1Tag,
-        c1Caption: inpLabC1Caption ? inpLabC1Caption.value.trim() : defaultTestingLab.c1Caption,
-        c1Name: inpLabC1Name ? inpLabC1Name.value.trim() : defaultTestingLab.c1Name,
-        c1Measure: inpLabC1Measure ? inpLabC1Measure.value.trim() : defaultTestingLab.c1Measure,
-        c1Benefit: inpLabC1Benefit ? inpLabC1Benefit.value.trim() : defaultTestingLab.c1Benefit,
-        c1Cert: inpLabC1Cert ? inpLabC1Cert.value.trim() : defaultTestingLab.c1Cert,
-        c2Img: (inpLabC2Img && inpLabC2Img.value.trim()) ? inpLabC2Img.value.trim() : defaultTestingLab.c2Img,
-        c2Tag: inpLabC2Tag ? inpLabC2Tag.value.trim() : defaultTestingLab.c2Tag,
-        c2Caption: inpLabC2Caption ? inpLabC2Caption.value.trim() : defaultTestingLab.c2Caption,
-        c2Name: inpLabC2Name ? inpLabC2Name.value.trim() : defaultTestingLab.c2Name,
-        c2Measure: inpLabC2Measure ? inpLabC2Measure.value.trim() : defaultTestingLab.c2Measure,
-        c2Benefit: inpLabC2Benefit ? inpLabC2Benefit.value.trim() : defaultTestingLab.c2Benefit,
-        c2Cert: inpLabC2Cert ? inpLabC2Cert.value.trim() : defaultTestingLab.c2Cert,
-        c3Img: (inpLabC3Img && inpLabC3Img.value.trim()) ? inpLabC3Img.value.trim() : defaultTestingLab.c3Img,
-        c3Tag: inpLabC3Tag ? inpLabC3Tag.value.trim() : defaultTestingLab.c3Tag,
-        c3Caption: inpLabC3Caption ? inpLabC3Caption.value.trim() : defaultTestingLab.c3Caption,
-        c3Name: inpLabC3Name ? inpLabC3Name.value.trim() : defaultTestingLab.c3Name,
-        c3Measure: inpLabC3Measure ? inpLabC3Measure.value.trim() : defaultTestingLab.c3Measure,
-        c3Benefit: inpLabC3Benefit ? inpLabC3Benefit.value.trim() : defaultTestingLab.c3Benefit,
-        c3Cert: inpLabC3Cert ? inpLabC3Cert.value.trim() : defaultTestingLab.c3Cert,
+        cards: currentLabCards.map(c => ({ ...c })),
         guarantee: inpLabGuarantee ? inpLabGuarantee.value.trim() : defaultTestingLab.guarantee
       };
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Testing Laboratory saved! Changes are immediately live on about.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('labEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Testing Laboratory saved! Changes are immediately live on about.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving testing lab data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetTestingLabDefaults() {
-    if (confirm('Reset Testing Laboratory back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('labEditorForm', 'Reset Testing Laboratory back to original website defaults?')) {
       if (inpLabBadge) inpLabBadge.value = defaultTestingLab.badge;
       if (inpLabTitle) inpLabTitle.value = defaultTestingLab.title;
       if (inpLabSubtitle) inpLabSubtitle.value = defaultTestingLab.subtitle;
-      setStaticUploadInput('lab_c1_img', defaultTestingLab.c1Img);
-      if (inpLabC1Tag) inpLabC1Tag.value = defaultTestingLab.c1Tag;
-      if (inpLabC1Caption) inpLabC1Caption.value = defaultTestingLab.c1Caption;
-      if (inpLabC1Name) inpLabC1Name.value = defaultTestingLab.c1Name;
-      if (inpLabC1Measure) inpLabC1Measure.value = defaultTestingLab.c1Measure;
-      if (inpLabC1Benefit) inpLabC1Benefit.value = defaultTestingLab.c1Benefit;
-      if (inpLabC1Cert) inpLabC1Cert.value = defaultTestingLab.c1Cert;
-      setStaticUploadInput('lab_c2_img', defaultTestingLab.c2Img);
-      if (inpLabC2Tag) inpLabC2Tag.value = defaultTestingLab.c2Tag;
-      if (inpLabC2Caption) inpLabC2Caption.value = defaultTestingLab.c2Caption;
-      if (inpLabC2Name) inpLabC2Name.value = defaultTestingLab.c2Name;
-      if (inpLabC2Measure) inpLabC2Measure.value = defaultTestingLab.c2Measure;
-      if (inpLabC2Benefit) inpLabC2Benefit.value = defaultTestingLab.c2Benefit;
-      if (inpLabC2Cert) inpLabC2Cert.value = defaultTestingLab.c2Cert;
-      setStaticUploadInput('lab_c3_img', defaultTestingLab.c3Img);
-      if (inpLabC3Tag) inpLabC3Tag.value = defaultTestingLab.c3Tag;
-      if (inpLabC3Caption) inpLabC3Caption.value = defaultTestingLab.c3Caption;
-      if (inpLabC3Name) inpLabC3Name.value = defaultTestingLab.c3Name;
-      if (inpLabC3Measure) inpLabC3Measure.value = defaultTestingLab.c3Measure;
-      if (inpLabC3Benefit) inpLabC3Benefit.value = defaultTestingLab.c3Benefit;
-      if (inpLabC3Cert) inpLabC3Cert.value = defaultTestingLab.c3Cert;
       if (inpLabGuarantee) inpLabGuarantee.value = defaultTestingLab.guarantee;
+      currentLabCards = defaultTestingLabCards.map(c => ({ ...c }));
+      renderLabCards();
 
-      saveTestingLabData();
-      showToast('↺ Testing Laboratory reset to original website defaults.');
+      if (saveTestingLabData({ skipSuccessToast: true })) {
+        showToast('↺ Testing Laboratory reset to original website defaults.');
+      }
     }
   }
 
   const labForm = document.getElementById('labEditorForm');
   if (labForm) labForm.addEventListener('submit', (e) => { e.preventDefault(); saveTestingLabData(); });
   const btnSaveLabTop = document.getElementById('btnSaveLabTop');
-  if (btnSaveLabTop) btnSaveLabTop.addEventListener('click', saveTestingLabData);
+  if (btnSaveLabTop) btnSaveLabTop.addEventListener('click', () => saveTestingLabData());
   const btnResetLab = document.getElementById('btnResetLab');
   if (btnResetLab) btnResetLab.addEventListener('click', resetTestingLabDefaults);
+  const btnLabAddNewTop = document.getElementById('btnLabAddNewTop');
+  if (btnLabAddNewTop) btnLabAddNewTop.addEventListener('click', addLabCard);
+  const btnLabAddNew = document.getElementById('btnLabAddNew');
+  if (btnLabAddNew) btnLabAddNew.addEventListener('click', addLabCard);
+  const btnLabAddNewBottom = document.getElementById('btnLabAddNewBottom');
+  if (btnLabAddNewBottom) btnLabAddNewBottom.addEventListener('click', addLabCard);
 
   // ==========================================================================
   // ABOUT PAGE SECTION 5: PRODUCTS WE'RE OFFERING (DYNAMIC PRODUCT CARDS)
@@ -2703,6 +3623,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderAboutOfferCards() {
     if (!aboutOfferContainer) return;
     aboutOfferContainer.innerHTML = '';
+    aboutOfferContainer.dataset.rendered = 'true';
+
+    if (currentAboutOfferCards.length === 0) {
+      aboutOfferContainer.innerHTML = `<div class="empty-cms-notice" style="padding: 18px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px;">No product offer cards in this list. Click <strong>"Add New Product Offer"</strong> to add one, or click <strong>Save</strong> to publish 0 items.</div>`;
+      return;
+    }
 
     currentAboutOfferCards.forEach((card, index) => {
       const cardEl = document.createElement('div');
@@ -2771,7 +3697,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function collectAboutOfferInputs() {
-    if (!aboutOfferContainer) return;
+    if (!aboutOfferContainer || aboutOfferContainer.dataset.rendered !== 'true') return;
     const cards = aboutOfferContainer.querySelectorAll('.offer-card-item');
     const updated = [];
     cards.forEach(card => {
@@ -2791,7 +3717,7 @@ document.addEventListener('DOMContentLoaded', () => {
         desc: descInp ? descInp.value.trim() : ''
       });
     });
-    if (updated.length > 0) currentAboutOfferCards = updated;
+    currentAboutOfferCards = updated;
   }
 
   function addAboutOfferCard() {
@@ -2805,6 +3731,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'High-durability perimeter security engineered for farmlands, commercial properties, and industrial boundaries across India.'
     });
     renderAboutOfferCards();
+    markFormDirty(document.getElementById('aboutOfferEditorForm'));
     showToast('+ New Product Offer added! Fill in the specifications and click Save.');
 
     if (aboutOfferContainer && aboutOfferContainer.lastElementChild) {
@@ -2820,6 +3747,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (confirm(`Remove "${title}" from Products We\'re Offering?`)) {
       currentAboutOfferCards.splice(index, 1);
       renderAboutOfferCards();
+      markFormDirty(document.getElementById('aboutOfferEditorForm'));
       showToast('✓ Product offer removed. Remember to click "Save Product Offers".');
     }
   }
@@ -2834,7 +3762,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const parsed = JSON.parse(raw);
         if (parsed) {
           if (parsed.aboutOfferHeader) header = { ...header, ...parsed.aboutOfferHeader };
-          if (Array.isArray(parsed.aboutOfferCards) && parsed.aboutOfferCards.length > 0) {
+          if (Array.isArray(parsed.aboutOfferCards)) {
             cards = parsed.aboutOfferCards.map(c => ({ ...c }));
           }
         }
@@ -2851,7 +3779,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveAboutOfferData() {
+  function saveAboutOfferData(opts = {}) {
+    const customChecks = [];
+    if (aboutOfferContainer) {
+      aboutOfferContainer.querySelectorAll('.offer-link-url').forEach(inp => {
+        customChecks.push({ el: inp, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) });
+      });
+    }
+    if (!validateEditorForm('aboutOfferEditorForm', customChecks)) return false;
+
     try {
       collectAboutOfferInputs();
       const raw = localStorage.getItem('kfs_site_data');
@@ -2865,31 +3801,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
       siteData.aboutOfferCards = currentAboutOfferCards;
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast(`✓ ${currentAboutOfferCards.length} Product Offers saved! Changes are immediately live on about.html.`);
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('aboutOfferEditorForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast(`✓ ${currentAboutOfferCards.length} Product Offers saved! Changes are immediately live on about.html.`);
+      }
+      return true;
     } catch (e) {
       console.error('Error saving about offer data:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetAboutOfferDefaults() {
-    if (confirm('Reset Section 5 (Products We\'re Offering) back to original website defaults?')) {
+    if (confirmResetWithDirtyCheck('aboutOfferEditorForm', 'Reset Section 5 (Products We\'re Offering) back to original website defaults?')) {
       if (inpAboutOfferBadge) inpAboutOfferBadge.value = defaultAboutOfferHeader.badge;
       if (inpAboutOfferTitle) inpAboutOfferTitle.value = defaultAboutOfferHeader.title;
       if (inpAboutOfferSubtitle) inpAboutOfferSubtitle.value = defaultAboutOfferHeader.subtitle;
 
       currentAboutOfferCards = defaultAboutOfferCards.map(c => ({ ...c }));
       renderAboutOfferCards();
-      saveAboutOfferData();
-      showToast('↺ Section 5 reset to original website defaults.');
+      if (saveAboutOfferData({ skipSuccessToast: true })) {
+        showToast('↺ Section 5 reset to original website defaults.');
+      }
     }
   }
 
   const offerForm = document.getElementById('aboutOfferEditorForm');
   if (offerForm) offerForm.addEventListener('submit', (e) => { e.preventDefault(); saveAboutOfferData(); });
   const btnSaveAboutOfferTop = document.getElementById('btnSaveAboutOfferTop');
-  if (btnSaveAboutOfferTop) btnSaveAboutOfferTop.addEventListener('click', saveAboutOfferData);
+  if (btnSaveAboutOfferTop) btnSaveAboutOfferTop.addEventListener('click', () => saveAboutOfferData());
   const btnResetAboutOffer = document.getElementById('btnResetAboutOffer');
   if (btnResetAboutOffer) btnResetAboutOffer.addEventListener('click', resetAboutOfferDefaults);
 
@@ -3134,7 +4076,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveProdPageHeroData() {
+  function saveProdPageHeroData(opts = {}) {
+    if (!validateEditorForm('prodPageHeroForm')) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -3145,29 +4089,41 @@ document.addEventListener('DOMContentLoaded', () => {
         catTitle: inpProdPageCatTitle ? inpProdPageCatTitle.value.trim() : defaultProductsPageHero.catTitle,
         catDesc: inpProdPageCatDesc ? inpProdPageCatDesc.value.trim() : defaultProductsPageHero.catDesc
       };
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Products Hero & Header saved! Live on products.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('prodPageHeroForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Products Hero & Header saved! Live on products.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving products page hero:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetProdPageHeroDefaults() {
-    if (confirm('Reset Products Page Hero & Header back to defaults?')) {
+    if (confirmResetWithDirtyCheck('prodPageHeroForm', 'Reset Products Page Hero & Header back to defaults?')) {
       if (inpProdPageHeroTitle) inpProdPageHeroTitle.value = defaultProductsPageHero.heroTitle;
       if (inpProdPageHeroSubtitle) inpProdPageHeroSubtitle.value = defaultProductsPageHero.heroSubtitle;
       if (inpProdPageCatBadge) inpProdPageCatBadge.value = defaultProductsPageHero.catBadge;
       if (inpProdPageCatTitle) inpProdPageCatTitle.value = defaultProductsPageHero.catTitle;
       if (inpProdPageCatDesc) inpProdPageCatDesc.value = defaultProductsPageHero.catDesc;
-      saveProdPageHeroData();
-      showToast('↺ Products Page Hero & Header reset to defaults.');
+      if (saveProdPageHeroData({ skipSuccessToast: true })) {
+        showToast('↺ Products Page Hero & Header reset to defaults.');
+      }
     }
   }
 
   function renderProdCatalogCards() {
     if (!prodCatalogContainer) return;
     prodCatalogContainer.innerHTML = '';
+    prodCatalogContainer.dataset.rendered = 'true';
+
+    if (currentProductsCatalog.length === 0) {
+      prodCatalogContainer.innerHTML = `<div class="empty-cms-notice" style="padding: 18px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px;">No products in catalog. Click <strong>"Add New Product"</strong> to add one, or click <strong>Save</strong> to publish 0 items.</div>`;
+      return;
+    }
 
     currentProductsCatalog.forEach((item, index) => {
       const card = document.createElement('div');
@@ -3183,10 +4139,13 @@ document.addEventListener('DOMContentLoaded', () => {
       ];
       while (specs.length < 4) specs.push({ lbl: `Spec ${specs.length + 1}:`, val: '' });
 
-      const imgSrc = item.img || 'assets/images/about/weld-mesh-kfs.jpg?v=3';
+      const isExplicitlyRemoved = item.img === '';
+      const imgSrc = isExplicitlyRemoved ? '' : (item.img || 'assets/images/about/weld-mesh-kfs.jpg?v=3');
       const defaultRef = (defaultProductsCatalog[index] && defaultProductsCatalog[index].img) || 'assets/images/about/weld-mesh-kfs.jpg?v=3';
       const isUploaded = imgSrc.startsWith('data:image');
-      const imgStatus = isUploaded ? '✓ Custom uploaded product photo' : `Default: ${imgSrc.split('/').pop().split('?')[0]}`;
+      const imgStatus = isExplicitlyRemoved
+        ? 'Image removed (click Save to apply)'
+        : (isUploaded ? '✓ Custom uploaded product photo' : `Default: ${imgSrc.split('/').pop().split('?')[0]}`);
       const fileId = `prodcat_upload_${index}`;
 
       card.innerHTML = `
@@ -3203,11 +4162,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="form-group">
           <label class="form-label">Product Showcase Photo</label>
-          <div class="image-upload-box">
-            <img src="${escapeHtml(imgSrc)}" alt="Product preview" class="image-upload-preview prodcat-img-preview" onerror="this.src='assets/images/about/weld-mesh-kfs.jpg?v=3'">
+          <div class="image-upload-box" data-default-src="${escapeHtml(defaultRef)}">
+            <img src="${escapeHtml(imgSrc || defaultRef)}" alt="Product preview" class="image-upload-preview prodcat-img-preview" onerror="this.src='assets/images/about/weld-mesh-kfs.jpg?v=3'">
             <div class="image-upload-meta">
               <input type="hidden" class="prodcat-img" value="${escapeHtml(imgSrc)}" data-default-src="${escapeHtml(defaultRef)}">
-              <input type="file" id="${fileId}" class="image-file-input-hidden prodcat-img-file" accept="image/*">
+              <input type="file" id="${fileId}" class="image-file-input-hidden prodcat-img-file" accept="image/jpeg,image/png,image/webp,image/gif">
               <div class="image-upload-actions">
                 <label for="${fileId}" class="btn-upload-photo">📁 Upload Image</label>
                 <button type="button" class="btn-reset-photo prodcat-img-reset">Reset Default</button>
@@ -3279,38 +4238,20 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
 
+      const boxEl = card.querySelector('.image-upload-box');
       const imgInp = card.querySelector('.prodcat-img');
-      const imgPrev = card.querySelector('.prodcat-img-preview');
-      const fileInp = card.querySelector('.prodcat-img-file');
-      const resetBtn = card.querySelector('.prodcat-img-reset');
-      const statusEl = card.querySelector('.prodcat-img-status');
-
-      if (fileInp && imgInp && imgPrev) {
-        fileInp.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          compressAndReadImageFile(file, (dataUrl) => {
-            imgInp.value = dataUrl;
-            imgPrev.src = dataUrl;
-            if (statusEl) statusEl.textContent = `✓ Uploaded: ${file.name}`;
-            showToast(`✓ Photo uploaded for "${item.title || 'Product'}"! Click Save Product Catalog.`);
-          });
-        });
-      }
-
-      if (resetBtn && imgInp && imgPrev) {
-        resetBtn.addEventListener('click', () => {
-          const def = imgInp.getAttribute('data-default-src') || 'assets/images/about/weld-mesh-kfs.jpg?v=3';
-          imgInp.value = def;
-          imgPrev.src = def;
-          if (fileInp) fileInp.value = '';
-          if (statusEl) statusEl.textContent = `Default: ${def.split('/').pop().split('?')[0]}`;
-          showToast('↺ Product photo restored to default. Click Save Product Catalog.');
-        });
-      }
+      if (isExplicitlyRemoved && imgInp) imgInp.dataset.removed = 'true';
+      wireImageUploadWidget(boxEl, imgInp, {
+        defaultSrc: defaultRef,
+        uploadToast: `✓ Photo uploaded for "${item.title || 'Product'}"! Click Save Product Catalog.`,
+        resetToast: '↺ Product photo restored to default. Click Save Product Catalog.'
+      });
+      updateUploadBoxDisplay(boxEl, isExplicitlyRemoved ? '' : imgSrc, defaultRef);
 
       prodCatalogContainer.appendChild(card);
     });
+
+    applyFormMaxLengthConstraints(prodCatalogContainer);
 
     prodCatalogContainer.querySelectorAll('.btn-remove-prodcat').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3321,17 +4262,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function collectProdCatalogInputs() {
-    if (!prodCatalogContainer) return;
+    if (!prodCatalogContainer || prodCatalogContainer.dataset.rendered !== 'true') return;
     const cards = prodCatalogContainer.querySelectorAll('.prodcat-card-item');
-    if (cards.length === 0) return;
 
     const updated = [];
     cards.forEach(card => {
       const checkedCats = [];
       card.querySelectorAll('.prodcat-filter-cb:checked').forEach(cb => checkedCats.push(cb.value));
+      const imgInp = card.querySelector('.prodcat-img');
+      const imgVal = imgInp ? imgInp.value.trim() : '';
+      const resolvedProdImg = imgVal
+        ? imgVal
+        : (imgInp && imgInp.dataset.removed === 'true' ? '' : 'assets/images/about/weld-mesh-kfs.jpg?v=3');
 
       updated.push({
-        img: (card.querySelector('.prodcat-img') && card.querySelector('.prodcat-img').value.trim()) || 'assets/images/about/weld-mesh-kfs.jpg?v=3',
+        img: resolvedProdImg,
         title: card.querySelector('.prodcat-title') ? card.querySelector('.prodcat-title').value.trim() : '',
         catLabel: card.querySelector('.prodcat-catlabel') ? card.querySelector('.prodcat-catlabel').value.trim() : '',
         tag: card.querySelector('.prodcat-tag') ? card.querySelector('.prodcat-tag').value.trim() : '',
@@ -3382,6 +4327,7 @@ document.addEventListener('DOMContentLoaded', () => {
       quoteUrl: 'quote.html'
     });
     renderProdCatalogCards();
+    markFormDirty(document.getElementById('prodPageCatalogForm'));
     showToast('+ New Product added! Upload an image and fill details, then click Save.');
 
     if (prodCatalogContainer && prodCatalogContainer.lastElementChild) {
@@ -3397,6 +4343,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (confirm(`Remove "${title}" from Products Catalog?`)) {
       currentProductsCatalog.splice(index, 1);
       renderProdCatalogCards();
+      markFormDirty(document.getElementById('prodPageCatalogForm'));
       showToast('✓ Product removed. Remember to click "Save Product Catalog".');
     }
   }
@@ -3407,7 +4354,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let list = defaultProductsCatalog.map(p => ({ ...p, categories: [...p.categories], specs: p.specs.map(s => ({ ...s })) }));
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.productsCatalog) && parsed.productsCatalog.length > 0) {
+        if (parsed && Array.isArray(parsed.productsCatalog)) {
           list = parsed.productsCatalog.map(p => ({
             ...p,
             categories: Array.isArray(p.categories) ? [...p.categories] : ['farm'],
@@ -3422,30 +4369,44 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveProdPageCatalogData() {
+  function saveProdPageCatalogData(opts = {}) {
+    const customChecks = [];
+    if (prodCatalogContainer) {
+      prodCatalogContainer.querySelectorAll('.prodcat-quoteurl').forEach(inp => {
+        customChecks.push({ el: inp, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) });
+      });
+    }
+    if (!validateEditorForm('prodPageCatalogForm', customChecks)) return false;
+
     try {
       collectProdCatalogInputs();
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
       siteData.productsCatalog = currentProductsCatalog;
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast(`✓ ${currentProductsCatalog.length} Products saved! Changes are live on products.html.`);
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('prodPageCatalogForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast(`✓ ${currentProductsCatalog.length} Products saved! Changes are live on products.html.`);
+      }
+      return true;
     } catch (e) {
       console.error('Error saving products catalog:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetProdPageCatalogDefaults() {
-    if (confirm('Reset Product Catalog back to original 9 website defaults?')) {
+    if (confirmResetWithDirtyCheck('prodPageCatalogForm', 'Reset Product Catalog back to original 9 website defaults?')) {
       currentProductsCatalog = defaultProductsCatalog.map(p => ({
         ...p,
         categories: [...p.categories],
         specs: p.specs.map(s => ({ ...s }))
       }));
       renderProdCatalogCards();
-      saveProdPageCatalogData();
-      showToast('↺ Product Catalog reset to original 9 defaults.');
+      if (saveProdPageCatalogData({ skipSuccessToast: true })) {
+        showToast('↺ Product Catalog reset to original 9 defaults.');
+      }
     }
   }
 
@@ -3473,7 +4434,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveProdPageStandardsData() {
+  function saveProdPageStandardsData(opts = {}) {
+    if (!validateEditorForm('prodPageStandardsForm')) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -3490,16 +4453,21 @@ document.addEventListener('DOMContentLoaded', () => {
         p4Title: inpProdStd4Title ? inpProdStd4Title.value.trim() : defaultProductsStandards.p4Title,
         p4Desc: inpProdStd4Desc ? inpProdStd4Desc.value.trim() : defaultProductsStandards.p4Desc
       };
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Engineering Quality Standards saved! Live on products.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('prodPageStandardsForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Engineering Quality Standards saved! Live on products.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving products standards:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetProdPageStandardsDefaults() {
-    if (confirm('Reset Quality Standards back to defaults?')) {
+    if (confirmResetWithDirtyCheck('prodPageStandardsForm', 'Reset Quality Standards back to defaults?')) {
       if (inpProdStdBadge) inpProdStdBadge.value = defaultProductsStandards.badge;
       if (inpProdStdTitle) inpProdStdTitle.value = defaultProductsStandards.title;
       if (inpProdStdDesc) inpProdStdDesc.value = defaultProductsStandards.desc;
@@ -3511,8 +4479,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpProdStd3Desc) inpProdStd3Desc.value = defaultProductsStandards.p3Desc;
       if (inpProdStd4Title) inpProdStd4Title.value = defaultProductsStandards.p4Title;
       if (inpProdStd4Desc) inpProdStd4Desc.value = defaultProductsStandards.p4Desc;
-      saveProdPageStandardsData();
-      showToast('↺ Quality Standards reset to defaults.');
+      if (saveProdPageStandardsData({ skipSuccessToast: true })) {
+        showToast('↺ Quality Standards reset to defaults.');
+      }
     }
   }
 
@@ -3536,7 +4505,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveProdPageCtaData() {
+  function saveProdPageCtaData(opts = {}) {
+    const valid = validateEditorForm('prodPageCtaForm', [
+      { el: inpProdCustomBtn1Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) },
+      { el: inpProdCustomBtn2Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -3549,16 +4524,21 @@ document.addEventListener('DOMContentLoaded', () => {
         btn2Text: inpProdCustomBtn2Text ? inpProdCustomBtn2Text.value.trim() : defaultProductsCta.btn2Text,
         btn2Link: inpProdCustomBtn2Link ? inpProdCustomBtn2Link.value.trim() : defaultProductsCta.btn2Link
       };
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Fabrication CTA saved! Live on products.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('prodPageCtaForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Fabrication CTA saved! Live on products.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving products CTA:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetProdPageCtaDefaults() {
-    if (confirm('Reset Custom Fabrication CTA back to defaults?')) {
+    if (confirmResetWithDirtyCheck('prodPageCtaForm', 'Reset Custom Fabrication CTA back to defaults?')) {
       if (inpProdCustomBadge) inpProdCustomBadge.value = defaultProductsCta.badge;
       if (inpProdCustomTitle) inpProdCustomTitle.value = defaultProductsCta.title;
       if (inpProdCustomDesc) inpProdCustomDesc.value = defaultProductsCta.desc;
@@ -3566,8 +4546,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpProdCustomBtn1Link) inpProdCustomBtn1Link.value = defaultProductsCta.btn1Link;
       if (inpProdCustomBtn2Text) inpProdCustomBtn2Text.value = defaultProductsCta.btn2Text;
       if (inpProdCustomBtn2Link) inpProdCustomBtn2Link.value = defaultProductsCta.btn2Link;
-      saveProdPageCtaData();
-      showToast('↺ Custom Fabrication CTA reset to defaults.');
+      if (saveProdPageCtaData({ skipSuccessToast: true })) {
+        showToast('↺ Custom Fabrication CTA reset to defaults.');
+      }
     }
   }
 
@@ -3575,14 +4556,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const prodPageHeroForm = document.getElementById('prodPageHeroForm');
   if (prodPageHeroForm) prodPageHeroForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageHeroData(); });
   const btnSaveProdPageHeroTop = document.getElementById('btnSaveProdPageHeroTop');
-  if (btnSaveProdPageHeroTop) btnSaveProdPageHeroTop.addEventListener('click', saveProdPageHeroData);
+  if (btnSaveProdPageHeroTop) btnSaveProdPageHeroTop.addEventListener('click', () => saveProdPageHeroData());
   const btnResetProdPageHero = document.getElementById('btnResetProdPageHero');
   if (btnResetProdPageHero) btnResetProdPageHero.addEventListener('click', resetProdPageHeroDefaults);
 
   const prodPageCatalogForm = document.getElementById('prodPageCatalogForm');
   if (prodPageCatalogForm) prodPageCatalogForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageCatalogData(); });
   const btnSaveProdPageCatalogTop = document.getElementById('btnSaveProdPageCatalogTop');
-  if (btnSaveProdPageCatalogTop) btnSaveProdPageCatalogTop.addEventListener('click', saveProdPageCatalogData);
+  if (btnSaveProdPageCatalogTop) btnSaveProdPageCatalogTop.addEventListener('click', () => saveProdPageCatalogData());
   const btnResetProdPageCatalog = document.getElementById('btnResetProdPageCatalog');
   if (btnResetProdPageCatalog) btnResetProdPageCatalog.addEventListener('click', resetProdPageCatalogDefaults);
   const btnProdPageAddNew = document.getElementById('btnProdPageAddNew');
@@ -3595,24 +4576,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const prodPageStandardsForm = document.getElementById('prodPageStandardsForm');
   if (prodPageStandardsForm) prodPageStandardsForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageStandardsData(); });
   const btnSaveProdPageStandardsTop = document.getElementById('btnSaveProdPageStandardsTop');
-  if (btnSaveProdPageStandardsTop) btnSaveProdPageStandardsTop.addEventListener('click', saveProdPageStandardsData);
+  if (btnSaveProdPageStandardsTop) btnSaveProdPageStandardsTop.addEventListener('click', () => saveProdPageStandardsData());
   const btnResetProdPageStandards = document.getElementById('btnResetProdPageStandards');
   if (btnResetProdPageStandards) btnResetProdPageStandards.addEventListener('click', resetProdPageStandardsDefaults);
 
   const prodPageCtaForm = document.getElementById('prodPageCtaForm');
   if (prodPageCtaForm) prodPageCtaForm.addEventListener('submit', (e) => { e.preventDefault(); saveProdPageCtaData(); });
   const btnSaveProdPageCtaTop = document.getElementById('btnSaveProdPageCtaTop');
-  if (btnSaveProdPageCtaTop) btnSaveProdPageCtaTop.addEventListener('click', saveProdPageCtaData);
+  if (btnSaveProdPageCtaTop) btnSaveProdPageCtaTop.addEventListener('click', () => saveProdPageCtaData());
   const btnResetProdPageCta = document.getElementById('btnResetProdPageCta');
   if (btnResetProdPageCta) btnResetProdPageCta.addEventListener('click', resetProdPageCtaDefaults);
 
   const btnSaveProductsPageTop = document.getElementById('btnSaveProductsPageTop');
   if (btnSaveProductsPageTop) btnSaveProductsPageTop.addEventListener('click', () => {
-    saveProdPageHeroData();
-    saveProdPageCatalogData();
-    saveProdPageStandardsData();
-    saveProdPageCtaData();
-    showToast('✓ All 4 sections of Products Page saved & synced to products.html!');
+    const allSaved =
+      saveProdPageHeroData({ silent: true }) &&
+      saveProdPageCatalogData({ silent: true }) &&
+      saveProdPageStandardsData({ silent: true }) &&
+      saveProdPageCtaData({ silent: true });
+    if (allSaved) {
+      showToast('✓ All 4 sections of Products Page saved & synced to products.html!');
+    }
   });
 
   // ==========================================================================
@@ -3738,7 +4722,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveContactPageHeroData() {
+  function saveContactPageHeroData(opts = {}) {
+    const valid = validateEditorForm('contactPageHeroForm', [
+      { el: inpCpQc1Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) },
+      { el: inpCpQc2Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) },
+      { el: inpCpQc3Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) },
+      { el: inpCpQc4Link, check: v => validateUrlFieldValue(v, { required: true, mode: 'relative' }) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -3762,16 +4754,21 @@ document.addEventListener('DOMContentLoaded', () => {
         qc4Val: inpCpQc4Val ? inpCpQc4Val.value.trim() : defaultContactPageHero.qc4Val,
         qc4Link: inpCpQc4Link ? inpCpQc4Link.value.trim() : defaultContactPageHero.qc4Link
       };
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Contact Hero & Quick Cards saved! Live on contact.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('contactPageHeroForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Contact Hero & Quick Cards saved! Live on contact.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving contact hero:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetContactPageHeroDefaults() {
-    if (confirm('Reset Contact Page Hero & Quick Cards back to defaults?')) {
+    if (confirmResetWithDirtyCheck('contactPageHeroForm', 'Reset Contact Page Hero & Quick Cards back to defaults?')) {
       if (inpCpHeroTitle) inpCpHeroTitle.value = defaultContactPageHero.heroTitle;
       if (inpCpHeroSubtitle) inpCpHeroSubtitle.value = defaultContactPageHero.heroSubtitle;
       if (inpCpQc1Title) inpCpQc1Title.value = defaultContactPageHero.qc1Title;
@@ -3790,8 +4787,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpCpQc4Desc) inpCpQc4Desc.value = defaultContactPageHero.qc4Desc;
       if (inpCpQc4Val) inpCpQc4Val.value = defaultContactPageHero.qc4Val;
       if (inpCpQc4Link) inpCpQc4Link.value = defaultContactPageHero.qc4Link;
-      saveContactPageHeroData();
-      showToast('↺ Contact Hero & Quick Cards reset to defaults.');
+      if (saveContactPageHeroData({ skipSuccessToast: true })) {
+        showToast('↺ Contact Hero & Quick Cards reset to defaults.');
+      }
     }
   }
 
@@ -3814,7 +4812,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveContactPageMapData() {
+  function saveContactPageMapData(opts = {}) {
+    const valid = validateEditorForm('contactPageMapForm', [
+      { el: inpCpMapEmbed, check: v => validateUrlFieldValue(v, { required: true, mode: 'mapEmbed' }) },
+      { el: inpCpMapOpenUrl, check: v => validateUrlFieldValue(v, { required: true, mode: 'http' }) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -3826,24 +4830,30 @@ document.addEventListener('DOMContentLoaded', () => {
         ratingCount: inpCpMapRatingCount ? inpCpMapRatingCount.value.trim() : defaultContactPageMap.ratingCount,
         openUrl: inpCpMapOpenUrl ? inpCpMapOpenUrl.value.trim() : defaultContactPageMap.openUrl
       };
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Contact Map & Pin settings saved! Live on contact.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('contactPageMapForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Contact Map & Pin settings saved! Live on contact.html.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving contact map:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetContactPageMapDefaults() {
-    if (confirm('Reset Factory Map & Pin back to defaults?')) {
+    if (confirmResetWithDirtyCheck('contactPageMapForm', 'Reset Factory Map & Pin back to defaults?')) {
       if (inpCpMapEmbed) inpCpMapEmbed.value = defaultContactPageMap.embedUrl;
       if (inpCpMapPinTitle) inpCpMapPinTitle.value = defaultContactPageMap.pinTitle;
       if (inpCpMapPinSub) inpCpMapPinSub.value = defaultContactPageMap.pinSub;
       if (inpCpMapRatingVal) inpCpMapRatingVal.value = defaultContactPageMap.ratingVal;
       if (inpCpMapRatingCount) inpCpMapRatingCount.value = defaultContactPageMap.ratingCount;
       if (inpCpMapOpenUrl) inpCpMapOpenUrl.value = defaultContactPageMap.openUrl;
-      saveContactPageMapData();
-      showToast('↺ Factory Map & Pin reset to defaults.');
+      if (saveContactPageMapData({ skipSuccessToast: true })) {
+        showToast('↺ Factory Map & Pin reset to defaults.');
+      }
     }
   }
 
@@ -3873,7 +4883,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function saveContactPageDetailsData() {
+  function saveContactPageDetailsData(opts = {}) {
+    const valid = validateEditorForm('contactPageDetailsForm', [
+      { el: inpCpPhone1, check: v => validatePhoneFieldValue(v, true) },
+      { el: inpCpPhone2, check: v => validatePhoneFieldValue(v, true) },
+      { el: inpCpFb, check: v => validateUrlFieldValue(v, { required: true, mode: 'http' }) },
+      { el: inpCpIg, check: v => validateUrlFieldValue(v, { required: true, mode: 'http' }) },
+      { el: inpCpYt, check: v => validateUrlFieldValue(v, { required: true, mode: 'http' }) },
+      { el: inpCpWa, check: v => validateUrlFieldValue(v, { required: true, mode: 'http' }) }
+    ]);
+    if (!valid) return false;
+
     try {
       const raw = localStorage.getItem('kfs_site_data');
       const siteData = raw ? JSON.parse(raw) : {};
@@ -3894,11 +4914,12 @@ document.addEventListener('DOMContentLoaded', () => {
       };
       siteData.contactPageDetails = details;
 
-      // Sync shared global contact info (phone1, email, whatsapp digits, socials)
+      // Sync shared global contact info (phone1, phone2, email, whatsapp digits, socials)
       const waDigits = (details.wa || '').replace(/[^\d]/g, '');
       siteData.contact = {
         ...(siteData.contact || {}),
         phone1: details.phone1,
+        phone2: details.phone2,
         email: details.email,
         whatsapp: waDigits || '919996825393',
         facebook: details.fb,
@@ -3906,16 +4927,21 @@ document.addEventListener('DOMContentLoaded', () => {
         youtube: details.yt
       };
 
-      localStorage.setItem('kfs_site_data', JSON.stringify(siteData));
-      showToast('✓ Contact Details & Socials saved! Live across contact.html.');
+      if (!writeSiteDataSafe(siteData)) return false;
+      clearFormDirty('contactPageDetailsForm');
+      if (!opts.silent && !opts.skipSuccessToast) {
+        showToast('✓ Contact Details & Socials saved! Primary phone & socials synced across all pages.');
+      }
+      return true;
     } catch (e) {
       console.error('Error saving contact details:', e);
       showToast('Failed to save data. Please check browser storage.', false);
+      return false;
     }
   }
 
   function resetContactPageDetailsDefaults() {
-    if (confirm('Reset Inquiry Box & Office Details back to defaults?')) {
+    if (confirmResetWithDirtyCheck('contactPageDetailsForm', 'Reset Inquiry Box & Office Details back to defaults?')) {
       if (inpCpFormHeading) inpCpFormHeading.value = defaultContactPageDetails.formHeading;
       if (inpCpFormSubtext) inpCpFormSubtext.value = defaultContactPageDetails.formSubtext;
       if (inpCpFormBtnText) inpCpFormBtnText.value = defaultContactPageDetails.formBtnText;
@@ -3929,8 +4955,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inpCpIg) inpCpIg.value = defaultContactPageDetails.ig;
       if (inpCpYt) inpCpYt.value = defaultContactPageDetails.yt;
       if (inpCpWa) inpCpWa.value = defaultContactPageDetails.wa;
-      saveContactPageDetailsData();
-      showToast('↺ Inquiry Box & Office Details reset to defaults.');
+      if (saveContactPageDetailsData({ skipSuccessToast: true })) {
+        showToast('↺ Inquiry Box & Office Details reset to defaults.');
+      }
     }
   }
 
@@ -3983,21 +5010,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactHeroForm = document.getElementById('contactPageHeroForm');
   if (contactHeroForm) contactHeroForm.addEventListener('submit', (e) => { e.preventDefault(); saveContactPageHeroData(); });
   const btnSaveContactHeroTop = document.getElementById('btnSaveContactHeroTop');
-  if (btnSaveContactHeroTop) btnSaveContactHeroTop.addEventListener('click', saveContactPageHeroData);
+  if (btnSaveContactHeroTop) btnSaveContactHeroTop.addEventListener('click', () => saveContactPageHeroData());
   const btnResetContactHero = document.getElementById('btnResetContactHero');
   if (btnResetContactHero) btnResetContactHero.addEventListener('click', resetContactPageHeroDefaults);
 
   const contactMapForm = document.getElementById('contactPageMapForm');
   if (contactMapForm) contactMapForm.addEventListener('submit', (e) => { e.preventDefault(); saveContactPageMapData(); });
   const btnSaveContactMapTop = document.getElementById('btnSaveContactMapTop');
-  if (btnSaveContactMapTop) btnSaveContactMapTop.addEventListener('click', saveContactPageMapData);
+  if (btnSaveContactMapTop) btnSaveContactMapTop.addEventListener('click', () => saveContactPageMapData());
   const btnResetContactMap = document.getElementById('btnResetContactMap');
   if (btnResetContactMap) btnResetContactMap.addEventListener('click', resetContactPageMapDefaults);
 
   const contactDetailsForm = document.getElementById('contactPageDetailsForm');
   if (contactDetailsForm) contactDetailsForm.addEventListener('submit', (e) => { e.preventDefault(); saveContactPageDetailsData(); });
   const btnSaveContactDetailsTop = document.getElementById('btnSaveContactDetailsTop');
-  if (btnSaveContactDetailsTop) btnSaveContactDetailsTop.addEventListener('click', saveContactPageDetailsData);
+  if (btnSaveContactDetailsTop) btnSaveContactDetailsTop.addEventListener('click', () => saveContactPageDetailsData());
   const btnResetContactDetails = document.getElementById('btnResetContactDetails');
   if (btnResetContactDetails) btnResetContactDetails.addEventListener('click', resetContactPageDetailsDefaults);
 
@@ -4014,34 +5041,302 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const btnSaveContactPageTop = document.getElementById('btnSaveContactPageTop');
   if (btnSaveContactPageTop) btnSaveContactPageTop.addEventListener('click', () => {
-    saveContactPageHeroData();
-    saveContactPageMapData();
-    saveContactPageDetailsData();
-    showToast('✓ All Contact Us Page settings saved & synced to contact.html!');
+    const allSaved =
+      saveContactPageHeroData({ silent: true }) &&
+      saveContactPageMapData({ silent: true }) &&
+      saveContactPageDetailsData({ silent: true });
+    if (allSaved) {
+      showToast('✓ All Contact Us Page settings saved & synced to contact.html!');
+    }
   });
+
+  // ==========================================================================
+  // PAGE 5: QUOTE & LEADS MANAGEMENT (kfs_quotes) — Phase 5 Part A
+  // ==========================================================================
+  const quotesSearchInput = document.getElementById('quotesSearchInput');
+  const quotesTypeFilter = document.getElementById('quotesTypeFilter');
+  const quotesProductFilter = document.getElementById('quotesProductFilter');
+  const quotesListContainer = document.getElementById('quotesList');
+  const quotesTotalBadge = document.getElementById('quotesTotalBadge');
+  const quoteDetailsModal = document.getElementById('quoteDetailsModal');
+  const quoteDetailsSubtitle = document.getElementById('quoteDetailsSubtitle');
+  const quoteDetailsBody = document.getElementById('quoteDetailsBody');
+  const btnRefreshQuotes = document.getElementById('btnRefreshQuotes');
+  const btnClearAllQuotes = document.getElementById('btnClearAllQuotes');
+  const btnCloseQuoteDetails = document.getElementById('btnCloseQuoteDetails');
+  const btnCloseQuoteDetailsFooter = document.getElementById('btnCloseQuoteDetailsFooter');
+
+  function resolveQuoteItemType(q) {
+    if (!q || typeof q !== 'object') return 'quote';
+    if (q.itemType) return String(q.itemType).toLowerCase() === 'product' ? 'product' : 'quote';
+    return String(q.id || '').startsWith('PROD-') ? 'product' : 'quote';
+  }
+
+  function resolveQuoteServiceName(q) {
+    if (!q || typeof q !== 'object') return '';
+    return String(q.productName || q.fenceType || '').trim();
+  }
+
+  function resolveQuoteDateDisplay(q) {
+    if (!q || typeof q !== 'object') return '';
+    if (q.date) return String(q.date).trim();
+    if (q.timestamp) {
+      const parsed = Number(q.timestamp);
+      if (!Number.isNaN(parsed) && parsed > 0) {
+        try { return new Date(parsed).toLocaleString(); } catch (e) {}
+      }
+    }
+    return '';
+  }
+
+  function closeQuoteDetailsModal() {
+    if (quoteDetailsModal) quoteDetailsModal.style.display = 'none';
+  }
+
+  function openQuoteDetailsModal(lead) {
+    if (!lead || !quoteDetailsBody || !quoteDetailsModal) return;
+    const typeKey = resolveQuoteItemType(lead);
+    const typeLabel = typeKey === 'product' ? 'Product Inquiry (Modal)' : 'Quote Request (Calculator)';
+    const serviceName = resolveQuoteServiceName(lead) || 'Not specified';
+    const dateStr = resolveQuoteDateDisplay(lead) || 'Not recorded';
+
+    if (quoteDetailsSubtitle) {
+      quoteDetailsSubtitle.textContent = `${lead.id || 'LEAD'} • ${typeLabel}`;
+    }
+
+    const detailRows = [
+      ['Submission ID', lead.id || '—'],
+      ['Source Type', typeLabel],
+      ['Submitted Date / Time', dateStr],
+      ['Customer Name', lead.name || '—'],
+      ['Phone Number', lead.phone || '—']
+    ];
+    if (lead.email) detailRows.push(['Email Address', lead.email]);
+    detailRows.push(['Product / Service', serviceName]);
+    if (lead.perimeter) detailRows.push(['Perimeter / Land Size', lead.perimeter]);
+    if (lead.message) detailRows.push(['Project Details / Message', lead.message]);
+
+    quoteDetailsBody.innerHTML = detailRows.map(([label, val]) => `
+      <div class="quote-detail-row" style="display:grid; grid-template-columns: 150px 1fr; gap: 10px; padding: 8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:12.5px;">
+        <strong style="color:#475569;">${escapeHtml(label)}</strong>
+        <span style="color:#0f172a; word-break:break-word;">${escapeHtml(String(val))}</span>
+      </div>
+    `).join('');
+
+    quoteDetailsModal.style.display = 'flex';
+  }
+
+  function populateQuoteProductFilter(quotes) {
+    if (!quotesProductFilter) return;
+    const prevVal = quotesProductFilter.value || 'all';
+    const productsSet = new Set();
+    quotes.forEach(q => {
+      const s = resolveQuoteServiceName(q);
+      if (s) productsSet.add(s);
+    });
+    const sorted = Array.from(productsSet).sort((a, b) => a.localeCompare(b));
+    quotesProductFilter.innerHTML = '<option value="all">All Products / Services</option>' +
+      sorted.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+    if (sorted.includes(prevVal)) {
+      quotesProductFilter.value = prevVal;
+    } else {
+      quotesProductFilter.value = 'all';
+    }
+  }
+
+  function loadQuoteLeads() {
+    if (!quotesListContainer) return;
+    try {
+      const raw = localStorage.getItem('kfs_quotes');
+      let quotes = [];
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) quotes = parsed;
+      }
+
+      const quoteCount = quotes.filter(q => resolveQuoteItemType(q) === 'quote').length;
+      const prodCount = quotes.filter(q => resolveQuoteItemType(q) === 'product').length;
+      if (quotesTotalBadge) {
+        quotesTotalBadge.textContent = `${quotes.length} Total (${quoteCount} Quote / ${prodCount} Product)`;
+      }
+
+      populateQuoteProductFilter(quotes);
+
+      if (quotes.length === 0) {
+        quotesListContainer.innerHTML = `<div class="empty-cms-notice" style="grid-column: 1 / -1; text-align:center; padding: 28px; color: #64748b; background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1;">No quote requests or product inquiries yet. Submissions from <code>quote.html</code> and <code>products.html</code> will appear here.</div>`;
+        return;
+      }
+
+      const searchTerm = (quotesSearchInput ? quotesSearchInput.value : '').trim().toLowerCase();
+      const typeFilter = quotesTypeFilter ? quotesTypeFilter.value : 'all';
+      const productFilter = quotesProductFilter ? quotesProductFilter.value : 'all';
+
+      // Annotate original indices so delete targets the exact stored record reliably
+      const indexed = quotes.map((q, origIdx) => ({ q, origIdx }));
+      const filtered = indexed.filter(({ q }) => {
+        if (!q || typeof q !== 'object') return false;
+        const typeKey = resolveQuoteItemType(q);
+        const serviceName = resolveQuoteServiceName(q);
+
+        if (typeFilter !== 'all' && typeKey !== typeFilter) return false;
+        if (productFilter !== 'all' && serviceName !== productFilter) return false;
+
+        if (searchTerm) {
+          const haystack = [
+            q.id, q.name, q.phone, q.email, serviceName, q.perimeter, q.message, resolveQuoteDateDisplay(q)
+          ].filter(Boolean).join(' ').toLowerCase();
+          if (!haystack.includes(searchTerm)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        quotesListContainer.innerHTML = `<div class="empty-cms-notice" style="grid-column: 1 / -1; text-align:center; padding: 24px; color: #64748b; background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1;">No matching leads found for your search or filter criteria.</div>`;
+        return;
+      }
+
+      // Sort newest first by timestamp fallback to reverse storage order
+      const sortedView = filtered.slice().sort((a, b) => {
+        const ta = Number(a.q.timestamp || 0);
+        const tb = Number(b.q.timestamp || 0);
+        if (ta !== tb) return tb - ta;
+        return a.origIdx - b.origIdx;
+      });
+
+      quotesListContainer.innerHTML = sortedView.map(({ q, origIdx }) => {
+        const typeKey = resolveQuoteItemType(q);
+        const badgeLabel = typeKey === 'product' ? 'Product Inquiry' : 'Quote Request';
+        const serviceName = resolveQuoteServiceName(q) || 'General Inquiry';
+        const dateStr = resolveQuoteDateDisplay(q);
+        return `
+          <div class="form-sub-card step-card-item quote-lead-card" data-orig-index="${origIdx}">
+            <div class="step-card-header" style="gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="step-badge-pill">${escapeHtml(q.id || 'LEAD')}</span>
+                <span style="font-size:11px; font-weight:700; padding:3px 8px; border-radius:9999px; background:${typeKey === 'product' ? '#e0f2fe' : '#dcfce7'}; color:${typeKey === 'product' ? '#0369a1' : '#15803d'};">${badgeLabel}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="dash-btn btn-outline btn-view-quote" data-index="${origIdx}" style="min-height:28px; padding:4px 10px; font-size:12px;">View Details</button>
+                <button type="button" class="btn-remove-member btn-delete-quote" data-index="${origIdx}" title="Delete this quote lead"><span>Delete</span></button>
+              </div>
+            </div>
+            <div style="font-size:14px; font-weight:700; color:#0f172a; margin-bottom:4px;">${escapeHtml(q.name || 'Customer')}</div>
+            <div style="font-size:12.5px; color:#334155; font-weight:600; margin-bottom:4px;">Product / Service: ${escapeHtml(serviceName)}</div>
+            <div style="font-size:12.5px; color:#475569; margin-bottom:6px;">
+              📞 ${escapeHtml(q.phone || '-')}${q.email ? ` &bull; ✉️ ${escapeHtml(q.email)}` : ''}
+            </div>
+            ${(q.perimeter || q.message) ? `<p style="font-size:12.5px; color:#1e293b; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0; margin-bottom:6px;">${q.perimeter ? `<strong>Perimeter:</strong> ${escapeHtml(q.perimeter)}` : ''}${q.perimeter && q.message ? ' &bull; ' : ''}${q.message ? escapeHtml(q.message) : ''}</p>` : ''}
+            ${dateStr ? `<div style="font-size:11px; color:#94a3b8;">Submitted: ${escapeHtml(dateStr)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      quotesListContainer.querySelectorAll('.btn-view-quote').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.index, 10);
+          const list = JSON.parse(localStorage.getItem('kfs_quotes') || '[]');
+          if (list[idx]) openQuoteDetailsModal(list[idx]);
+        });
+      });
+
+      quotesListContainer.querySelectorAll('.btn-delete-quote').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.index, 10);
+          const list = JSON.parse(localStorage.getItem('kfs_quotes') || '[]');
+          const target = list[idx];
+          if (!target) return;
+          const label = target.name || target.id || 'this lead';
+          if (confirm(`Are you sure you want to delete the quote/inquiry lead from "${label}"?`)) {
+            list.splice(idx, 1);
+            localStorage.setItem('kfs_quotes', JSON.stringify(list));
+            loadQuoteLeads();
+            showToast('✓ Quote lead deleted.');
+          }
+        });
+      });
+    } catch (e) {
+      console.error('Error loading quote leads:', e);
+    }
+  }
+
+  if (quotesSearchInput) quotesSearchInput.addEventListener('input', loadQuoteLeads);
+  if (quotesTypeFilter) quotesTypeFilter.addEventListener('change', loadQuoteLeads);
+  if (quotesProductFilter) quotesProductFilter.addEventListener('change', loadQuoteLeads);
+  if (btnRefreshQuotes) btnRefreshQuotes.addEventListener('click', () => { loadQuoteLeads(); showToast('↻ Quote & product leads refreshed.'); });
+  if (btnClearAllQuotes) {
+    btnClearAllQuotes.addEventListener('click', () => {
+      if (confirm('Are you sure you want to permanently clear all quote requests and product leads?')) {
+        localStorage.setItem('kfs_quotes', '[]');
+        loadQuoteLeads();
+        showToast('✓ All quote leads cleared.');
+      }
+    });
+  }
+  if (btnCloseQuoteDetails) btnCloseQuoteDetails.addEventListener('click', closeQuoteDetailsModal);
+  if (btnCloseQuoteDetailsFooter) btnCloseQuoteDetailsFooter.addEventListener('click', closeQuoteDetailsModal);
+  if (quoteDetailsModal) {
+    quoteDetailsModal.addEventListener('click', (e) => {
+      if (e.target === quoteDetailsModal) closeQuoteDetailsModal();
+    });
+  }
+
+  function reloadAllDashboardSections() {
+    loadHeroData();
+    loadAboutData();
+    loadProcessData();
+    loadProductsData();
+    loadProjectsData();
+    loadCtaData();
+    loadTeamData();
+    loadTestimonialsData();
+    loadArticlesData();
+    loadAboutPageData();
+    loadMissionVisionData();
+    loadTestingLabData();
+    loadAboutOfferData();
+    loadProdPageHeroData();
+    loadProdPageCatalogData();
+    loadProdPageStandardsData();
+    loadProdPageCtaData();
+    loadContactPageHeroData();
+    loadContactPageMapData();
+    loadContactPageDetailsData();
+    loadContactLeads();
+    loadQuoteLeads();
+    dirtyForms.clear();
+    applyFormMaxLengthConstraints();
+  }
+
+  // Unsaved-changes browser navigation guard
+  if (!window.__kfsBeforeUnloadWired) {
+    window.__kfsBeforeUnloadWired = true;
+    window.addEventListener('beforeunload', (e) => {
+      if (dirtyForms.size > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  }
+
+  // Cross-tab localStorage inbox auto-refresh (Contact Inquiries & Quote Leads)
+  if (!window.__kfsStorageListenerWired) {
+    window.__kfsStorageListenerWired = true;
+    window.addEventListener('storage', (e) => {
+      if (!e || !e.key) {
+        loadContactLeads();
+        loadQuoteLeads();
+        return;
+      }
+      if (e.key === 'kfs_messages') {
+        loadContactLeads();
+      } else if (e.key === 'kfs_quotes') {
+        loadQuoteLeads();
+      }
+    });
+  }
 
   // Initial Load of all sections
   initStaticImageUploadWidgets();
-  loadHeroData();
-  loadAboutData();
-  loadProcessData();
-  loadProductsData();
-  loadProjectsData();
-  loadCtaData();
-  loadTeamData();
-  loadTestimonialsData();
-  loadArticlesData();
-  loadAboutPageData();
-  loadMissionVisionData();
-  loadTestingLabData();
-  loadAboutOfferData();
-  loadProdPageHeroData();
-  loadProdPageCatalogData();
-  loadProdPageStandardsData();
-  loadProdPageCtaData();
-  loadContactPageHeroData();
-  loadContactPageMapData();
-  loadContactPageDetailsData();
-  loadContactLeads();
+  reloadAllDashboardSections();
   isDashboardInitialized = true;
 });

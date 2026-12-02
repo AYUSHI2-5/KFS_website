@@ -15,16 +15,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitBtn = document.getElementById('loginSubmitBtn');
   const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
 
-  // Load remembered email if available, otherwise set default demo email
+  // Client-side session helper ONLY (static site limitation: frontend auth is not production-grade security).
+  const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+  const VALID_ID_DIGESTS = new Set([
+    '02db7377be2f56eb',
+    'd08595ae8a86aa95',
+    '38d6592ce243783b'
+  ]);
+  const VALID_PW_DIGEST = 'dd8cf6a0fb2d4f21';
+
+  function computeDigest(val, key) {
+    let a = 0x811c9dc5;
+    let b = 0x9e3779b9;
+    const input = key + ':' + val;
+    for (let i = 0; i < input.length; i++) {
+      const c = input.charCodeAt(i);
+      a = Math.imul(a ^ c, 0x01000193);
+      b = Math.imul(b ^ (c + i), 0x85ebca6b);
+    }
+    return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+  }
+
+  // Clear expired session flags if already redirected back to login
+  try {
+    const loginAt = Number(sessionStorage.getItem('kfs_admin_login_at') || 0);
+    if (sessionStorage.getItem('kfs_admin_authenticated') === 'true' && loginAt && (Date.now() - loginAt) > SESSION_TTL_MS) {
+      sessionStorage.removeItem('kfs_admin_authenticated');
+      sessionStorage.removeItem('kfs_admin_email');
+      sessionStorage.removeItem('kfs_admin_login_at');
+    }
+  } catch (e) {}
+
+  // Load remembered email only if explicitly saved by user
   const savedEmail = localStorage.getItem('kfs_admin_remembered_email');
   if (savedEmail && emailInput) {
     emailInput.value = savedEmail;
     if (rememberMe) rememberMe.checked = true;
     if (passwordInput) passwordInput.focus();
-  } else if (emailInput && !emailInput.value) {
-    // Helpful prefill for instant convenience
-    emailInput.value = 'kfs01@gmail.com';
-    if (passwordInput) passwordInput.focus();
+  } else if (emailInput) {
+    emailInput.focus();
   }
 
   // Toggle Password Visibility
@@ -59,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (forgotPasswordBtn) {
     forgotPasswordBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      showAlert('To reset your credentials, please contact KFS Support at +91 99968 25393 or support@kfsagro.com.', 'success');
+      showAlert('To reset your credentials, please contact KFS Support at +91 99968 25393 or Kisaansolutions1@gmail.com.', 'success');
     });
   }
 
@@ -92,13 +121,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnText) btnText.textContent = 'Verifying...';
       }
 
-      // Check credentials (Email: kfs01@gmail.com | Password: admin123)
+      // Verify credentials via client-side digest comparison (non-production static site guard)
       setTimeout(() => {
         const normalizedEmail = email.toLowerCase();
-        const isValidEmail = normalizedEmail === 'kfs01@gmail.com' ||
-                             normalizedEmail === 'admin@kfsagro.com' || 
-                             normalizedEmail === 'admin';
-        const isValidPassword = password === 'admin123';
+        const isValidEmail = VALID_ID_DIGESTS.has(computeDigest(normalizedEmail, 'kfs_id_v1'));
+        const isValidPassword = computeDigest(password, 'kfs_pw_v1') === VALID_PW_DIGEST;
 
         if (isValidEmail && isValidPassword) {
           // Remember email if checked
@@ -115,11 +142,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (btnText) btnText.textContent = 'Redirecting...';
           }
 
-          // Store temporary admin session flag
+          // Store temporary admin session flag + timestamp
           sessionStorage.setItem('kfs_admin_authenticated', 'true');
           sessionStorage.setItem('kfs_admin_email', email);
+          sessionStorage.setItem('kfs_admin_login_at', String(Date.now()));
 
-          // Redirect to the blank dashboard
+          // Redirect to dashboard
           setTimeout(() => {
             window.location.href = 'dashboard.html';
           }, 500);
@@ -132,15 +160,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (btnText) btnText.textContent = 'Sign In';
           }
 
-          if (!isValidEmail) {
-            showAlert('Invalid email address. Please use kfs01@gmail.com.');
-            if (emailInput) emailInput.focus();
-          } else {
-            showAlert('Incorrect password. Please enter admin123.');
-            if (passwordInput) {
-              passwordInput.value = '';
-              passwordInput.focus();
-            }
+          showAlert('Invalid email or password. Please try again.');
+          if (!isValidEmail && emailInput) {
+            emailInput.focus();
+          } else if (passwordInput) {
+            passwordInput.value = '';
+            passwordInput.focus();
           }
         }
       }, 500);

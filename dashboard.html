@@ -8,7 +8,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css?v=2.8">
+  <link rel="stylesheet" href="dashboard.css?v=3.5">
+  <script>
+    (function () {
+      var SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+      var isAuth = false;
+      try {
+        var authFlag = sessionStorage.getItem('kfs_admin_authenticated') === 'true';
+        var loginAt = Number(sessionStorage.getItem('kfs_admin_login_at') || 0);
+        if (authFlag && (!loginAt || (Date.now() - loginAt) <= SESSION_TTL_MS)) {
+          isAuth = true;
+        } else {
+          sessionStorage.removeItem('kfs_admin_authenticated');
+          sessionStorage.removeItem('kfs_admin_email');
+          sessionStorage.removeItem('kfs_admin_login_at');
+        }
+      } catch (e) {
+        isAuth = false;
+      }
+      if (!isAuth) {
+        window.location.replace('admin.html');
+      }
+    })();
+  </script>
 </head>
 <body class="dashboard-body">
 
@@ -31,7 +53,7 @@
           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
           <polyline points="22,6 12,13 2,6"></polyline>
         </svg>
-        <span id="userEmailDisplay">kfs01@gmail.com</span>
+        <span id="userEmailDisplay">Administrator</span>
       </div>
 
       <!-- Live Website Link -->
@@ -81,7 +103,7 @@
             <span class="section-num">🏠</span>
             <div class="section-info">
               <span class="section-name">Home Page</span>
-              <span class="section-tag">index.html &bull; All 9 Sections</span>
+              <span class="section-tag">index.html &bull; 9 Sections</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -91,7 +113,7 @@
             <span class="section-num">🛡️</span>
             <div class="section-info">
               <span class="section-name">About Us Page</span>
-              <span class="section-tag">about.html &bull; 5 Sections Active</span>
+              <span class="section-tag">about.html &bull; 4 Sections</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -101,7 +123,7 @@
             <span class="section-num">📦</span>
             <div class="section-info">
               <span class="section-name">Products Page</span>
-              <span class="section-tag">products.html &bull; 4 Sections Active</span>
+              <span class="section-tag">products.html &bull; 4 Sections</span>
             </div>
             <span class="active-dot"></span>
           </button>
@@ -111,20 +133,20 @@
             <span class="section-num">📞</span>
             <div class="section-info">
               <span class="section-name">Contact Us Page</span>
-              <span class="section-tag">contact.html &bull; 4 Sections Active</span>
+              <span class="section-tag">contact.html &bull; 4 Sections</span>
             </div>
             <span class="active-dot"></span>
           </button>
-        </div>
 
-        <!-- Active Page Sections Quick Jump -->
-        <div class="sidebar-sections-panel" id="sidebarSectionsPanel">
-          <div class="nav-group-title">
-            <span>JUMP TO SECTION</span>
-          </div>
-          <div id="sidebarSectionJumpList" class="sidebar-section-list">
-            <!-- Dynamically populated by dashboard.js for active page -->
-          </div>
+          <!-- Page 5: Quote & Leads Management -->
+          <button type="button" class="nav-section-item" data-target="page-quotes">
+            <span class="section-num">💼</span>
+            <div class="section-info">
+              <span class="section-name">Quote &amp; Leads</span>
+              <span class="section-tag">Customer Inquiries</span>
+            </div>
+            <span class="active-dot"></span>
+          </button>
         </div>
       </nav>
 
@@ -339,14 +361,14 @@
 
               <div class="form-group">
                 <label for="hero_video_ids" class="form-label">
-                  <span>YouTube Video IDs (Comma-separated)</span>
+                  <span>YouTube Video Links or IDs (Comma-separated)</span>
                 </label>
                 <input 
                   type="text" 
                   id="hero_video_ids" 
                   class="form-input" 
-                  value="hJAe_7YMeRg, gIL5VHYfMAQ, rLYg2Zh5vYA, AmBJi4CBSKg"
-                  placeholder="e.g. hJAe_7YMeRg, gIL5VHYfMAQ, rLYg2Zh5vYA, AmBJi4CBSKg"
+                  value="BuRAsuNkax8, gIL5VHYfMAQ, rLYg2Zh5vYA, GdhzlTfdKYI, f8j5Wp8esp0, 31TWBnHx5gw, AmBJi4CBSKg, x96rri6uQXQ, EAXM16ErRpM, RBrbAmAR5y0, hJAe_7YMeRg, kHMavriVy08"
+                  placeholder="Paste YouTube video URLs, https://www.youtube.com/@kissanfencingsolutions, or Video IDs"
                 >
                 <small class="form-help-text">
                   Videos rotate automatically every 30s in the background while your foreground text remains completely static and readable.
@@ -877,8 +899,20 @@
                     <textarea id="prod1_desc" class="form-textarea" rows="3" required>Architectural anti-climb welded boundary panels engineered with modern aesthetics for farmhouses and private estates.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod1_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod1_img" class="form-input" value="https://images.unsplash.com/photo-1555091886-abb1c8c58aaa?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod1_img" data-default-src="https://images.unsplash.com/photo-1555091886-abb1c8c58aaa?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1555091886-abb1c8c58aaa?auto=format&fit=crop&w=600&q=80" alt="Product 1 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod1_img" value="https://images.unsplash.com/photo-1555091886-abb1c8c58aaa?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod1_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod1_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -913,8 +947,20 @@
                     <textarea id="prod2_desc" class="form-textarea" rows="3" required>Heavy reinforced concrete posts paired with high-tensile mesh &amp; top barbed strands for solar farm perimeters.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod2_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod2_img" class="form-input" value="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod2_img" data-default-src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=600&q=80" alt="Product 2 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod2_img" value="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod2_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod2_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -949,8 +995,20 @@
                     <textarea id="prod3_desc" class="form-textarea" rows="3" required>Hot-dip galvanized wire core enveloped in durable green PVC polymer for maximum weather, UV, and rust resistance.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod3_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod3_img" class="form-input" value="https://images.unsplash.com/photo-1692647674670-8f5403faab6e?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod3_img" data-default-src="https://images.unsplash.com/photo-1692647674670-8f5403faab6e?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1692647674670-8f5403faab6e?auto=format&fit=crop&w=600&q=80" alt="Product 3 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod3_img" value="https://images.unsplash.com/photo-1692647674670-8f5403faab6e?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod3_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod3_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -985,8 +1043,20 @@
                     <textarea id="prod4_desc" class="form-textarea" rows="3" required>Precision-fabricated steel frame swing gates with integrated lock mechanisms for tractors, trucks, and farm entries.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod4_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod4_img" class="form-input" value="https://images.unsplash.com/photo-1567278678253-aa086bdd5419?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod4_img" data-default-src="https://images.unsplash.com/photo-1567278678253-aa086bdd5419?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1567278678253-aa086bdd5419?auto=format&fit=crop&w=600&q=80" alt="Product 4 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod4_img" value="https://images.unsplash.com/photo-1567278678253-aa086bdd5419?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod4_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod4_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1021,8 +1091,20 @@
                     <textarea id="prod5_desc" class="form-textarea" rows="3" required>Trackless cantilever security sliding gate engineered for smooth, obstruction-free industrial and farmhouse access.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod5_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod5_img" class="form-input" value="https://images.unsplash.com/photo-1674064030307-17089301fa6f?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod5_img" data-default-src="https://images.unsplash.com/photo-1674064030307-17089301fa6f?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1674064030307-17089301fa6f?auto=format&fit=crop&w=600&q=80" alt="Product 5 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod5_img" value="https://images.unsplash.com/photo-1674064030307-17089301fa6f?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod5_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod5_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1057,8 +1139,20 @@
                     <textarea id="prod6_desc" class="form-textarea" rows="3" required>Pulsed high-voltage, non-lethal energizer barrier system deterring wild boars, nilgai, and crop-damaging intruders.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod6_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod6_img" class="form-input" value="https://images.unsplash.com/photo-1561114073-e034c2f14db9?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod6_img" data-default-src="https://images.unsplash.com/photo-1561114073-e034c2f14db9?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1561114073-e034c2f14db9?auto=format&fit=crop&w=600&q=80" alt="Product 6 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod6_img" value="https://images.unsplash.com/photo-1561114073-e034c2f14db9?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod6_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod6_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1093,8 +1187,20 @@
                     <textarea id="prod7_desc" class="form-textarea" rows="3" required>Dual-layer configuration combining concrete posts, heavy chainlink fabric, and top Y-arm barbed wire tiers.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod7_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod7_img" class="form-input" value="https://images.unsplash.com/photo-1530328881134-8c525cc57036?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod7_img" data-default-src="https://images.unsplash.com/photo-1530328881134-8c525cc57036?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1530328881134-8c525cc57036?auto=format&fit=crop&w=600&q=80" alt="Product 7 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod7_img" value="https://images.unsplash.com/photo-1530328881134-8c525cc57036?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod7_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod7_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1129,8 +1235,20 @@
                     <textarea id="prod8_desc" class="form-textarea" rows="3" required>High-tensile 4-point galvanized barbed wire and razor coil reinforcement for long-distance farmland borders.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod8_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod8_img" class="form-input" value="https://images.unsplash.com/photo-1543455088-0bb678c9dcd7?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod8_img" data-default-src="https://images.unsplash.com/photo-1543455088-0bb678c9dcd7?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1543455088-0bb678c9dcd7?auto=format&fit=crop&w=600&q=80" alt="Product 8 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod8_img" value="https://images.unsplash.com/photo-1543455088-0bb678c9dcd7?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod8_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod8_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1165,8 +1283,20 @@
                     <textarea id="prod9_desc" class="form-textarea" rows="3" required>Traditional interlocking diamond steel mesh delivering cost-effective, time-tested perimeter containment across India.</textarea>
                   </div>
                   <div class="form-group">
-                    <label for="prod9_img" class="form-label">Image URL</label>
-                    <input type="text" id="prod9_img" class="form-input" value="https://images.unsplash.com/photo-1566847936715-5e147ef9caec?auto=format&fit=crop&w=600&q=80">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-box" data-upload-widget data-target-input="prod9_img" data-default-src="https://images.unsplash.com/photo-1566847936715-5e147ef9caec?auto=format&fit=crop&w=600&q=80">
+                      <img src="https://images.unsplash.com/photo-1566847936715-5e147ef9caec?auto=format&fit=crop&w=600&q=80" alt="Product 9 preview" class="image-upload-preview">
+                      <div class="image-upload-meta">
+                        <input type="hidden" id="prod9_img" value="https://images.unsplash.com/photo-1566847936715-5e147ef9caec?auto=format&fit=crop&w=600&q=80">
+                        <input type="file" id="prod9_img_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <div class="image-upload-actions">
+                          <label for="prod9_img_file" class="btn-upload-photo">📁 Upload Image</label>
+                          <button type="button" class="btn-reset-photo">Reset</button>
+                          <button type="button" class="btn-remove-photo">Remove</button>
+                        </div>
+                        <span class="image-upload-status">Default image URL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -1294,9 +1424,20 @@
                       <span class="form-hint">Direct link opened when clicked</span>
                     </div>
                     <div class="form-group">
-                      <label for="proj1_thumb" class="form-label">Thumbnail Image URL</label>
-                      <input type="text" id="proj1_thumb" class="form-input" value="https://img.youtube.com/vi/hJAe_7YMeRg/hqdefault.jpg" required>
-                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                      <label class="form-label">Video Thumbnail Image</label>
+                      <div class="image-upload-box" data-upload-widget data-target-input="proj1_thumb" data-default-src="https://img.youtube.com/vi/hJAe_7YMeRg/hqdefault.jpg">
+                        <img src="https://img.youtube.com/vi/hJAe_7YMeRg/hqdefault.jpg" alt="Video 1 thumbnail preview" class="image-upload-preview">
+                        <div class="image-upload-meta">
+                          <input type="hidden" id="proj1_thumb" value="https://img.youtube.com/vi/hJAe_7YMeRg/hqdefault.jpg">
+                          <input type="file" id="proj1_thumb_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                          <div class="image-upload-actions">
+                            <label for="proj1_thumb_file" class="btn-upload-photo">📁 Upload Image</label>
+                            <button type="button" class="btn-reset-photo">Reset</button>
+                            <button type="button" class="btn-remove-photo">Remove</button>
+                          </div>
+                          <span class="image-upload-status">Default: hqdefault.jpg</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1324,9 +1465,20 @@
                       <span class="form-hint">Direct link opened when clicked</span>
                     </div>
                     <div class="form-group">
-                      <label for="proj2_thumb" class="form-label">Thumbnail Image URL</label>
-                      <input type="text" id="proj2_thumb" class="form-input" value="https://img.youtube.com/vi/gIL5VHYfMAQ/hqdefault.jpg" required>
-                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                      <label class="form-label">Video Thumbnail Image</label>
+                      <div class="image-upload-box" data-upload-widget data-target-input="proj2_thumb" data-default-src="https://img.youtube.com/vi/gIL5VHYfMAQ/hqdefault.jpg">
+                        <img src="https://img.youtube.com/vi/gIL5VHYfMAQ/hqdefault.jpg" alt="Video 2 thumbnail preview" class="image-upload-preview">
+                        <div class="image-upload-meta">
+                          <input type="hidden" id="proj2_thumb" value="https://img.youtube.com/vi/gIL5VHYfMAQ/hqdefault.jpg">
+                          <input type="file" id="proj2_thumb_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                          <div class="image-upload-actions">
+                            <label for="proj2_thumb_file" class="btn-upload-photo">📁 Upload Image</label>
+                            <button type="button" class="btn-reset-photo">Reset</button>
+                            <button type="button" class="btn-remove-photo">Remove</button>
+                          </div>
+                          <span class="image-upload-status">Default: hqdefault.jpg</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1354,9 +1506,20 @@
                       <span class="form-hint">Direct link opened when clicked</span>
                     </div>
                     <div class="form-group">
-                      <label for="proj3_thumb" class="form-label">Thumbnail Image URL</label>
-                      <input type="text" id="proj3_thumb" class="form-input" value="https://img.youtube.com/vi/rLYg2Zh5vYA/hqdefault.jpg" required>
-                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                      <label class="form-label">Video Thumbnail Image</label>
+                      <div class="image-upload-box" data-upload-widget data-target-input="proj3_thumb" data-default-src="https://img.youtube.com/vi/rLYg2Zh5vYA/hqdefault.jpg">
+                        <img src="https://img.youtube.com/vi/rLYg2Zh5vYA/hqdefault.jpg" alt="Video 3 thumbnail preview" class="image-upload-preview">
+                        <div class="image-upload-meta">
+                          <input type="hidden" id="proj3_thumb" value="https://img.youtube.com/vi/rLYg2Zh5vYA/hqdefault.jpg">
+                          <input type="file" id="proj3_thumb_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                          <div class="image-upload-actions">
+                            <label for="proj3_thumb_file" class="btn-upload-photo">📁 Upload Image</label>
+                            <button type="button" class="btn-reset-photo">Reset</button>
+                            <button type="button" class="btn-remove-photo">Remove</button>
+                          </div>
+                          <span class="image-upload-status">Default: hqdefault.jpg</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1384,9 +1547,20 @@
                       <span class="form-hint">Direct link opened when clicked</span>
                     </div>
                     <div class="form-group">
-                      <label for="proj4_thumb" class="form-label">Thumbnail Image URL</label>
-                      <input type="text" id="proj4_thumb" class="form-input" value="https://img.youtube.com/vi/AmBJi4CBSKg/hqdefault.jpg" required>
-                      <span class="form-hint">Auto-generated YouTube thumbnail</span>
+                      <label class="form-label">Video Thumbnail Image</label>
+                      <div class="image-upload-box" data-upload-widget data-target-input="proj4_thumb" data-default-src="https://img.youtube.com/vi/AmBJi4CBSKg/hqdefault.jpg">
+                        <img src="https://img.youtube.com/vi/AmBJi4CBSKg/hqdefault.jpg" alt="Video 4 thumbnail preview" class="image-upload-preview">
+                        <div class="image-upload-meta">
+                          <input type="hidden" id="proj4_thumb" value="https://img.youtube.com/vi/AmBJi4CBSKg/hqdefault.jpg">
+                          <input type="file" id="proj4_thumb_file" class="image-file-input-hidden" accept="image/jpeg,image/png,image/webp,image/gif">
+                          <div class="image-upload-actions">
+                            <label for="proj4_thumb_file" class="btn-upload-photo">📁 Upload Image</label>
+                            <button type="button" class="btn-reset-photo">Reset</button>
+                            <button type="button" class="btn-remove-photo">Remove</button>
+                          </div>
+                          <span class="image-upload-status">Default: hqdefault.jpg</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1671,7 +1845,7 @@
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ Add Team Leader</span>
+                <span>Add Team Leader</span>
               </button>
               <button type="button" id="btnSaveTeamTop" class="dash-btn btn-primary">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1728,7 +1902,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add New Team Leader</span>
+                  <span>Add New Team Leader</span>
                 </button>
               </div>
 
@@ -1745,7 +1919,7 @@
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ Add Another Team Leader</span>
+                <span>Add Another Team Leader</span>
               </button>
 
               <div style="display:flex; gap:12px;">
@@ -1792,7 +1966,7 @@
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ Add Testimonial</span>
+                <span>Add Testimonial</span>
               </button>
               <button type="button" id="btnSaveTestimonialsTop" class="dash-btn btn-primary">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1849,7 +2023,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add New Testimonial</span>
+                  <span>Add New Testimonial</span>
                 </button>
               </div>
 
@@ -1866,7 +2040,7 @@
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ Add Another Testimonial</span>
+                <span>Add Another Testimonial</span>
               </button>
 
               <div style="display:flex; gap:12px;">
@@ -1913,7 +2087,7 @@
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ Add Article</span>
+                <span>Add Article</span>
               </button>
               <button type="button" id="btnSaveArticlesTop" class="dash-btn btn-primary">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1970,7 +2144,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add New Article</span>
+                  <span>Add New Article</span>
                 </button>
               </div>
 
@@ -1987,7 +2161,7 @@
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
-                <span>+ Add Another Article</span>
+                <span>Add Another Article</span>
               </button>
 
               <div style="display:flex; gap:12px;">
@@ -2019,7 +2193,7 @@
               <div>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
                   <h1 class="page-title">About Us Page (about.html)</h1>
-                  <span class="page-sections-count-pill">5 Sections Active</span>
+                  <span class="page-sections-count-pill">4 Sections Active</span>
                 </div>
                 <p class="page-subtitle">
                   Configure the About Us page hero banner, company narrative, trust statistics, founder badge, 3 engineering perks, Mission &amp; Vision roadmap, testing lab facilities, group leadership members, and product offerings.
@@ -2049,8 +2223,7 @@
               <a href="#section-about-page-main" class="sec-pill active">1. Company Story &amp; Hero</a>
               <a href="#section-about-page-mv" class="sec-pill">2. Mission &amp; Vision</a>
               <a href="#section-about-page-lab" class="sec-pill">3. Testing Laboratory</a>
-              <a href="#section-about-page-team" class="sec-pill">4. Group Members</a>
-              <a href="#section-about-page-offer" class="sec-pill">5. Products We're Offering</a>
+              <a href="#section-about-page-offer" class="sec-pill">4. Products We're Offering</a>
             </div>
           </nav>
 
@@ -2551,7 +2724,7 @@
                   <span class="location-badge">📍 Matches Website: about.html → World-Class Testing Laboratory</span>
                 </div>
                 <p class="section-main-desc">
-                  Edit the section headline, eyebrow badge, subtitle, and all 3 testing lab facility cards (Material Hardness, Tensile Strength, and Salt Spray Testing) with their metallurgical assurance statement.
+                  Edit the section headline, eyebrow badge, subtitle, and testing lab facility cards (Material Hardness, Tensile Strength, Salt Spray Testing, or add custom testing options) with their metallurgical assurance statement.
                 </p>
               </div>
               <div class="header-action-btns">
@@ -2562,6 +2735,13 @@
                   </svg>
                   <span>View on Live Site</span>
                 </a>
+                <button type="button" id="btnLabAddNewTop" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Add Testing Option</span>
+                </button>
                 <button type="button" id="btnSaveLabTop" class="dash-btn btn-primary">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
@@ -2607,182 +2787,24 @@
                 </div>
               </div>
 
-              <!-- Card 2: 3 Testing Lab Facility Cards -->
+              <!-- Card 2: Testing Lab Facility Cards (Dynamic) -->
               <div class="form-card">
-                <div class="form-card-header">
+                <div class="form-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                   <div>
-                    <h3 class="form-card-title">2. All 3 Testing Lab Facility Cards</h3>
-                    <p class="form-card-subtitle">Facility tag, caption, test name, measured properties, customer value, and certification</p>
+                    <h3 class="form-card-title">2. Testing Lab Facility Cards</h3>
+                    <p class="form-card-subtitle">Facility tag, caption, test name, measured properties, customer value, certification, or add custom testing options</p>
                   </div>
+                  <button type="button" id="btnLabAddNew" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);white-space:nowrap;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Add Testing Option</span>
+                  </button>
                 </div>
 
-                <div class="steps-grid-container">
-
-                  <!-- Facility 1: Material Hardness -->
-                  <div class="step-card-item">
-                    <div class="step-card-header">
-                      <span class="step-badge-pill">Facility 01</span>
-                      <span class="step-icon-tag">Hardness Testing</span>
-                    </div>
-
-                    <div class="form-group">
-                      <label class="form-label">Facility 01 Image</label>
-                      <div class="image-upload-box" data-upload-widget data-target-input="lab_c1_img" data-default-src="assets/images/lab/hardness-testing.jpg?v=2">
-                        <img src="assets/images/lab/hardness-testing.jpg?v=2" alt="Facility 01 Preview" class="image-upload-preview">
-                        <div class="image-upload-meta">
-                          <input type="hidden" id="lab_c1_img" value="assets/images/lab/hardness-testing.jpg?v=2">
-                          <input type="file" id="lab_c1_img_file" class="image-file-input-hidden" accept="image/*">
-                          <div class="image-upload-actions">
-                            <label for="lab_c1_img_file" class="btn-upload-photo">📁 Upload Image</label>
-                            <button type="button" class="btn-reset-photo">Reset</button>
-                          </div>
-                          <span class="image-upload-status">Default: hardness-testing.jpg</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="form-grid-2">
-                      <div class="form-group">
-                        <label for="lab_c1_tag" class="form-label">Photo Badge Tag</label>
-                        <input type="text" id="lab_c1_tag" class="form-input" value="Lab Facility 01" required>
-                      </div>
-                      <div class="form-group">
-                        <label for="lab_c1_caption" class="form-label">Photo Caption</label>
-                        <input type="text" id="lab_c1_caption" class="form-input" value="Hardness Testing at KFS Lab" required>
-                      </div>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c1_name" class="form-label">Test Name</label>
-                      <input type="text" id="lab_c1_name" class="form-input" value="Material Hardness Testing:" required>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c1_measure" class="form-label">What We Measure</label>
-                      <textarea id="lab_c1_measure" class="form-textarea" rows="2" required>Structural integrity, structural density, and resistance to deformation.</textarea>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c1_benefit" class="form-label">Why It Matters To You</label>
-                      <textarea id="lab_c1_benefit" class="form-textarea" rows="2" required>Ensures KFS posts, gates, and couplers do not bend, crack, or warp under heavy tension or physical pressure.</textarea>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c1_cert" class="form-label">Verification Tag</label>
-                      <input type="text" id="lab_c1_cert" class="form-input" value="✓ BIS Standard Verified" required>
-                    </div>
-                  </div>
-
-                  <!-- Facility 2: Tensile Strength -->
-                  <div class="step-card-item">
-                    <div class="step-card-header">
-                      <span class="step-badge-pill">Facility 02</span>
-                      <span class="step-icon-tag">UTM Tensile Testing</span>
-                    </div>
-
-                    <div class="form-group">
-                      <label class="form-label">Facility 02 Image</label>
-                      <div class="image-upload-box" data-upload-widget data-target-input="lab_c2_img" data-default-src="assets/images/lab/tensile-testing.jpg?v=2">
-                        <img src="assets/images/lab/tensile-testing.jpg?v=2" alt="Facility 02 Preview" class="image-upload-preview">
-                        <div class="image-upload-meta">
-                          <input type="hidden" id="lab_c2_img" value="assets/images/lab/tensile-testing.jpg?v=2">
-                          <input type="file" id="lab_c2_img_file" class="image-file-input-hidden" accept="image/*">
-                          <div class="image-upload-actions">
-                            <label for="lab_c2_img_file" class="btn-upload-photo">📁 Upload Image</label>
-                            <button type="button" class="btn-reset-photo">Reset</button>
-                          </div>
-                          <span class="image-upload-status">Default: tensile-testing.jpg</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="form-grid-2">
-                      <div class="form-group">
-                        <label for="lab_c2_tag" class="form-label">Photo Badge Tag</label>
-                        <input type="text" id="lab_c2_tag" class="form-input" value="Lab Facility 02" required>
-                      </div>
-                      <div class="form-group">
-                        <label for="lab_c2_caption" class="form-label">Photo Caption</label>
-                        <input type="text" id="lab_c2_caption" class="form-input" value="Tensile Strenght Testing by UTM at KFS" required>
-                      </div>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c2_name" class="form-label">Test Name</label>
-                      <input type="text" id="lab_c2_name" class="form-input" value="Tensile Strength Testing:" required>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c2_measure" class="form-label">What We Measure</label>
-                      <textarea id="lab_c2_measure" class="form-textarea" rows="2" required>Ultimate load capacity, breaking points, and wire elasticity</textarea>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c2_benefit" class="form-label">Why It Matters To You</label>
-                      <textarea id="lab_c2_benefit" class="form-textarea" rows="2" required>Ensures that our high-tensile wire absorbs impact from heavy cattle or intruders without sagging or snapping.</textarea>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c2_cert" class="form-label">Verification Tag</label>
-                      <input type="text" id="lab_c2_cert" class="form-input" value="✓ Heavy Cattle Impact Certified" required>
-                    </div>
-                  </div>
-
-                  <!-- Facility 3: Salt Spray Testing -->
-                  <div class="step-card-item">
-                    <div class="step-card-header">
-                      <span class="step-badge-pill">Facility 03</span>
-                      <span class="step-icon-tag">Salt Spray Testing</span>
-                    </div>
-
-                    <div class="form-group">
-                      <label class="form-label">Facility 03 Image</label>
-                      <div class="image-upload-box" data-upload-widget data-target-input="lab_c3_img" data-default-src="assets/images/lab/salt-spray-testing.jpg?v=2">
-                        <img src="assets/images/lab/salt-spray-testing.jpg?v=2" alt="Facility 03 Preview" class="image-upload-preview">
-                        <div class="image-upload-meta">
-                          <input type="hidden" id="lab_c3_img" value="assets/images/lab/salt-spray-testing.jpg?v=2">
-                          <input type="file" id="lab_c3_img_file" class="image-file-input-hidden" accept="image/*">
-                          <div class="image-upload-actions">
-                            <label for="lab_c3_img_file" class="btn-upload-photo">📁 Upload Image</label>
-                            <button type="button" class="btn-reset-photo">Reset</button>
-                          </div>
-                          <span class="image-upload-status">Default: salt-spray-testing.jpg</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="form-grid-2">
-                      <div class="form-group">
-                        <label for="lab_c3_tag" class="form-label">Photo Badge Tag</label>
-                        <input type="text" id="lab_c3_tag" class="form-input" value="Lab Facility 03" required>
-                      </div>
-                      <div class="form-group">
-                        <label for="lab_c3_caption" class="form-label">Photo Caption</label>
-                        <input type="text" id="lab_c3_caption" class="form-input" value="KFS : Salt Spray Testing Facility" required>
-                      </div>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c3_name" class="form-label">Test Name</label>
-                      <input type="text" id="lab_c3_name" class="form-input" value="Accelerated Salt Spray Testing:" required>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c3_measure" class="form-label">What We Measure</label>
-                      <textarea id="lab_c3_measure" class="form-textarea" rows="2" required>Long-term corrosion resistance, zinc-coating lifespan, and rust proofing.</textarea>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c3_benefit" class="form-label">Why It Matters To You</label>
-                      <textarea id="lab_c3_benefit" class="form-textarea" rows="2" required>Replicates years of harsh monsoons, high coastal humidity, and farm chemical exposure to ensure decades of rust-free life.</textarea>
-                    </div>
-
-                    <div class="form-group">
-                      <label for="lab_c3_cert" class="form-label">Verification Tag</label>
-                      <input type="text" id="lab_c3_cert" class="form-input" value="✓ Multi-Decade Anti-Rust Guarantee" required>
-                    </div>
-                  </div>
-
+                <div id="labCardsList" class="steps-grid-container">
+                  <!-- Dynamically populated by dashboard.js -->
                 </div>
               </div>
 
@@ -2803,151 +2825,39 @@
               </div>
 
               <!-- Bottom Save Bar -->
-              <div class="form-bottom-bar">
-                <button type="button" id="btnResetLab" class="dash-btn btn-ghost">Reset to Defaults</button>
-                <button type="submit" class="dash-btn btn-primary btn-lg">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline points="7 3 7 8 15 8"></polyline>
-                  </svg>
-                  <span>Save Testing Lab</span>
-                </button>
-              </div>
-
-            </form>
-
-          </div> <!-- /#section-about-page-lab -->
-
-          <!-- Section 4 Container: Talk To Our Group Members -->
-          <div class="home-section-block" id="section-about-page-team">
-            
-            <div class="section-header">
-              <div>
-                <div class="header-badges-row">
-                  <h2 class="section-main-title">👥 Talk To Our Group Members — Fourth Section of About Page</h2>
-                  <span class="location-badge">📍 Matches Website: about.html → Leadership &amp; Group Members Grid</span>
-                </div>
-                <p class="section-main-desc">
-                  Edit the badge, main heading, subtitle, and manage team leaders. You can edit existing members, add new team leaders dynamically, or remove members. Changes sync across both the About page and Homepage automatically.
-                </p>
-              </div>
-              <div class="header-action-btns">
-                <a href="about.html#team" target="_blank" class="dash-btn btn-outline" title="Preview on live website">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <span>View on Live Site</span>
-                </a>
-                <button type="button" id="btnAboutAddNewTeamTop" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                  </svg>
-                  <span>+ Add Team Member</span>
-                </button>
-                <button type="button" id="btnSaveAboutTeamTop" class="dash-btn btn-primary">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                    <polyline points="7 3 7 8 15 8"></polyline>
-                  </svg>
-                  <span>Save Team Members</span>
-                </button>
-              </div>
-            </div>
-
-            <form id="aboutTeamEditorForm" class="editor-form">
-
-              <!-- Card 1: Section Headings -->
-              <div class="form-card">
-                <div class="form-card-header">
-                  <div>
-                    <h3 class="form-card-title">1. Section Banner &amp; Headings</h3>
-                    <p class="form-card-subtitle">Edit the badge tag, main heading, and narrative subtitle displayed above the team grid</p>
-                  </div>
-                </div>
-
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label for="about_team_badge" class="form-label">Section Badge / Tag</label>
-                    <input type="text" id="about_team_badge" class="form-input" value="A Young Team Powered by Passion, Driven by Purpose" required>
-                    <span class="form-hint">Appears in the rounded pill above the title</span>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="about_team_title" class="form-label">
-                      <span>Section Heading</span>
-                      <span class="badge-hint">(HTML allowed, e.g. &lt;span class="kfs-text-forest"&gt;)</span>
-                    </label>
-                    <input type="text" id="about_team_title" class="form-input" value="Talk To Our &lt;span class=&quot;kfs-text-forest&quot;&gt;Group Members&lt;/span&gt;" required>
-                    <span class="form-hint">Highlighted words turn forest green</span>
-                  </div>
-                </div>
-
-                <div class="form-group" style="margin-top: 14px;">
-                  <label for="about_team_subtitle" class="form-label">Section Subtitle / Description</label>
-                  <textarea id="about_team_subtitle" class="form-textarea" rows="2" required>Meet the leadership, fabrication heads, and field operations managers securing perimeter projects pan-India.</textarea>
-                </div>
-              </div>
-
-              <!-- Card 2: Team Members List & Add Button -->
-              <div class="form-card">
-                <div class="form-card-header" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                  <div>
-                    <h3 class="form-card-title">2. Team Leaders &amp; Executive Members</h3>
-                    <p class="form-card-subtitle">Edit member names, roles, and photos. Click the button to add new team leaders dynamically.</p>
-                  </div>
-                  <button type="button" id="btnAboutAddNewTeam" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);white-space:nowrap;">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                      <line x1="12" y1="5" x2="12" y2="19"></line>
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>+ Add New Team Leader</span>
-                  </button>
-                </div>
-
-                <!-- Dynamic Team Member Cards Container -->
-                <div id="aboutTeamMembersList" class="steps-grid-container">
-                  <!-- Rendered dynamically by JavaScript -->
-                </div>
-              </div>
-
-              <!-- Bottom Save Action Bar -->
               <div class="form-bottom-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <button type="button" id="btnAboutAddNewTeamBottom" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
+                <button type="button" id="btnLabAddNewBottom" class="dash-btn btn-outline" style="border-color:var(--primary);color:var(--primary);">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add Another Team Leader</span>
+                  <span>Add Another Testing Option</span>
                 </button>
 
                 <div style="display:flex; gap:12px;">
-                  <button type="button" id="btnResetAboutTeam" class="dash-btn btn-ghost">Reset to Defaults</button>
+                  <button type="button" id="btnResetLab" class="dash-btn btn-ghost">Reset to Defaults</button>
                   <button type="submit" class="dash-btn btn-primary btn-lg">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                       <polyline points="17 21 17 13 7 13 7 21"></polyline>
                       <polyline points="7 3 7 8 15 8"></polyline>
                     </svg>
-                    <span>Save Team Members</span>
+                    <span>Save Testing Lab</span>
                   </button>
                 </div>
               </div>
 
             </form>
 
-          </div> <!-- /#section-about-page-team -->
+          </div> <!-- /#section-about-page-lab -->
 
-          <!-- Section 5 Container: Products We're Offering -->
+          <!-- Section 4 Container: Products We're Offering -->
           <div class="home-section-block" id="section-about-page-offer">
             
             <div class="section-header">
               <div>
                 <div class="header-badges-row">
-                  <h2 class="section-main-title">📦 Products We're Offering — Fifth Section of About Page</h2>
+                  <h2 class="section-main-title">📦 Products We're Offering — Fourth Section of About Page</h2>
                   <span class="location-badge">📍 Matches Website: about.html → "What We Offer" Products Grid</span>
                 </div>
                 <p class="section-main-desc">
@@ -2967,7 +2877,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add Product Offer</span>
+                  <span>Add Product Offer</span>
                 </button>
                 <button type="button" id="btnSaveAboutOfferTop" class="dash-btn btn-primary">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -3026,7 +2936,7 @@
                       <line x1="12" y1="5" x2="12" y2="19"></line>
                       <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    <span>+ Add New Product Offer</span>
+                    <span>Add New Product Offer</span>
                   </button>
                 </div>
 
@@ -3043,7 +2953,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add Another Product Offer</span>
+                  <span>Add Another Product Offer</span>
                 </button>
 
                 <div style="display:flex; gap:12px;">
@@ -3225,7 +3135,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add Product</span>
+                  <span>Add Product</span>
                 </button>
                 <button type="button" id="btnSaveProdPageCatalogTop" class="dash-btn btn-primary">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -3250,7 +3160,7 @@
                       <line x1="12" y1="5" x2="12" y2="19"></line>
                       <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    <span>+ Add New Product</span>
+                    <span>Add New Product</span>
                   </button>
                 </div>
 
@@ -3266,7 +3176,7 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>+ Add Another Product</span>
+                  <span>Add Another Product</span>
                 </button>
 
                 <div style="display:flex; gap:12px;">
@@ -3973,14 +3883,87 @@ District – Bhiwani . Haryana-127035</textarea>
 
         </div> <!-- /#page-contact -->
 
+        <!-- PAGE 5: QUOTE & LEADS MANAGEMENT -->
+        <div class="editor-section" id="page-quotes" style="display: none;">
+
+          <div class="home-section-block" id="section-quotes-inbox">
+            <div class="section-header">
+              <div>
+                <div class="header-badges-row">
+                  <h2 class="section-main-title">💼 Quote Requests &amp; Product Leads (`kfs_quotes`)</h2>
+                  <span class="location-badge" id="quotesTotalBadge">0 Leads</span>
+                </div>
+                <p class="section-main-desc">
+                  Review, search, filter, inspect, and manage quote requests submitted via <code>quote.html</code> and product inquiries from <code>products.html</code> / <code>index.html</code>.
+                </p>
+              </div>
+              <div class="header-action-btns">
+                <button type="button" id="btnRefreshQuotes" class="dash-btn btn-outline">
+                  <span>↻ Refresh Leads</span>
+                </button>
+                <button type="button" id="btnClearAllQuotes" class="dash-btn btn-ghost" style="color:#dc2626;">
+                  <span>Clear All Leads</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-grid-3" style="margin-bottom: 16px;">
+                <div class="form-group">
+                  <label for="quotesSearchInput" class="form-label">Search Leads</label>
+                  <input type="text" id="quotesSearchInput" class="form-input" placeholder="Search name, phone, email, product, or details...">
+                </div>
+                <div class="form-group">
+                  <label for="quotesTypeFilter" class="form-label">Filter by Source / Type</label>
+                  <select id="quotesTypeFilter" class="form-input">
+                    <option value="all">All Sources</option>
+                    <option value="quote">Quote Calculator (quote.html)</option>
+                    <option value="product">Product Inquiry (products.html)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="quotesProductFilter" class="form-label">Filter by Product / Fencing Type</label>
+                  <select id="quotesProductFilter" class="form-input">
+                    <option value="all">All Products / Services</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="quotesList" class="steps-grid-container">
+                <!-- Populated dynamically by dashboard.js -->
+              </div>
+            </div>
+          </div>
+
+        </div> <!-- /#page-quotes -->
+
       </div>
     </main>
 
   </div>
 
+  <!-- QUOTE LEAD DETAILS MODAL -->
+  <div id="quoteDetailsModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 200; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; border-radius: 14px; max-width: 540px; width: 100%; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); border: 1px solid #e2e8f0; overflow: hidden;">
+      <div style="padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; background: #f8fafc;">
+        <div>
+          <h3 style="font-size: 15px; font-weight: 700; color: #0f172a; margin: 0;">Quote &amp; Lead Details</h3>
+          <p id="quoteDetailsSubtitle" style="font-size: 12px; color: #64748b; margin: 2px 0 0;"></p>
+        </div>
+        <button type="button" id="btnCloseQuoteDetails" class="dash-btn btn-ghost" style="padding: 4px 10px; min-height: 28px;" aria-label="Close lead details">&times;</button>
+      </div>
+      <div id="quoteDetailsBody" style="padding: 16px 20px; font-size: 13px; color: #334155; display: flex; flex-direction: column; gap: 10px;">
+        <!-- Populated dynamically by dashboard.js -->
+      </div>
+      <div style="padding: 12px 20px; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" id="btnCloseQuoteDetailsFooter" class="dash-btn btn-ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="dashToast" class="dash-toast" style="display: none;"></div>
 
-  <script src="dashboard.js?v=2.8"></script>
+  <script src="dashboard.js?v=4.6"></script>
 </body>
 </html>

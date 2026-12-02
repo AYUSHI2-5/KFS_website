@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/images/kfs-logo.png">
-  <link rel="stylesheet" href="style.css?v=4.0">
+  <link rel="stylesheet" href="style.css?v=4.1">
 </head>
 
 <body>
@@ -335,7 +335,7 @@
             <div class="kfs-about-actions-row">
               <a href="products.html" class="kfs-about-cta-btn primary" id="aboutPrimaryBtn">
                 <span>Explore Products</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
@@ -344,7 +344,7 @@
                 <span>Get Instant Quote</span>
               </a>
               <a href="tel:+919996825393" class="kfs-about-phone-link" id="aboutPhoneLink">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                   <path
                     d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
                   </path>
@@ -482,7 +482,7 @@
         </div>
 
         <!-- 3 Lab Cards Grid -->
-        <div class="kfs-lab-grid">
+        <div class="kfs-lab-grid" id="labCardsGrid">
           <!-- Lab Card 1: Material Hardness Testing -->
           <div class="kfs-lab-card">
             <div class="kfs-lab-img-wrap">
@@ -585,197 +585,7 @@
       </div>
     </section>
 
-    <!-- ==================== LEADERSHIP & TEAM MEMBERS SECTION ==================== -->
-    <section class="kfs-team-section" id="team">
-      <div class="kfs-team-container">
-        <!-- Section Header -->
-        <div class="kfs-team-header">
-          <div class="kfs-team-badge">
-            <span class="kfs-team-badge-dot"></span>
-            <span>A Young Team Powered by Passion, Driven by Purpose</span>
-          </div>
-          <h2 class="kfs-team-title">
-            Talk To Our <span class="kfs-text-forest">Group Members</span>
-          </h2>
-          <p class="kfs-team-subtitle">
-            Meet the leadership, fabrication heads, and field operations managers securing perimeter projects pan-India.
-          </p>
-        </div>
-
-        <!-- 8 Team Cards Grid with Animations -->
-        <div class="kfs-team-grid">
-          <!-- Member 1: KP Sihag -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/kp-sihag.jpg?v=4" alt="Mr. KP Sihag - Founder and CEO" class="kfs-team-img"
-                loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Mr. KP Sihag</h3>
-              <p class="kfs-team-role">Founder and CEO</p>
-            </div>
-          </div>
-
-          <!-- Member 2: Deepak Kumar -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/deepak-kumar.jpg?v=4" alt="Mr. Deepak Kumar - Co-founder"
-                class="kfs-team-img" loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Mr. Deepak Kumar</h3>
-              <p class="kfs-team-role">Co-founder</p>
-            </div>
-          </div>
-
-          <!-- Member 3: Ankit Singh -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/ankit-singh.jpg?v=4" alt="Mr. Ankit Singh - Digital Marketing Head"
-                class="kfs-team-img" loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Mr. Ankit Singh</h3>
-              <p class="kfs-team-role">Digital Marketing Head</p>
-            </div>
-          </div>
-
-          <!-- Member 4: Deepak Singh -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/deepak-singh.jpg?v=4" alt="Mr. Deepak Singh - Operation Manager"
-                class="kfs-team-img" loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Mr. Deepak Singh</h3>
-              <p class="kfs-team-role">Operation Manager</p>
-            </div>
-          </div>
-
-          <!-- Member 5: Bijender Kumar -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/bijender-kumar.jpg?v=4" alt="Mr. Bijender Kumar - Machine Shop Head"
-                class="kfs-team-img" loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Mr. Bijender Kumar</h3>
-              <p class="kfs-team-role">Machine Shop Head</p>
-            </div>
-          </div>
-
-          <!-- Member 6: Arvind Sangwan -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/arvind-sangwan.jpg?v=4" alt="Mr. Arvind Sangwan - Operation Head North India"
-                class="kfs-team-img" loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Mr. Arvind Sangwan</h3>
-              <p class="kfs-team-role">Operation Head North India</p>
-            </div>
-          </div>
-
-          <!-- Member 7: Pankaj Singh -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/pankaj-singh.jpg?v=4" alt="Mr. Pankaj Singh - Logistics Manager"
-                class="kfs-team-img" loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Mr. Pankaj Singh</h3>
-              <p class="kfs-team-role">Logistics Manager</p>
-            </div>
-          </div>
-
-          <!-- Member 8: Team KFS -->
-          <div class="kfs-team-card">
-            <div class="kfs-team-img-wrap">
-              <img src="assets/images/team/team-kfs.jpg?v=4" alt="Team KFS - Team KFS" class="kfs-team-img"
-                loading="lazy">
-              <button class="kfs-team-share-btn" type="button" aria-label="Share profile">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-            <div class="kfs-team-info">
-              <h3 class="kfs-team-name">Team KFS</h3>
-              <p class="kfs-team-role">Team KFS</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SECTION 5: WHAT WE OFFER - PRODUCTS WE'RE OFFERING ==================== -->
+    <!-- ==================== SECTION 4: WHAT WE OFFER - PRODUCTS WE'RE OFFERING ==================== -->
     <section class="kfs-offer-section" id="what-we-offer">
       <div class="kfs-offer-container">
         <!-- Section Header -->
@@ -1111,7 +921,7 @@
     </div>
   </footer>
 
-  <script src="script.js?v=2.5"></script>
+  <script src="script.js?v=3.1"></script>
 </body>
 
 </html>
